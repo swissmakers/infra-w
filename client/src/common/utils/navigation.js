@@ -1,4 +1,4 @@
-import { mdiServerOutline, mdiCodeBraces, mdiShieldCheckOutline, mdiAccountCircleOutline, mdiAccountGroup, mdiClockStarFourPointsOutline, mdiShieldAccountOutline, mdiDomain, mdiKeyVariant, mdiConsole, mdiKeyboardOutline, mdiChartLine, mdiHarddisk, mdiFolderOutline, mdiLanConnect, mdiTuneVariant, mdiShieldKeyOutline, mdiApi, mdiBellOutline } from "@mdi/js";
+import { mdiServerOutline, mdiCodeBraces, mdiShieldCheckOutline, mdiAccountCircleOutline, mdiAccountGroup, mdiClockStarFourPointsOutline, mdiShieldAccountOutline, mdiDomain, mdiKeyVariant, mdiConsole, mdiKeyboardOutline, mdiChartLine, mdiHarddisk, mdiFolderOutline, mdiLanConnect, mdiTuneVariant, mdiShieldKeyOutline, mdiApi, mdiBellOutline, mdiShieldLockOutline } from "@mdi/js";
 
 export const getSidebarNavigation = (t, isAdmin = false) => [
     { title: t("enterprise.workspace"), key: "servers", path: "/servers", icon: mdiServerOutline, toggleEvent: "toggleServerList" },
@@ -13,6 +13,7 @@ export const getSettingsUserPages = t => [
     { title: t("settings.pages.fileManager"), key: "fileManager", icon: mdiFolderOutline },
     { title: t("settings.pages.keymaps"), key: "keymaps", icon: mdiKeyboardOutline },
     { title: t("settings.pages.identities"), key: "identities", icon: mdiKeyVariant },
+    { title: t("settings.pages.vault"), key: "vault", icon: mdiShieldLockOutline },
     { title: t("settings.pages.sessions"), key: "sessions", icon: mdiClockStarFourPointsOutline },
     { title: t("settings.pages.apiTokens"), key: "apiTokens", icon: mdiApi },
     { title: t("settings.pages.organizations"), key: "organizations", icon: mdiDomain },

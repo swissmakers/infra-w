@@ -143,7 +143,7 @@ const resolveRemotePath = path => {
 async function installFixtures(context) {
     const fixture = { user: structuredClone(user), inventory, recentFails: false, signedIn: true, connectionSucceeds: false,
         liveConnections: [], requests: [], terminalSockets: 0, terminalMessages: [], kellerLocked: false, userSessions: structuredClone(userSessions),
-        hostKeys: structuredClone(hostKeys), members: structuredClone(members), tokens: [],
+        hostKeys: structuredClone(hostKeys), members: structuredClone(members), tokens: [], passkeys: [], refuseUpload: null, vault: { enabled: false, unlocked: false, passphrase: null }, vaultKey: null, passbolt: { url: null, account: null },
         notifications: { webhookUrl: null, webhookEvents: [], hasSecret: false,
             events: ['backup.failed', 'integration.sync_failed', 'integration.removals_held', 'hosts.offline', 'hosts.online'] } };
     fixture.emit = (type, data) => stateSocket?.send(JSON.stringify({ type, data }));
@@ -152,7 +152,8 @@ async function installFixtures(context) {
     await context.route('**/api/**', async route => {
         const request = route.request();
         const url = new URL(request.url());
-        fixture.requests.push({ path: url.pathname, method: request.method(), body: request.postDataJSON?.() });
+        fixture.requests.push({ path: url.pathname, method: request.method(), query: Object.fromEntries(url.searchParams),
+            body: request.headers()['content-type'] === 'application/octet-stream' ? undefined : request.postDataJSON?.() });
         let data = [];
         let status = 200;
         if (url.pathname === '/api/accounts/me') {
@@ -160,6 +161,55 @@ async function installFixtures(context) {
                 ? { ...fixture.user, id: 2, username: 'j.keller', firstName: 'Jana', lastName: 'Keller', role: 'user', impersonator: { id: 1, name: 'Alex Morgan' } }
                 : fixture.user;
             if (!fixture.signedIn) { status = 401; data = { message: 'Unauthorized' }; }
+        }
+        else if (url.pathname === '/api/accounts/me/preferences') {
+            for (const [section, values] of Object.entries(request.postDataJSON())) fixture.user.preferences[section] = { ...fixture.user.preferences[section], ...values };
+        }
+        else if (url.pathname === '/api/settings/passbolt') {
+            if (request.method() === 'PATCH') fixture.passbolt.url = request.postDataJSON().url || null;
+            data = { url: fixture.passbolt.url, fingerprint: fixture.passbolt.url && '6B1F3F2E9A0C4D5E8F7A1B2C3D4E5F6071829304' };
+        }
+        else if (url.pathname === '/api/vault/passbolt') fixture.passbolt.account = request.method() === 'PUT'
+            ? { userId: request.postDataJSON().userId.split('/').pop(), keyFingerprint: 'A1B2C3D4E5F60718293A4B5C6D7E8F9001122334' } : null;
+        else if (url.pathname === '/api/vault' && request.method() === 'GET') data = { ...fixture.vault, passbolt: fixture.passbolt,
+            passkeys: fixture.passkeys.map(({ id, name, credentialId, unlocksVault = false }) => ({ id, name, credentialId, unlocks: unlocksVault })) };
+        else if (url.pathname === '/api/vault' && request.method() === 'POST') {
+            const { kek, salt, iterations } = request.postDataJSON();
+            Object.assign(fixture, { vaultKey: kek, vault: { enabled: true, unlocked: true, passphrase: { salt, iterations } } });
+        }
+        else if (url.pathname === '/api/vault' || url.pathname === '/api/vault/reset') Object.assign(fixture, { vaultKey: null, vault: { enabled: false, unlocked: false, passphrase: null } });
+        else if (url.pathname === '/api/vault/lock') fixture.vault.unlocked = false;
+        else if (url.pathname === '/api/vault/unlock') {
+            const { kek, cancel, credentialId } = request.postDataJSON();
+            const expected = credentialId ? fixture.passkeys.find(passkey => passkey.credentialId === credentialId)?.vaultKey : fixture.vaultKey;
+            if (!cancel && expected && kek === expected) fixture.vault.unlocked = true;
+            else if (!cancel) { status = 401; data = { code: 401, message: 'The passphrase is not correct' }; }
+        }
+        else if (url.pathname === '/api/vault/keys' && request.method() === 'PUT') {
+            const { kek, salt, iterations, credentialId } = request.postDataJSON();
+            const passkey = fixture.passkeys.find(candidate => candidate.credentialId === credentialId);
+            if (!fixture.vault.unlocked) { status = 423; data = { code: 423, message: 'The vault is locked' }; }
+            else if (passkey) Object.assign(passkey, { unlocksVault: true, vaultKey: kek });
+            else Object.assign(fixture, { vaultKey: kek, vault: { ...fixture.vault, passphrase: { salt, iterations } } });
+        }
+        else if (url.pathname.startsWith('/api/vault/keys/')) Object.assign(fixture.passkeys.find(passkey => passkey.id === Number(url.pathname.split('/').pop())), { unlocksVault: false, vaultKey: null });
+        else if (url.pathname === '/api/accounts/passkeys') data = fixture.passkeys.map(({ id, name, createdAt }) => ({ id, name, createdAt }));
+        else if (url.pathname === '/api/accounts/passkeys/register/options') data = { challenge: 'Zml4dHVyZS1yZWdpc3Rlcg', rp: { name: 'INFRA-W', id: url.hostname },
+            user: { id: 'MQ', name: fixture.user.username, displayName: 'Alex Morgan' }, pubKeyCredParams: [{ alg: -7, type: 'public-key' }], attestation: 'none',
+            excludeCredentials: fixture.passkeys.map(passkey => ({ id: passkey.credentialId, type: 'public-key' })),
+            authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'required' } };
+        else if (url.pathname === '/api/accounts/passkeys/register/verify') {
+            const { name, response } = request.postDataJSON();
+            fixture.passkeys.push({ id: fixture.passkeys.length + 1, name, credentialId: response.id, createdAt: minutesBefore(0) });
+            data = { verified: true };
+        }
+        else if (url.pathname === '/api/auth/passkey/options') data = { challenge: 'Zml4dHVyZS1zaWduLWlu', rpId: url.hostname, userVerification: 'required' };
+        else if (url.pathname === '/api/auth/passkey/verify') {
+            if (fixture.passkeys.some(passkey => passkey.credentialId === request.postDataJSON().response.id)) {
+                fixture.signedIn = true;
+                data = { token: 'fixture-token' };
+            }
+            else { status = 401; data = { code: 206, message: 'This passkey is not registered' }; }
         }
         else if (url.pathname === '/api/users/list') data = { users: [{ ...fixture.user, passkeys: 0, disabled: false },
             { id: 2, username: 'j.keller', firstName: 'Jana', lastName: 'Keller', role: 'user', totpEnabled: false, passkeys: 1, disabled: fixture.kellerLocked }], total: 2 };
@@ -217,6 +267,11 @@ async function installFixtures(context) {
         else if (url.pathname === '/api/entries/recent') {
             status = fixture.recentFails ? 503 : 200;
             data = fixture.recentFails ? { message: 'History unavailable' } : [hosts[1], hosts[2], hosts[0]].map((h, i) => ({ entryId: h.id, name: h.name, timestamp: minutesBefore((i + 1) * 60), identities: [1] }));
+        }
+        else if (url.pathname === '/api/entries/sftp/upload') {
+            const refused = fixture.refuseUpload && url.searchParams.get('path').endsWith(fixture.refuseUpload);
+            status = refused ? 403 : 200;
+            data = refused ? { code: 403, message: 'Permission denied' } : { success: true, path: url.searchParams.get('path') };
         }
         else if (url.pathname === '/api/entries/sftp' && request.method() === 'GET') {
             const [contentType, body] = remoteFileContents[url.searchParams.get('path')] || ['text/plain', ''];

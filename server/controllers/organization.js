@@ -27,6 +27,7 @@ const effectiveRole = async (accountId, organizationId) => {
 };
 
 const hasRole = async (accountId, organizationId, minimum) => (ROLE_RANK[await effectiveRole(accountId, organizationId)] || 0) >= ROLE_RANK[minimum];
+module.exports.hasRole = hasRole;
 
 // not every table cascades from organizations
 const removeOrganizationData = async (organizationId) => db.transaction(async (transaction) => {

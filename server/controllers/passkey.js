@@ -1,6 +1,7 @@
 const { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } = require("@simplewebauthn/server");
 const Account = require("../models/Account");
 const Passkey = require("../models/Passkey");
+const VaultKey = require("../models/VaultKey");
 const { createSignInSession, refuseLockedAccount } = require("../utils/sessionAuth");
 const logger = require("../utils/logger");
 const { getDisplayName } = require("../utils/displayName");
@@ -29,16 +30,26 @@ const consumeChallenge = (challenge) => {
 const toBase64url = (uint8Array) => Buffer.from(uint8Array).toString("base64url");
 const fromBase64url = (base64url) => new Uint8Array(Buffer.from(base64url, "base64url"));
 
-module.exports.generateRegistrationOptions = async (req, accountId, origin) => {
+const ORIGIN_REQUIRED = { code: 400, message: "Passkeys can only be used from the INFRA-W web page" };
+
+// the browser sets this header itself, a page cannot choose it
+const requestOrigin = (req) => {
+    const origin = req.header("origin");
+    return origin && URL.canParse(origin) ? new URL(origin) : null;
+};
+
+module.exports.generateRegistrationOptions = async (req, accountId) => {
+    const origin = requestOrigin(req);
+    if (!origin) return ORIGIN_REQUIRED;
+
     const account = await Account.findByPk(accountId);
     if (!account) return { code: 404, message: "Account not found" };
 
     const existingPasskeys = await Passkey.findAll({ where: { accountId } });
-    const rpID = new URL(origin).hostname;
 
     const options = await generateRegistrationOptions({
         rpName,
-        rpID,
+        rpID: origin.hostname,
         userID: Buffer.from(account.id.toString()),
         userName: account.username,
         userDisplayName: getDisplayName(account),
@@ -48,14 +59,17 @@ module.exports.generateRegistrationOptions = async (req, accountId, origin) => {
             type: "public-key",
             transports: p.transports ? JSON.parse(p.transports) : undefined,
         })),
-        authenticatorSelection: { residentKey: "preferred", userVerification: "preferred", authenticatorAttachment: "platform" },
+        authenticatorSelection: { residentKey: "required", userVerification: "required" },
     });
 
     storeChallenge(options.challenge, { type: "registration", accountId });
     return options;
 };
 
-module.exports.verifyRegistration = async (req, accountId, response, passkeyName, origin) => {
+module.exports.verifyRegistration = async (req, accountId, response, passkeyName) => {
+    const origin = requestOrigin(req);
+    if (!origin) return ORIGIN_REQUIRED;
+
     const account = await Account.findByPk(accountId);
     if (!account) return { code: 404, message: "Account not found" };
 
@@ -70,8 +84,8 @@ module.exports.verifyRegistration = async (req, accountId, response, passkeyName
         const verification = await verifyRegistrationResponse({
             response,
             expectedChallenge: clientData.challenge,
-            expectedOrigin: origin,
-            expectedRPID: new URL(origin).hostname,
+            expectedOrigin: origin.origin,
+            expectedRPID: origin.hostname,
         });
 
         if (!verification.verified || !verification.registrationInfo) {
@@ -99,41 +113,25 @@ module.exports.verifyRegistration = async (req, accountId, response, passkeyName
     }
 };
 
-module.exports.generateAuthenticationOptions = async (req, username, origin) => {
-    let allowCredentials = [];
-    let accountId = null;
-    const rpID = new URL(origin).hostname;
+module.exports.generateAuthenticationOptions = async (req) => {
+    const origin = requestOrigin(req);
+    if (!origin) return ORIGIN_REQUIRED;
 
-    if (username) {
-        const account = await Account.findOne({ where: { username } });
-        if (!account) return { code: 401, message: "Account not found" };
-        accountId = account.id;
-
-        const passkeys = await Passkey.findAll({ where: { accountId: account.id } });
-        if (passkeys.length === 0) return { code: 404, message: "No passkeys registered" };
-
-        allowCredentials = passkeys.map(p => ({
-            id: p.credentialId,
-            type: "public-key",
-            transports: p.transports ? JSON.parse(p.transports) : undefined,
-        }));
-    }
-
-    const options = await generateAuthenticationOptions({
-        rpID,
-        allowCredentials: allowCredentials.length > 0 ? allowCredentials : undefined,
-        userVerification: "preferred",
-    });
-
-    storeChallenge(options.challenge, { type: "authentication", accountId });
-
-    return { options, accountId };
+    const options = await generateAuthenticationOptions({ rpID: origin.hostname, userVerification: "required" });
+    storeChallenge(options.challenge, { type: "authentication" });
+    return options;
 };
 
-module.exports.verifyAuthentication = async (req, response, user, origin) => {
+module.exports.verifyAuthentication = async (req, response, user) => {
+    const origin = requestOrigin(req);
+    if (!origin) return ORIGIN_REQUIRED;
+
     try {
         const passkey = await Passkey.findOne({ where: { credentialId: response.id } });
-        if (!passkey) return { code: 404, message: "Passkey not found" };
+        if (!passkey) {
+            logger.warn("Sign-in with a passkey that is not registered", { ip: user.ip });
+            return { code: 206, message: "This passkey is not registered" };
+        }
 
         const account = await Account.findByPk(passkey.accountId);
         if (!account) return { code: 404, message: "Account not found" };
@@ -148,8 +146,8 @@ module.exports.verifyAuthentication = async (req, response, user, origin) => {
         const verification = await verifyAuthenticationResponse({
             response,
             expectedChallenge: clientData.challenge,
-            expectedOrigin: origin,
-            expectedRPID: new URL(origin).hostname,
+            expectedOrigin: origin.origin,
+            expectedRPID: origin.hostname,
             credential: {
                 id: passkey.credentialId,
                 publicKey: fromBase64url(passkey.credentialPublicKey),
@@ -186,6 +184,7 @@ module.exports.deletePasskey = async (accountId, passkeyId) => {
     const passkey = await Passkey.findOne({ where: { id: passkeyId, accountId } });
     if (!passkey) return { code: 404, message: "Passkey not found" };
 
+    await VaultKey.destroy({ where: { passkeyId } });
     await Passkey.destroy({ where: { id: passkeyId } });
     const account = await Account.findByPk(accountId);
     logger.system(`Passkey deleted for user ${account?.username}`, { accountId, passkeyId });

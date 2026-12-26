@@ -36,4 +36,5 @@ module.exports.updateOrganizationAuditSettingsValidation = Joi.object({
     allowSessionSharing: Joi.boolean().optional(),
     allowWritableSharing: Joi.boolean().optional(),
     shareMaxHours: Joi.number().integer().min(1).max(168).optional(),
+    allowMemberPastePassword: Joi.boolean().optional(),
 }).min(1);

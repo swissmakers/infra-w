@@ -4,6 +4,10 @@ const Entry = require("../models/Entry");
 const Account = require("../models/Account");
 const { validateEntryAccess } = require("./entry");
 const { getIdentityCredentials, getIdentity } = require("./identity");
+const { hasRole } = require("./organization");
+const { needsVault } = require("../utils/credentialSources");
+const { jumpHostIdentities } = require("../utils/sshClient");
+const vault = require("../utils/vault");
 const { createAuditLog, AUDIT_ACTIONS, RESOURCE_TYPES } = require("./audit");
 const { getOrgAuditSettings, DEFAULT_AUDIT_SETTINGS } = require("../utils/orgAuditSettings");
 const { resolveIdentity } = require("../utils/identityResolver");
@@ -29,7 +33,7 @@ const getAuditAction = (entry, scriptId) => {
 };
 
 const createSession = async (accountId, entryId, { identityId = null, connectionReason = null, type = null, directIdentity = null, tabId = null,
-    browserId = null, scriptId = null, startPath = null, ipAddress = null, userAgent = null } = {}) => {
+    browserId = null, scriptId = null, startPath = null, ipAddress = null, userAgent = null, access = null } = {}) => {
     const entry = await Entry.findByPk(entryId);
     if (!entry) {
         return { code: 404, message: "Entry not found" };
@@ -62,6 +66,14 @@ const createSession = async (accountId, entryId, { identityId = null, connection
         return { code: 400, message: "Identity not found" };
     }
 
+    // The connection is opened after this request has answered and cannot wait for the user then,
+    // so a locked vault is opened first. A broken jump host chain gets its message when connecting.
+    const hops = await jumpHostIdentities(entry.config?.jumpHosts || [], accountId).catch(() => []);
+    if ((!directIdentity && needsVault(identity)) || hops.some(hop => needsVault(hop.jumpIdentity))) {
+        const locked = await vault.ensureUnlocked(access);
+        if (locked) return locked;
+    }
+
     const auditLogId = await createAuditLog({
         accountId,
         organizationId: entry.organizationId,
@@ -86,6 +98,7 @@ const createSession = async (accountId, entryId, { identityId = null, connection
     };
 
     const session = SessionManager.create(accountId, entryId, configuration, connectionReason, tabId, browserId, auditLogId);
+    session.access = access;
 
     stateBroadcaster.broadcast("CONNECTIONS", { accountId });
 
@@ -264,7 +277,7 @@ const updateSharePermissions = async (accountId, sessionId, writable, request = 
     return { writable };
 };
 
-const duplicateSession = async (accountId, sessionId, tabId = null, browserId = null, ipAddress = null, userAgent = null) => {
+const duplicateSession = async (accountId, sessionId, tabId = null, browserId = null, ipAddress = null, userAgent = null, access = null) => {
     const session = SessionManager.get(sessionId);
     if (!session) {
         return { code: 404, message: "Session not found" };
@@ -283,11 +296,11 @@ const duplicateSession = async (accountId, sessionId, tabId = null, browserId = 
 
     return createSession(accountId, session.entryId, {
         identityId, type, directIdentity, scriptId, startPath, connectionReason: session.connectionReason,
-        tabId, browserId, ipAddress, userAgent,
+        tabId, browserId, ipAddress, userAgent, access,
     });
 };
 
-const pasteIdentityPassword = async (accountId, sessionId, ipAddress = null, userAgent = null) => {
+const pasteIdentityPassword = async (accountId, sessionId, ipAddress = null, userAgent = null, access = null) => {
     const { session, error } = validateSessionOwnership(accountId, sessionId);
     if (error) return error;
 
@@ -297,7 +310,16 @@ const pasteIdentityPassword = async (accountId, sessionId, ipAddress = null, use
     const identity = await getIdentity(accountId, identityId);
     if (identity?.code) return identity;
 
-    const creds = await getIdentityCredentials(identityId);
+    // pasting at a prompt shows the password on screen, so for a shared identity it is the organization's decision
+    if (identity.organizationId && !(await hasRole(accountId, identity.organizationId, "manager"))
+        && !(await getOrgAuditSettings(identity.organizationId)).allowMemberPastePassword) {
+        return { code: 403, message: "This organization only lets its owner and managers paste shared passwords" };
+    }
+
+    const locked = needsVault(identity) ? await vault.ensureUnlocked(access) : null;
+    if (locked) return locked;
+
+    const creds = await getIdentityCredentials(identityId, access);
     const password = creds?.password;
     if (!password) return { code: 400, message: 'Identity does not contain a password' };
 

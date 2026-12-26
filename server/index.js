@@ -21,6 +21,7 @@ const { getTrustProxyConfig } = require("./utils/requestIp");
 const { startSessionSweep } = require("./utils/sessionAuth");
 const { startAuditRetention } = require("./controllers/audit");
 const { CERTS_DIR, ensureDataDirs } = require("./utils/dataPaths");
+const { startHeartbeat } = require("./utils/wsHeartbeat");
 ensureDataDirs();
 
 process.on("uncaughtException", (err) => require("./utils/uncaughtHandler")(err));
@@ -33,7 +34,12 @@ const KEY_PATH = path.join(CERTS_DIR, "key.pem");
 
 const hasSSLCerts = () => fs.existsSync(CERT_PATH) && fs.existsSync(KEY_PATH);
 
-const app = expressWs(express()).app;
+const webSockets = expressWs(express());
+const app = webSockets.app;
+startHeartbeat(webSockets.getWss());
+
+// uploads and downloads of any size: the 5-minute default cut them off, the transfer routes watch for stalls themselves
+const withoutRequestTimeout = (server) => Object.assign(server, { requestTimeout: 0 });
 const trustProxyConfig = getTrustProxyConfig();
 app.set("trust proxy", trustProxyConfig);
 
@@ -43,6 +49,7 @@ app.use(express.json());
 app.use("/api/service", require("./routes/service"));
 app.use("/api/accounts", require("./routes/account"));
 app.use("/api/accounts/passkeys", require("./routes/passkey"));
+app.use("/api/vault", require("./routes/vault"));
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/auth", require("./routes/authProviders"));
 
@@ -125,9 +132,9 @@ db.authenticate()
         backupService.start();
         startNetboxIntegrationService();
 
-        app.listen(APP_PORT, () =>
+        withoutRequestTimeout(app.listen(APP_PORT, () =>
             logger.system(`Server listening on port ${APP_PORT}`)
-        );
+        ));
 
         if (hasSSLCerts()) {
             try {
@@ -136,8 +143,8 @@ db.authenticate()
                     key: fs.readFileSync(KEY_PATH)
                 };
 
-                const httpsServer = https.createServer(sslOptions, app);
-                expressWs(app, httpsServer);
+                const httpsServer = withoutRequestTimeout(https.createServer(sslOptions, app));
+                startHeartbeat(expressWs(app, httpsServer).getWss());
 
                 httpsServer.listen(HTTPS_PORT, () =>
                     logger.system(`HTTPS server listening on port ${HTTPS_PORT}`)

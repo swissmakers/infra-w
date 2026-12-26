@@ -26,10 +26,17 @@ const { createSession, listAllSessions, revokeAnySession } = require('../server/
 const { login } = require('../server/controllers/auth');
 const { getAuditLogs, exportAuditLogs, pruneAuditLogs, AUDIT_ACTIONS } = require('../server/controllers/audit');
 const { errorStatus } = require('../server/utils/error');
+const { hashToken } = require('../server/utils/apiTokens');
+const { totpSecretOf } = require('../server/utils/totp');
 
 const DAY = 24 * 3600 * 1000;
 const client = { ip: '10.0.0.5', userAgent: 'test' };
-const newSession = accountId => Session.create({ accountId, ip: '10.0.0.1', userAgent: 'test' });
+let sessionCount = 0;
+const newSession = async (accountId) => {
+    const token = `sign-in-token-${++sessionCount}`;
+    const { id } = await Session.create({ accountId, tokenHash: hashToken(token), ip: '10.0.0.1', userAgent: 'test' });
+    return { id, token };
+};
 
 before(async () => {
     await db.sync();
@@ -78,7 +85,9 @@ test('resetting the second factor removes TOTP and passkeys', async () => {
     assert.deepEqual(await resetSecondFactor(2), { username: 'bob', totp: true, passkeys: 2 });
     const after = await Account.findByPk(2);
     assert.equal(Boolean(after.totpEnabled), false);
-    assert.notEqual(after.totpSecret, before.totpSecret, 'the next setup gets a new secret');
+    assert.notEqual(totpSecretOf(after), totpSecretOf(before), 'the next setup gets a new secret');
+    assert.match(totpSecretOf(after), /^[A-Z2-7]{16,}$/);
+    assert.equal(after.totpSecret, undefined, 'the secret is only stored encrypted');
     assert.equal(await Passkey.count({ where: { accountId: 2 } }), 0);
     assert.equal((await resetSecondFactor(2)).code, 409);
     assert.equal((await resetSecondFactor(99)).code, 404);
@@ -95,6 +104,7 @@ test('administrators see all sign-ins with their account and can end any of them
     assert.equal(impersonated.account.username, 'bob');
     assert.equal(impersonated.impersonator.username, 'alice');
     assert.equal(impersonated.token, undefined, 'tokens are never listed');
+    assert.equal(impersonated.tokenHash, undefined, 'nor their hashes');
 
     assert.deepEqual(await revokeAnySession(impersonated.id), { accountId: 2 });
     assert.equal(await resolveSession(token), null);

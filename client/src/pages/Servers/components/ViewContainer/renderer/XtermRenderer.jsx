@@ -35,7 +35,7 @@ const XtermRenderer = ({ session, disconnectFromServer, registerTerminalRef, bro
     const { getCurrentTheme, selectedFont, fontSize, cursorStyle, cursorBlink, selectedTheme } = usePreferences();
     const { getParsedKeybind } = useKeymaps();
     const { t } = useTranslation();
-    const { sendToast } = useToast();
+    const { sendToast, showError } = useToast();
     const contextMenu = useContextMenu();
     const { identities } = useContext(IdentityContext);
     const [showSnippetsMenu, setShowSnippetsMenu] = useState(false);
@@ -99,7 +99,7 @@ const XtermRenderer = ({ session, disconnectFromServer, registerTerminalRef, bro
         try {
             await postRequest(`connections/${session.id}/paste-password`);
         } catch (err) {
-            console.error('Failed to paste identity password via API:', err);
+            showError(err, t("common.errors.generalError"));
         }
         contextMenu.close();
         termRef.current?.focus();

@@ -14,10 +14,12 @@ const Keymap = require("../models/Keymap");
 const Session = require("../models/Session");
 const OrganizationMember = require("../models/OrganizationMember");
 const Passkey = require("../models/Passkey");
+const VaultKey = require("../models/VaultKey");
+const PassboltAccount = require("../models/PassboltAccount");
 const ApiToken = require("../models/ApiToken");
 const db = require("../utils/database");
 const { handOverOrganizations } = require("./organization");
-const speakeasy = require("speakeasy");
+const { newTotpSecret } = require("../utils/totp");
 const logger = require("../utils/logger");
 const SessionManager = require("../lib/SessionManager");
 const stateBroadcaster = require("../lib/StateBroadcaster");
@@ -68,7 +70,7 @@ module.exports.deleteAccount = async (id) => {
         await EntryIdentity.destroy(options({ [Op.or]: [{ entryId: { [Op.in]: entryIds } }, { identityId: { [Op.in]: identityIds } }] }));
         await EntryTag.destroy(options({ [Op.or]: [{ entryId: { [Op.in]: entryIds } }, { tagId: { [Op.in]: tagIds } }] }));
         await Credential.destroy(options({ identityId: { [Op.in]: identityIds } }));
-        for (const Model of [Entry, Identity, Tag, Folder, Snippet, Script, Keymap, Passkey, ApiToken, Session, OrganizationMember]) {
+        for (const Model of [Entry, Identity, Tag, Folder, Snippet, Script, Keymap, VaultKey, PassboltAccount, Passkey, ApiToken, Session, OrganizationMember]) {
             await Model.destroy(options({ accountId: id }));
         }
         await Account.destroy(options({ id }));
@@ -167,12 +169,13 @@ module.exports.resetSecondFactor = async (id) => {
     if (account === null)
         return { code: 404, message: "The provided account does not exist" };
 
+    await VaultKey.destroy({ where: { accountId: account.id, kind: "passkey" } });
     const passkeys = await Passkey.destroy({ where: { accountId: account.id } });
     if (!account.totpEnabled && passkeys === 0)
         return { code: 409, message: "The account has no second factor to reset" };
 
     // a new secret keeps the lost authenticator from working again
-    await Account.update({ totpEnabled: false, totpSecret: speakeasy.generateSecret().base32 }, { where: { id: account.id } });
+    await Account.update({ totpEnabled: false, ...newTotpSecret() }, { where: { id: account.id } });
 
     logger.system("Second factor reset", { accountId: account.id, username: account.username });
     return { username: account.username, totp: Boolean(account.totpEnabled), passkeys };
@@ -268,7 +271,7 @@ module.exports.listUsers = async (options = {}) => {
     const [users, total] = await Promise.all([
         Account.findAll({
             where: whereClause,
-            attributes: { exclude: ["password", "totpSecret", "preferences", "sessionSync"] },
+            attributes: { exclude: ["password", "totpSecretEncrypted", "totpSecretIV", "totpSecretAuthTag", "preferences", "sessionSync"] },
             limit: parseInt(limit),
             offset: parseInt(offset),
             order: [["id", "DESC"]],

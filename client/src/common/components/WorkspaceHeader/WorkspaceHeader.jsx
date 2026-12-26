@@ -2,18 +2,19 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Icon from "@mdi/react";
-import { mdiDockLeft, mdiWeatherNight, mdiWhiteBalanceSunny, mdiChevronDown, mdiLogout, mdiAccountOutline } from "@mdi/js";
+import { mdiDockLeft, mdiWeatherNight, mdiWhiteBalanceSunny, mdiChevronDown, mdiLogout, mdiAccountOutline, mdiLockOutline, mdiLockOpenVariantOutline } from "@mdi/js";
 import InfraWLogo from "@/common/components/InfraWLogo";
 import ActionConfirmDialog from "@/common/components/ActionConfirmDialog";
 import { getSidebarNavigation } from "@/common/utils/navigation.js";
 import "./styles.sass";
-import { StateStreamContext, UserContext, usePreferences } from "@/common/contexts";
+import { StateStreamContext, UserContext, usePreferences, useVault } from "@/common/contexts";
 
 export default function WorkspaceHeader({ onToggleNavigation, navigationCollapsed }) {
     const { t } = useTranslation();
     const { isConnected } = useContext(StateStreamContext);
     const { user, logout } = useContext(UserContext);
     const { theme, toggleTheme } = usePreferences();
+    const vault = useVault();
     const { pathname } = useLocation();
     const navigate = useNavigate();
     const [menuOpen, setMenuOpen] = useState(false);
@@ -44,6 +45,10 @@ export default function WorkspaceHeader({ onToggleNavigation, navigationCollapse
                 {pathname === "/servers" && <button type="button" className="workspace-navigation-toggle" onClick={onToggleNavigation}
                     aria-label={t("workspace.toggleNavigation")} aria-expanded={!navigationCollapsed}><Icon path={mdiDockLeft} size={0.9} /></button>}
                 <span className={`stream-state ${isConnected ? "connected" : "pending"}`} role="status"><i />{t(isConnected ? "workspace.liveInventory" : "workspace.reconnecting")}</span>
+                {vault.status?.enabled && <button type="button" onClick={vault.status.unlocked ? vault.lock : vault.requestUnlock}
+                    title={t(vault.status.unlocked ? "workspace.lockVault" : "workspace.unlockVault")}
+                    aria-label={t(vault.status.unlocked ? "workspace.lockVault" : "workspace.unlockVault")}>
+                    <Icon path={vault.status.unlocked ? mdiLockOpenVariantOutline : mdiLockOutline} size={0.95} /></button>}
                 <button type="button" onClick={toggleTheme} aria-label={t("workspace.toggleTheme")}><Icon path={theme === "light" ? mdiWeatherNight : mdiWhiteBalanceSunny} size={0.95} /></button>
                 <div className="header-account" ref={menu}>
                     <button type="button" className="header-account-button" ref={accountButton} aria-label={t("common.sidebar.account")}

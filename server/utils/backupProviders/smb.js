@@ -31,7 +31,8 @@ module.exports = class SmbProvider {
             return execFileSync("smbclient", [this.share, ...auth, "-c", cmdStr], {
                 encoding: "utf8",
                 timeout,
-                env: { ...process.env, PASSWD: this.password },
+                // nothing else from this process: its environment holds the encryption key and every loaded secret
+                env: { PATH: process.env.PATH, HOME: process.env.HOME, PASSWD: this.password },
                 stdio: ["ignore", "pipe", "pipe"],
             });
         } catch (error) {

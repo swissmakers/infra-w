@@ -116,8 +116,48 @@
       "internalAuthDisabled": "La autenticación interna está desactivada",
       "ssoLoginFailed": "Error al iniciar sesión SSO",
       "passkeyLoginFailed": "Fallo en la autenticación de la clave de acceso",
-      "passkeyCancelled": "Se ha cancelado la autenticación con clave de acceso",
       "accountLocked": "Esta cuenta está bloqueada. Pida a un administrador que la desbloquee."
+    },
+    "passkeyErrors": {
+      "signInCancelled": "No se ha usado ninguna clave de acceso. Si este dispositivo aún no tiene una clave de acceso para INFRA-W, inicia sesión de otra forma y añade una en Ajustes → Cuenta.",
+      "registerCancelled": "La clave de acceso no se ha creado: la solicitud se canceló o el navegador no la permitió.",
+      "alreadyRegistered": "Este dispositivo ya tiene una clave de acceso para tu cuenta.",
+      "insecure": "Las claves de acceso solo funcionan con HTTPS y con un nombre de host, no con una dirección IP.",
+      "unsupported": "Este navegador no puede usar claves de acceso aquí. Hacen falta HTTPS y un navegador actual.",
+      "unknown": "Esta clave de acceso ya no está registrada en INFRA-W. Inicia sesión de otra forma y añade una nueva en Ajustes → Cuenta."
+    },
+    "passkeyPrompt": {
+      "title": "¿Iniciar sesión con tu huella la próxima vez?",
+      "description": "Este dispositivo puede iniciar tu sesión en INFRA-W con Touch ID, Windows Hello o el bloqueo de pantalla en lugar de una contraseña. Configurarlo solo requiere un toque.",
+      "setUp": "Configurar clave de acceso",
+      "notNow": "Ahora no",
+      "done": "Clave de acceso añadida. Estará disponible en el próximo inicio de sesión."
+    },
+    "vault": {
+      "unlock": {
+        "title": "Desbloquear tu bóveda",
+        "description": "Tus credenciales personales están bloqueadas. Introduce tu frase de recuperación para usarlas en esta sesión.",
+        "submit": "Desbloquear"
+      },
+      "setup": {
+        "title": "Configurar tu bóveda",
+        "description": "Elige una frase de recuperación. Desbloquea la bóveda en todos los dispositivos. INFRA-W no puede recuperarla por ti: sin ella, y sin una clave de acceso que desbloquee la bóveda, las contraseñas y claves guardadas se pierden.",
+        "submit": "Configurar la bóveda"
+      },
+      "change": {
+        "title": "Cambiar la frase de recuperación",
+        "description": "La nueva frase sustituye a la actual en todos los dispositivos.",
+        "submit": "Cambiar frase"
+      },
+      "passphrase": "Frase de recuperación",
+      "newPassphrase": "Nueva frase de recuperación",
+      "repeatPassphrase": "Repetir la frase",
+      "tooShort": "Al menos {{count}} caracteres.",
+      "mismatch": "Las frases no coinciden.",
+      "keepSafe": "Guárdala en tu gestor de contraseñas.",
+      "wrongPassphrase": "La frase no es correcta.",
+      "wrongPasskey": "Esta clave de acceso no desbloquea la bóveda.",
+      "unlockWithPasskey": "Desbloquear con clave de acceso"
     },
     "messages": {
       "invitationAccepted": "Invitación aceptada",
@@ -269,7 +309,10 @@
         "impersonate": "Sesión iniciada como usuario",
         "session_revoke": "Sesión de dispositivo cerrada por un administrador",
         "token_create": "Token de API creado",
-        "token_revoke": "Token de API revocado"
+        "token_revoke": "Token de API revocado",
+        "vault_unlock": "Bóveda desbloqueada",
+        "vault_unlock_failed": "Error al desbloquear la bóveda",
+        "vault_change": "Bóveda modificada"
       },
       "account": {
         "create": "Usuario creado",
@@ -555,6 +598,7 @@
       "fileManager": "Gestor de archivos",
       "keymaps": "Mapas clave",
       "identities": "Identidades",
+      "vault": "Bóveda",
       "sessions": "Dispositivos conectados",
       "organizations": "Organizaciones",
       "users": "Usuarios",
@@ -587,19 +631,19 @@
         "enableButton": "Activa"
       },
       "passkeys": {
-        "sectionTitle": "Llaves de paso",
+        "sectionTitle": "Claves de acceso",
         "sectionDescription": "Utiliza claves de acceso para iniciar sesión de forma más rápida y segura, sin contraseñas.",
         "addButton": "Añadir clave de acceso",
         "addDialogTitle": "Añadir clave de acceso",
-        "addDialogDescription": "Dale un nombre a tu llave maestra para ayudarte a identificarla más tarde.",
+        "addDialogDescription": "Dale un nombre a tu clave de acceso para identificarla más tarde.",
         "namePlaceholder": "Nombre de la clave",
-        "defaultName": "Mi Passkey",
+        "defaultName": "Mi clave de acceso",
         "confirmDelete": "¿Estás seguro de que quieres borrar esta clave?",
         "createdAt": "Creado {{date}}",
         "registerError": "No se ha podido registrar la clave de acceso. Inténtalo de nuevo.",
-        "noPasskeys": "Aún no se ha registrado ninguna contraseña",
-        "rename": "Cambia el nombre de",
-        "delete": "Borra"
+        "noPasskeys": "Aún no se ha registrado ninguna clave de acceso",
+        "rename": "Cambiar nombre",
+        "delete": "Eliminar"
       },
       "signInSecurity": "Seguridad de inicio de sesión"
     },
@@ -703,6 +747,10 @@
         "requireConnectionReason": {
           "title": "Exigir motivo de conexión",
           "description": "Los usuarios deben indicar un motivo antes de conectarse a un servidor."
+        },
+        "allowMemberPastePassword": {
+          "title": "Los miembros pueden pegar contraseñas compartidas",
+          "description": "«Pegar contraseña» en el menú de la terminal escribe en la terminal la contraseña de una identidad compartida, donde puede quedar visible. Desactivado, solo pueden usarlo el propietario y los gestores."
         },
         "enableFileOperationAudit": {
           "title": "Operaciones de archivos",
@@ -1160,9 +1208,11 @@
       "noUsername": "Sin nombre de usuario",
       "sshKey": "Clave SSH",
       "password": "Contraseña",
+      "passbolt": "Passbolt",
       "editIdentity": "Editar identidad",
       "deleteIdentity": "Borrar identidad",
       "noIdentitiesDescription": "Crea tu primera identidad para empezar con las conexiones al servidor",
+      "noSharedIdentities": "Esta organización aún no tiene identidades compartidas. Su propietario y sus gestores pueden añadirlas.",
       "deleteConfirm": "¿Estás seguro de que quieres eliminar \"{{name}}\"? Esta acción no se puede deshacer y eliminará esta identidad de todos los servidores que la utilicen.",
       "deleteSuccess": "Identidad eliminada correctamente",
       "deleteError": "Error al eliminar identidad",
@@ -1181,11 +1231,14 @@
           "sshKey": "Clave privada SSH",
           "passphrase": "Frase de acceso (opcional)",
           "passphrasePlaceholder": "Introduce la frase de contraseña (opcional)",
-          "passphrasePlaceholderEdit": "Déjalo en blanco para mantener la contraseña actual"
+          "passphrasePlaceholderEdit": "Déjalo en blanco para mantener la contraseña actual",
+          "passboltEntry": "Entrada de Passbolt",
+          "passboltEntryPlaceholder": "Dirección o ID de la entrada en Passbolt"
         },
         "authTypes": {
           "password": "Contraseña",
-          "ssh": "Clave SSH"
+          "ssh": "Clave SSH",
+          "passbolt": "Contraseña desde Passbolt"
         },
         "actions": {
           "cancel": "Cancela",
@@ -1196,12 +1249,79 @@
           "nameRequired": "Se requiere nombre de identidad",
           "passwordRequired": "Se requiere contraseña",
           "sshKeyRequired": "Se necesita clave SSH",
+          "passboltEntryRequired": "Introduce la dirección o el ID de la entrada de Passbolt",
           "createSuccess": "Identidad creada correctamente",
           "updateSuccess": "Identidad actualizada correctamente",
           "createFailed": "Error al crear identidad",
           "updateFailed": "Error al actualizar la identidad"
         }
       }
+    },
+    "vault": {
+      "description": "La bóveda cifra tus identidades personales con una clave que INFRA-W no conserva. La desbloqueas una vez por inicio de sesión; sin eso, ni un administrador ni una copia de la base de datos pueden leer tus contraseñas y claves. Las identidades de las organizaciones no se ven afectadas.",
+      "status": "Estado",
+      "state": {
+        "off": "Desactivada",
+        "locked": "Bloqueada",
+        "unlocked": "Desbloqueada"
+      },
+      "setUp": "Configurar la bóveda",
+      "unlock": "Desbloquear",
+      "lock": "Bloquear ahora",
+      "offHint": "Sin configurar. Tus credenciales personales están cifradas solo con la clave del servidor.",
+      "needsHttps": "La bóveda necesita HTTPS. Abre INFRA-W desde su dirección HTTPS para configurarla.",
+      "passphrase": "Frase de recuperación",
+      "passphraseHint": "Desbloquea la bóveda en cualquier dispositivo y navegador.",
+      "changePassphrase": "Cambiar",
+      "passbolt": {
+        "title": "Passbolt",
+        "description": "Las identidades pueden tomar su contraseña de Passbolt en lugar de guardarla aquí. INFRA-W inicia sesión en Passbolt en tu nombre, con tu clave de Passbolt guardada en esta bóveda, y solo lee las entradas a las que apuntan las identidades.",
+        "server": "Servidor Passbolt",
+        "serverDescription": "Dirección del Passbolt que los usuarios de este INFRA-W pueden vincular. Solo lo ven los administradores.",
+        "fingerprint": "Clave del servidor {{fingerprint}}. Compárala con la huella que muestra Passbolt.",
+        "serverSaved": "Servidor Passbolt guardado.",
+        "serverRemoved": "Servidor Passbolt eliminado.",
+        "notLinked": "Ninguna cuenta de Passbolt vinculada",
+        "linkHint": "Vincula tu cuenta para usar identidades cuya contraseña está en Passbolt.",
+        "unlockFirst": "Desbloquea la bóveda para vincular tu cuenta de Passbolt.",
+        "linkedAs": "Vinculada como usuario de Passbolt {{userId}}",
+        "keyFingerprint": "Clave {{fingerprint}}",
+        "link": "Vincular cuenta",
+        "unlink": "Desvincular",
+        "linked": "Cuenta de Passbolt vinculada.",
+        "unlinked": "Cuenta de Passbolt desvinculada.",
+        "dialog": {
+          "title": "Vincular tu cuenta de Passbolt",
+          "description": "Tu clave privada y su frase de contraseña se guardan en tu bóveda y solo se usan mientras está desbloqueada. Abren todas las entradas de Passbolt que puedes ver; un usuario de Passbolt aparte para INFRA-W, con solo las entradas necesarias compartidas, lo limita.",
+          "userId": "ID de usuario de Passbolt o dirección de tu página de usuario",
+          "userIdHint": "En Passbolt, en Usuarios, selecciónate: la dirección termina con tu ID.",
+          "privateKey": "Archivo de clave privada",
+          "privateKeyHint": "En Passbolt: Perfil → Inspector de claves → Privada.",
+          "passphrase": "Frase de contraseña de la clave",
+          "submit": "Vincular"
+        }
+      },
+      "passkeys": "Claves de acceso",
+      "passkeysDescription": "Una clave de acceso que desbloquea la bóveda la abre con tu huella, también en el mismo paso cuando inicias sesión con ella.",
+      "passkeyUnlocks": "Desbloquea la bóveda",
+      "passkeySignInOnly": "Solo inicio de sesión",
+      "usePasskey": "Usar para desbloquear",
+      "stopPasskey": "Dejar de desbloquear",
+      "noPasskeys": "Aún no hay claves de acceso. Añade una en Cuenta para desbloquear con tu huella.",
+      "removeTitle": "Eliminar la bóveda",
+      "disable": "Desactivar la bóveda",
+      "disableDescription": "Tus credenciales personales vuelven a estar bajo la clave del servidor y se desvincula una cuenta de Passbolt vinculada. La bóveda debe estar desbloqueada.",
+      "reset": "Restablecer la bóveda",
+      "resetDescription": "Para una frase perdida. Se eliminan la bóveda y las contraseñas y claves guardadas en ella; tus identidades se conservan y necesitan de nuevo sus secretos.",
+      "disableConfirm": "¿Desactivar la bóveda? Tus credenciales personales se cifrarán solo con la clave del servidor.",
+      "resetConfirm": "¿Restablecer la bóveda? Las contraseñas y claves de todas tus identidades personales se eliminarán y no se podrán restaurar.",
+      "enabled": "La bóveda está configurada y desbloqueada.",
+      "passphraseChanged": "La frase de recuperación se ha cambiado.",
+      "passkeyAdded": "Esta clave de acceso ahora desbloquea la bóveda.",
+      "passkeyRemoved": "Esta clave de acceso ya no desbloquea la bóveda.",
+      "passkeyUnsupported": "Esta clave de acceso no puede desbloquear una bóveda. Las guardadas en el llavero de iCloud o en el Gestor de contraseñas de Google sí pueden.",
+      "disabled": "La bóveda se ha desactivado.",
+      "resetDone": "La bóveda se ha restablecido."
     },
     "integrations": {
       "empty": "No hay integraciones configuradas todavía.",
@@ -1897,7 +2017,13 @@
         "back": "Atrás",
         "forward": "Adelante",
         "up": "Carpeta superior",
-        "upload": "Subir"
+        "upload": "Subir",
+        "uploadFiles": "Subir archivos",
+        "uploadFolder": "Subir carpeta"
+      },
+      "upload": {
+        "progress": "Subiendo {{done}} de {{total}} · {{sent}} de {{size}}",
+        "cancel": "Cancelar subida"
       },
       "item": {
         "link": "enlace",
@@ -1913,12 +2039,14 @@
         "dropToUpload": "Suelta los archivos para subirlos"
       },
       "toast": {
-        "downloadingItems": "Descargando {{count}} elemento(s)...",
-        "uploaded": "Subido a {{name}}",
         "uploadFailed": "Error de carga: {{message}}",
+        "uploadDone_one": "{{count}} elemento subido",
+        "uploadDone_other": "{{count}} elementos subidos",
+        "uploadPartly": "{{uploaded}} subidos, {{failed}} con error. {{name}}: {{message}}",
+        "uploadCancelled": "Subida cancelada. Se subieron {{uploaded}} de {{total}} elementos.",
+        "uploadStopped": "Subida detenida tras errores repetidos ({{message}}). Se subieron {{uploaded}} de {{total}} elementos.",
         "connectionLost": "Se ha perdido la conexión SFTP. Por favor, vuelve a conectarte.",
-        "error": "Se ha producido un error",
-        "missingPath": "falta la ruta del archivo"
+        "error": "Se ha producido un error"
       }
     },
     "terminalActions": {
@@ -1996,6 +2124,8 @@
     "toggleNavigation": "Mostrar u ocultar el inventario",
     "navigation": "Navegación principal",
     "toggleTheme": "Cambiar tema claro / oscuro",
+    "lockVault": "Bloquear la bóveda",
+    "unlockVault": "Desbloquear la bóveda",
     "liveInventory": "Inventario conectado",
     "reconnecting": "Inventario desconectado",
     "inventoryHint": "Use + para añadir un servidor. Clic derecho para carpetas e importaciones.",
@@ -2040,6 +2170,7 @@
       "preferences": "Apariencia, idioma y cómo le siguen las sesiones abiertas.",
       "hostKeys": "Claves de host SSH, de confianza desde la primera conexión. Un host que presenta otra clave se bloquea hasta que la acepte aquí.",
       "apiTokens": "Tokens personales para scripts y herramientas que usan la API de INFRA-W con sus permisos.",
+      "vault": "Protege tus credenciales personales con una clave que solo tú puedes desbloquear.",
       "notifications": "Un webhook que recibe avisos de copias y sincronizaciones fallidas y de hosts inalcanzables."
     },
     "about": {

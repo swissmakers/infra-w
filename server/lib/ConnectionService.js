@@ -68,7 +68,7 @@ async function createSSHConnectionForSession(sessionId, entry, identity, organiz
             startTimeout();
         }
     };
-    ssh = await createSshClient(entry, identity, session.accountId, { onPrompt });
+    ssh = await createSshClient(entry, identity, session.accountId, { onPrompt, access: session.access });
 
     return new Promise((resolve, reject) => {
         fail = reject;
@@ -199,7 +199,7 @@ async function prepareGuacamoleSession(sessionId, entry, identity, organizationI
         guacConfig.identity = identity;
         guacConfig.credentials = identity.isDirect && identity.directCredentials
             ? identity.directCredentials
-            : await getIdentityCredentials(identity.id);
+            : await getIdentityCredentials(identity.id, session.access);
     }
 
     session.guacConfig = guacConfig;

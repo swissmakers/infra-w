@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const { Op } = require("sequelize");
 const Session = require("../models/Session");
 const Account = require("../models/Account");
@@ -6,6 +7,8 @@ const stateBroadcaster = require("../lib/StateBroadcaster");
 const SessionManager = require("../lib/SessionManager");
 const logger = require("./logger");
 const { createAuditLog, AUDIT_ACTIONS, RESOURCE_TYPES } = require("../controllers/audit");
+const { hashToken } = require("./apiTokens");
+const vault = require("./vault");
 
 const HOUR = 60 * 60 * 1000;
 const ACTIVITY_WRITE_INTERVAL = 60 * 1000;
@@ -38,21 +41,26 @@ const directoryRole = async (account, role) => {
     return null;
 };
 
+// who asks for stored credentials; a vault only opens for its owner's own sign-in session
+const accessFor = (session, accountId) => ({ accountId, signInSessionId: session?.id ?? null, impersonated: Boolean(session?.impersonatorId) });
+
 const createSignInSession = async (account, { ip, userAgent, method, impersonatorId = null }) => {
-    const session = await Session.create({ accountId: account.id, ip: ip || "unknown", userAgent: userAgent || "unknown", impersonatorId });
+    // only the hash is stored; the token itself exists in this answer and in the browser
+    const token = crypto.randomBytes(48).toString("hex");
+    const session = await Session.create({ accountId: account.id, tokenHash: hashToken(token), ip: ip || "unknown", userAgent: userAgent || "unknown", impersonatorId });
     logger.system(`User ${account.username} signed in`, { accountId: account.id, ip, method });
     await createAuditLog(impersonatorId
         ? { accountId: impersonatorId, action: AUDIT_ACTIONS.IMPERSONATE, resource: RESOURCE_TYPES.ACCOUNT, resourceId: account.id,
             details: { username: account.username }, ipAddress: ip, userAgent }
         : { accountId: account.id, action: AUDIT_ACTIONS.SIGN_IN, resource: RESOURCE_TYPES.ACCOUNT, resourceId: account.id,
             details: { method }, ipAddress: ip, userAgent });
-    return session;
+    return { id: session.id, token };
 };
 
 const resolveSession = async (token, { ip = null } = {}) => {
     if (!token || typeof token !== "string") return null;
 
-    const session = await Session.findOne({ where: { token } });
+    const session = await Session.findOne({ where: { tokenHash: hashToken(token) } });
     if (!session) return null;
 
     if (isExpired(session, await getSystemSettings())) {
@@ -76,6 +84,7 @@ const revokeSessions = async (sessions) => {
     await Session.destroy({ where: { id: { [Op.in]: sessions.map(session => session.id) } } });
     sessions.forEach(session => {
         lastActivityWrites.delete(session.id);
+        vault.lock(session.id);
         stateBroadcaster.forceLogoutSession(session.id);
     });
     for (const accountId of new Set(sessions.map(session => session.accountId))) {
@@ -107,4 +116,4 @@ const startSessionSweep = () => {
         logger.error("Session sweep failed", { error: error.message })), 60 * 1000).unref();
 };
 
-module.exports = { refuseLockedAccount, directoryRole, createSignInSession, resolveSession, touchSession, revokeSessions, sweepExpiredSessions, startSessionSweep, isExpired };
+module.exports = { refuseLockedAccount, directoryRole, accessFor, createSignInSession, resolveSession, touchSession, revokeSessions, sweepExpiredSessions, startSessionSweep, isExpired };

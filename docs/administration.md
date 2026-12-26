@@ -41,6 +41,15 @@ Below the user list, **Signed-in devices** shows every browser signed in to the 
 
 **API tokens** lists every user's tokens with their access and expiry; **Revoke** stops a token at once.
 
+### Passkeys
+
+A passkey signs a user in with the fingerprint reader, face recognition or screen lock of their device (Touch ID, Windows Hello, a phone or a security key) instead of a password. Users add passkeys under **Settings → Account → Passkeys**; after a sign-in on a device that can hold one, INFRA-W offers once to set it up. **Sign in with passkey** on the sign-in page then asks for the fingerprint and signs in directly, without a second factor.
+
+- Passkeys need HTTPS with a certificate the device trusts, and a host name. They do not work on an IP address or over plain HTTP.
+- A passkey belongs to the host name it was created on. If INFRA-W moves to another host name, users add new passkeys there.
+- A reverse proxy must pass the `Origin` request header through unchanged.
+- "Login as" cannot add passkeys to the other account.
+
 ## Sign-in session lifetime
 
 **Settings → Authentication → Sign-in session lifetime** sets for the whole instance:
@@ -58,6 +67,46 @@ Changes apply to existing sessions within a minute; expired sessions are signed 
 
 **Settings → Account → Change password** (local accounts only) needs the current password and a new one of at least 12 characters. Changing it signs out your other devices. Accounts from LDAP or OIDC change their password at the identity provider.
 
+## Credential vault
+
+Stored credentials are encrypted with the server's [encryption key](./installation.md#encryption-key). The vault adds a key of your own on top for your **personal** identities: their passwords, SSH keys and passphrases can then only be read after you unlocked the vault in your current sign-in. An administrator, "Login as", an API token or a copy of the database with the server key cannot read them.
+
+**Settings → Credential vault → Set up vault** asks for a recovery passphrase of at least 12 characters and moves your existing personal credentials into the vault. Keep the passphrase in your password manager: INFRA-W never receives it and cannot recover it.
+
+| | |
+|---|---|
+| Unlock | Once per sign-in, with the recovery passphrase or with a passkey that unlocks the vault. INFRA-W asks when a connection, file transfer or change needs a vault credential; the lock in the header unlocks and locks by hand. The vault locks when you sign out, when the sign-in expires and when the server restarts. |
+| Passkeys | Under **Passkeys** on the vault page, **Use to unlock** lets a passkey open the vault with your fingerprint. Signing in with that passkey then signs in and unlocks in one step. This needs a passkey kept in iCloud Keychain or Google Password Manager; other passkeys stay sign-in only. A passkey added while the vault is unlocked is set up for it automatically where the browser allows. |
+| Change passphrase | With the vault unlocked. The new passphrase applies on all devices; passkeys keep working. |
+| Turn off | With the vault unlocked; the credentials go back under the server key only. |
+| Reset | For a lost passphrase when no passkey unlocks the vault: the vault and the secrets in it are deleted. Your identities stay and need their passwords and keys again. |
+
+Identities of organizations are not part of anyone's vault, so every member can use them. Moving a personal identity into an organization takes it out of the vault.
+
+The vault needs HTTPS, like passkeys.
+
+### Passwords from Passbolt
+
+An identity can take its password from an entry in [Passbolt](https://www.passbolt.com) instead of storing it in INFRA-W. When you connect, INFRA-W signs in to Passbolt as you and reads the secret of that one entry. Passbolt decides who may read an entry, and its own log shows each access.
+
+**Administrators** set the server once under **Settings → Credential vault → Passbolt → Passbolt server** (an `https://` address the INFRA-W server can reach). INFRA-W remembers the server's key and shows its fingerprint; compare it with the one Passbolt shows. If the server's key changes later, sign-ins to Passbolt are refused until an administrator saves the address again.
+
+**Users** link their Passbolt account on the same page with the vault unlocked:
+
+| Field | Where to find it |
+|---|---|
+| Passbolt user ID | In Passbolt under **Users**, select yourself; the address ends with the ID. The whole address can be pasted. |
+| Private key file | In Passbolt: **Profile → Keys inspector → Private**. |
+| Passphrase of the key | Your Passbolt passphrase. |
+
+INFRA-W signs in to Passbolt once to check them, then stores key and passphrase in your vault. They are only usable while your vault is unlocked, but they open every Passbolt entry you can see. A separate Passbolt user for INFRA-W, with only the needed entries shared, limits that.
+
+Then create an identity under **Settings → Identities** with the authentication type **Password from Passbolt** and paste the address or ID of the entry. Such an identity works for SSH (password), RDP and VNC like any other; entries with a description or a TOTP alongside the password are supported.
+
+- An identity of an organization can point to Passbolt too. Each member then needs their own linked Passbolt account, and reads the entry with their own Passbolt rights.
+- A Passbolt account that asks for a second factor at sign-in cannot be used.
+- Turning off or resetting the vault unlinks the Passbolt account; the identities stay.
+
 ## API tokens
 
 Scripts and tools use the [API](./api-reference.md) with a token instead of your password. **Settings → API tokens → Create token** asks for:
@@ -68,7 +117,7 @@ Scripts and tools use the [API](./api-reference.md) with a token instead of your
 | Access | **Read only** (only reading requests) or **Read and write** |
 | Expires after | 30, 90 or 365 days |
 
-The token is shown once, right after creating it; INFRA-W only keeps a hash. It acts with your rights, and changes made with it name the token in the audit log. A token cannot see or change passwords, second factors, passkeys, sign-in devices or tokens (neither its own account's nor, for administrators, other users'), cannot use "Login as", and cannot open terminals, desktops or the file manager. It stops working when it expires, is revoked, or the account is locked or deleted.
+The token is shown once, right after creating it; INFRA-W only keeps a hash. It acts with your rights, and changes made with it name the token in the audit log. A token cannot see or change passwords, second factors, passkeys, sign-in devices or tokens (neither its own account's nor, for administrators, other users'), cannot use "Login as", cannot open the [credential vault](#credential-vault), and cannot open terminals, desktops or the file manager. It stops working when it expires, is revoked, or the account is locked or deleted.
 
 ## Status checks
 

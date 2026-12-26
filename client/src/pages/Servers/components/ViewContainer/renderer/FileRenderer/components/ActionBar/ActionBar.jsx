@@ -5,6 +5,7 @@ import {
     mdiChevronRight,
     mdiChevronUp,
     mdiFileUpload,
+    mdiFolderUpload,
     mdiFilePlus,
     mdiFolderPlus,
     mdiViewList,
@@ -23,7 +24,8 @@ export const ActionBar = ({
                               openPath,
                               createFile,
                               createFolder,
-                              uploadFile,
+                              uploadFiles,
+                              uploadFolder,
                               goBack,
                               goForward,
                               historyIndex,
@@ -45,6 +47,7 @@ export const ActionBar = ({
     const { t } = useTranslation();
     const { dragDropAction } = usePreferences();
     const dropMenu = useContextMenu();
+    const uploadMenu = useContextMenu();
 
     const inputRef = useRef(null);
     const suggestionsRef = useRef(null);
@@ -379,8 +382,14 @@ export const ActionBar = ({
                     aria-label={t(`servers.fileManager.actionBar.${viewMode === "list" ? "switchToGrid" : "switchToList"}`)} />
                 <Button icon={mdiFilePlus} onClick={createFile} title={t("servers.fileManager.createFile.title")} aria-label={t("servers.fileManager.createFile.title")} />
                 <Button icon={mdiFolderPlus} onClick={createFolder} title={t("servers.fileManager.createFolder.title")} aria-label={t("servers.fileManager.createFolder.title")} />
-                <Button type="secondary" icon={mdiFileUpload} onClick={uploadFile} text={t("servers.fileManager.actionBar.upload")} />
+                <Button type="secondary" icon={mdiFileUpload} onClick={uploadMenu.toggle} text={t("servers.fileManager.actionBar.upload")}
+                    aria-haspopup="menu" aria-expanded={uploadMenu.isOpen} />
             </div>
+
+            <ContextMenu isOpen={uploadMenu.isOpen} position={uploadMenu.position} onClose={uploadMenu.close} trigger={uploadMenu.triggerRef}>
+                <ContextMenuItem icon={mdiFileUpload} label={t("servers.fileManager.actionBar.uploadFiles")} onClick={uploadFiles} />
+                <ContextMenuItem icon={mdiFolderUpload} label={t("servers.fileManager.actionBar.uploadFolder")} onClick={uploadFolder} />
+            </ContextMenu>
 
             <ContextMenu isOpen={dropMenu.isOpen} position={dropMenu.position} onClose={() => { dropMenu.close(); setPendingDrop(null); }}>
                 <ContextMenuItem icon={mdiFileMove} label={t("servers.fileManager.contextMenu.moveHere")} onClick={() => handleDropAction("move")} />

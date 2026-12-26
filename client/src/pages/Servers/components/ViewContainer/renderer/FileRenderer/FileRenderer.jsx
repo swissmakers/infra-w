@@ -7,7 +7,9 @@ import "./styles.sass";
 import Icon from "@mdi/react";
 import { mdiCloudUpload } from "@mdi/js";
 import { getWebSocketUrl } from "@/common/utils/ConnectionUtil.js";
-import { uploadFile as uploadFileRequest, sftpUrl, triggerDownload } from "@/common/utils/RequestUtil.js";
+import UploadStatusBar from "@/pages/Servers/components/ViewContainer/renderer/FileRenderer/components/UploadStatusBar";
+import { useUploadQueue } from "@/pages/Servers/components/ViewContainer/renderer/FileRenderer/hooks/useUploadQueue.js";
+import { postDownload, sftpUrl, triggerDownload } from "@/common/utils/RequestUtil.js";
 import { UserContext, usePreferences, useToast } from "@/common/contexts";
 import { OPERATIONS, MAX_EDIT_SIZE, isPreviewable } from "./components/FileList/utils/fileUtils";
 
@@ -30,63 +32,35 @@ const readAllDirectoryEntries = (reader) => new Promise((resolve, reject) => {
     readBatch();
 });
 
-const walkFileSystemEntry = async (entry, pathPrefix) => {
-    if (!entry) return [];
-    if (entry.isFile) {
-        const file = await new Promise((res, rej) => entry.file(res, rej));
-        const rel = `${pathPrefix}${file.name}`.replace(/^\/+/, "");
-        return [{ file, relativePath: rel }];
-    }
-    if (entry.isDirectory) {
-        const reader = entry.createReader();
-        const children = await readAllDirectoryEntries(reader);
-        const dirPrefix = `${pathPrefix}${entry.name}/`;
-        const acc = [];
-        for (const child of children) {
-            acc.push(...await walkFileSystemEntry(child, dirPrefix));
-        }
-        return acc;
-    }
-    return [];
+// a folder without anything in it is returned as an item without a file, so it is created too
+const walkFileSystemEntry = async (entry, parentPath) => {
+    const relativePath = `${parentPath}${entry.name}`;
+    if (entry.isFile) return [{ file: await new Promise((resolve, reject) => entry.file(resolve, reject)), relativePath }];
+    if (!entry.isDirectory) return [];
+
+    const children = await readAllDirectoryEntries(entry.createReader());
+    if (!children.length) return [{ relativePath }];
+    const items = [];
+    for (const child of children) items.push(...await walkFileSystemEntry(child, `${relativePath}/`));
+    return items;
 };
 
-const collectDroppedFiles = async (dataTransfer) => {
-    const out = [];
-    const seen = new Set();
-    const add = (file, relativePath) => {
-        const rp = String(relativePath || "").replace(/^\/+/, "").split("/").filter(Boolean).join("/");
-        if (!rp || !file) return;
-        const key = `${rp}\0${file.size}\0${file.lastModified}`;
-        if (seen.has(key)) return;
-        seen.add(key);
-        out.push({ file, relativePath: rp });
-    };
-
-    // the live FileList is emptied once the handler yields, so copy it before any await
-    const filesSnapshot = dataTransfer.files?.length ? Array.from(dataTransfer.files) : [];
-
-    const items = dataTransfer.items ? [...dataTransfer.items] : [];
-
-    for (const item of items) {
-        if (item.kind !== "file") continue;
-        const getAsEntry = typeof item.webkitGetAsEntry === "function" ? item.webkitGetAsEntry.bind(item) : null;
-        const entry = getAsEntry ? getAsEntry() : null;
-        if (entry) {
-            const walked = await walkFileSystemEntry(entry, "");
-            for (const w of walked) add(w.file, w.relativePath);
-            continue;
-        }
-        const file = item.getAsFile();
-        if (file) add(file, file.webkitRelativePath || file.name);
-    }
-
-    for (let i = 0; i < filesSnapshot.length; i++) {
-        const file = filesSnapshot[i];
-        add(file, file.webkitRelativePath || file.name);
-    }
-
-    return out;
+const collectDroppedItems = async (dataTransfer) => {
+    // the browser empties the drop once the handler yields, so entries and files are taken before the first await
+    const entries = [...(dataTransfer.items || [])].filter(item => item.kind === "file").map(item => item.webkitGetAsEntry?.()).filter(Boolean);
+    const files = [...(dataTransfer.files || [])];
+    if (!entries.length) return files.map(file => ({ file, relativePath: file.name }));
+    return (await Promise.all(entries.map(entry => walkFileSystemEntry(entry, "")))).flat();
 };
+
+const pickFiles = (folder) => new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.multiple = true;
+    input.webkitdirectory = folder;
+    input.onchange = () => resolve([...input.files].map(file => ({ file, relativePath: file.webkitRelativePath || file.name })));
+    input.click();
+});
 
 export const FileRenderer = ({ session, disconnectFromServer, setOpenFileEditors, isActive, onOpenTerminal }) => {
     const { t } = useTranslation();
@@ -95,8 +69,6 @@ export const FileRenderer = ({ session, disconnectFromServer, setOpenFileEditors
     const { sendToast, showError } = useToast();
 
     const [dragging, setDragging] = useState(false);
-    const [uploadProgress, setUploadProgress] = useState(0);
-    const [isUploading, setIsUploading] = useState(false);
     const [directory, setDirectory] = useState("/");
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -110,7 +82,6 @@ export const FileRenderer = ({ session, disconnectFromServer, setOpenFileEditors
 
     const pathCallbacks = useRef([]);
     const dropZoneRef = useRef(null);
-    const uploadQueueRef = useRef([]);
     const reconnectAttemptsRef = useRef(0);
     const fileListRef = useRef(null);
     const propertiesHandlerRef = useRef(null);
@@ -124,98 +95,28 @@ export const FileRenderer = ({ session, disconnectFromServer, setOpenFileEditors
         hasAppliedInitialPathRef.current = false;
     }, [session.id]);
 
-    const downloadFile = (path) => triggerDownload(sftpUrl(session.id, { path }), path.split("/").pop());
+    const downloadFile = (path) => triggerDownload(sftpUrl(session.id, { path }));
 
-    const downloadMultipleFiles = async (paths) => {
+    const downloadMultipleFiles = (paths) => {
         if (!paths?.length) return;
-        const url = sftpUrl(session.id, { action: "/multi" });
-        const defaultFileName = paths.length === 1 ? `${paths[0].split("/").pop()}.zip` : "files.zip";
-
-        try {
-            const response = await fetch(url, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ paths }),
-            });
-
-            if (!response.ok) {
-                const data = await response.json().catch(() => null);
-                throw new Error(data?.message || t("common.requestErrors.status", { status: response.status }));
-            }
-
-            const blob = await response.blob();
-            const disposition = response.headers.get("content-disposition") || "";
-            const nameMatch = disposition.match(/filename="([^"]+)"/i);
-            const fileName = nameMatch?.[1] || defaultFileName;
-
-            const blobUrl = window.URL.createObjectURL(blob);
-            triggerDownload(blobUrl, fileName);
-            window.URL.revokeObjectURL(blobUrl);
-
-            sendToast("Success", t("servers.fileManager.toast.downloadingItems", { count: paths.length }));
-        } catch (e) {
-            showError(e, t("servers.fileManager.toast.error"));
-        }
+        if (paths.length === 1) return downloadFile(paths[0]);
+        postDownload(sftpUrl(session.id, { action: "/multi" }), { paths: JSON.stringify(paths) },
+            error => showError(error, t("servers.fileManager.toast.error")));
     };
 
-    const uploadFileHttp = async (file, targetDir, relativePath) => {
-        const rel = (relativePath || file.name || "").split("/").filter(Boolean).join("/");
-        if (!rel) {
-            sendToast("Error", t("servers.fileManager.toast.uploadFailed", { message: t("servers.fileManager.toast.missingPath"), ...i18nUnescapedInterpolation }));
-            return false;
-        }
-        const filePath = `${targetDir.replace(/\/+$/, "")}/${rel}`.replace(/\/+/g, "/");
-        const label = rel.includes("/") ? rel : file.name;
-        setIsUploading(true);
-        setUploadProgress(0);
-
-        try {
-            const url = sftpUrl(session.id, { action: "/upload", path: filePath });
-            await uploadFileRequest(url, file, {
-                onProgress: setUploadProgress,
-                timeout: 5 * 60 * 1000,
-            });
-
-            setIsUploading(false);
-            setUploadProgress(0);
+    const uploads = useUploadQueue({
+        sessionId: session.id,
+        onSettled: ({ uploaded, total, failed, cancelled, stopped }) => {
             listFiles();
-            sendToast("Success", t("servers.fileManager.toast.uploaded", { name: label, ...i18nUnescapedInterpolation }));
-            return true;
-        } catch (err) {
-            console.error("Upload error:", err);
-            sendToast("Error", t("servers.fileManager.toast.uploadFailed", { message: err.message, ...i18nUnescapedInterpolation }));
-            setIsUploading(false);
-            setUploadProgress(0);
-            return false;
-        }
-    };
+            const first = failed[0];
+            if (cancelled) sendToast("Info", t("servers.fileManager.toast.uploadCancelled", { uploaded, total }));
+            else if (stopped) sendToast("Error", t("servers.fileManager.toast.uploadStopped", { uploaded, total, message: first.message, ...i18nUnescapedInterpolation }));
+            else if (first) sendToast("Error", t("servers.fileManager.toast.uploadPartly", { uploaded, failed: failed.length, name: first.name, message: first.message, ...i18nUnescapedInterpolation }));
+            else sendToast("Success", t("servers.fileManager.toast.uploadDone", { count: uploaded }));
+        },
+    });
 
-    const processUploadQueue = async () => {
-        while (uploadQueueRef.current.length > 0) {
-            const { file, targetDir, relativePath } = uploadQueueRef.current[0];
-            await uploadFileHttp(file, targetDir, relativePath);
-            uploadQueueRef.current.shift();
-        }
-    };
-
-    const queueUpload = (file, targetDir, relativePath) => {
-        uploadQueueRef.current.push({
-            file,
-            targetDir,
-            relativePath: relativePath != null ? relativePath : file.name,
-        });
-        if (uploadQueueRef.current.length === 1) processUploadQueue();
-    };
-
-    const uploadFile = async () => {
-        const fileInput = document.createElement("input");
-        fileInput.type = "file";
-        fileInput.multiple = true;
-        fileInput.onchange = async () => {
-            for (const file of fileInput.files) queueUpload(file, directory);
-        };
-        fileInput.click();
-    };
+    const uploadPicked = async (folder) => uploads.enqueue(directory, await pickFiles(folder));
 
     const processMessage = async (event) => {
         try {
@@ -377,21 +278,10 @@ export const FileRenderer = ({ session, disconnectFromServer, setOpenFileEditors
         else if (e.type === "dragleave" && !dropZoneRef.current.contains(e.relatedTarget)) setDragging(false);
         else if (e.type === "drop") {
             setDragging(false);
-            (async () => {
-                try {
-                    const entries = await collectDroppedFiles(e.dataTransfer);
-                    if (!entries.length) {
-                        sendToast("Error", t("servers.fileManager.toast.error"));
-                        return;
-                    }
-                    for (const { file, relativePath } of entries) {
-                        queueUpload(file, directory, relativePath);
-                    }
-                } catch (err) {
-                    console.error("Drop handling error:", err);
-                    sendToast("Error", t("servers.fileManager.toast.uploadFailed", { message: err.message || String(err), ...i18nUnescapedInterpolation }));
-                }
-            })();
+            collectDroppedItems(e.dataTransfer).then(dropped => uploads.enqueue(directory, dropped), (err) => {
+                console.error("Drop handling error:", err);
+                sendToast("Error", t("servers.fileManager.toast.uploadFailed", { message: err.message || String(err), ...i18nUnescapedInterpolation }));
+            });
         }
     };
 
@@ -422,7 +312,7 @@ export const FileRenderer = ({ session, disconnectFromServer, setOpenFileEditors
             </div>
             <div className="file-manager">
                 <ActionBar path={directory} updatePath={changeDirectory} openPath={path => openPath(path, { revealFile: true })} createFile={() => fileListRef.current?.startCreateFile()}
-                    createFolder={() => fileListRef.current?.startCreateFolder()} uploadFile={uploadFile} goBack={goBack} goForward={goForward} historyIndex={historyIndex}
+                    createFolder={() => fileListRef.current?.startCreateFolder()} uploadFiles={() => uploadPicked(false)} uploadFolder={() => uploadPicked(true)} goBack={goBack} goForward={goForward} historyIndex={historyIndex}
                     historyLength={history.length} viewMode={viewMode} setViewMode={setViewMode} 
                     searchDirectories={searchDirectories} directorySuggestions={directorySuggestions} 
                     setDirectorySuggestions={setDirectorySuggestions} moveFiles={moveFiles} copyFiles={copyFiles} 
@@ -433,7 +323,7 @@ export const FileRenderer = ({ session, disconnectFromServer, setOpenFileEditors
                     createFile={createFile} createFolder={createFolder} moveFiles={moveFiles} copyFiles={copyFiles} isActive={isActive}
                     onOpenTerminal={onOpenTerminal} onPropertiesMessage={(handler) => { propertiesHandlerRef.current = handler; }} />
             </div>
-            {isUploading && <div className="upload-progress" style={{ width: `${uploadProgress}%` }} />}
+            <UploadStatusBar progress={uploads.progress} onCancel={uploads.cancel} />
         </div>
     );
 };

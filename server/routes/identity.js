@@ -1,4 +1,5 @@
 const { Router } = require("express");
+const { accessOf } = require("../middlewares/auth");
 const { sendFailure } = require("../utils/error");
 const { validateSchema } = require("../utils/schema");
 const { listIdentities, createIdentity, deleteIdentity, updateIdentity, moveIdentityToOrganization } = require("../controllers/identity");
@@ -35,7 +36,7 @@ app.get("/list", async (req, res) => {
 app.put("/", async (req, res) => {
     if (validateSchema(res, createIdentityValidation, req.body)) return;
 
-    const identity = await createIdentity(req.user.id, req.body);
+    const identity = await createIdentity(req.user.id, req.body, accessOf(req));
     if (identity?.code) return sendFailure(res, identity);
 
     await createAuditLog({
@@ -103,7 +104,7 @@ app.delete("/:identityId", async (req, res) => {
 app.patch("/:identityId", async (req, res) => {
     if (validateSchema(res, updateIdentityValidation, req.body)) return;
 
-    const result = await updateIdentity(req.user.id, req.params.identityId, req.body);
+    const result = await updateIdentity(req.user.id, req.params.identityId, req.body, accessOf(req));
     if (result?.code) return sendFailure(res, result);
 
     await createAuditLog({
@@ -140,7 +141,7 @@ app.patch("/:identityId", async (req, res) => {
 app.post("/:identityId/move", async (req, res) => {
     if (validateSchema(res, moveIdentityValidation, req.body)) return;
 
-    const result = await moveIdentityToOrganization(req.user.id, req.params.identityId, req.body.organizationId);
+    const result = await moveIdentityToOrganization(req.user.id, req.params.identityId, req.body.organizationId, accessOf(req));
     if (result?.code) return sendFailure(res, result);
 
     await createAuditLog({

@@ -14,6 +14,7 @@ const DEFAULT_AUDIT_SETTINGS = {
     allowSessionSharing: true,
     allowWritableSharing: true,
     shareMaxHours: 24,
+    allowMemberPastePassword: false,
 };
 
 module.exports.DEFAULT_AUDIT_SETTINGS = DEFAULT_AUDIT_SETTINGS;

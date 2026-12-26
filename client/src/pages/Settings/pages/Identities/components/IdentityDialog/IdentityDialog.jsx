@@ -5,13 +5,14 @@ import { patchRequest, putRequest } from "@/common/utils/RequestUtil.js";
 import {
     mdiAccountCircleOutline,
     mdiFileUploadOutline,
+    mdiLink,
     mdiLockOutline,
 } from "@mdi/js";
 import Button from "@/common/components/Button";
 import IconInput from "@/common/components/IconInput";
 import SelectBox from "@/common/components/SelectBox";
 import "./styles.sass";
-import { useToast } from "@/common/contexts";
+import { useToast, useVault } from "@/common/contexts";
 
 export const IdentityDialog = ({ open, onClose, identity, organizationId }) => {
     const { t } = useTranslation();
@@ -24,10 +25,13 @@ export const IdentityDialog = ({ open, onClose, identity, organizationId }) => {
     const [password, setPassword] = useState("");
     const [sshKey, setSshKey] = useState(null);
     const [passphrase, setPassphrase] = useState("");
+    const [passboltEntry, setPassboltEntry] = useState("");
     const [isLoading, setIsLoading] = useState(false);
-    const normalizeAuthType = (value) => (value === "ssh" ? "ssh" : "password");
+    const passboltAvailable = Boolean(useVault().status?.passbolt?.url);
+    // "passbolt": the password stays in Passbolt and the identity only names the entry there
+    const authTypeOf = (source) => (source?.source === "passbolt" ? "passbolt" : source?.type === "ssh" ? "ssh" : "password");
 
-    const [initialValues, setInitialValues] = useState({ name: '', username: '', authType: 'password', password: '', sshKey: null, passphrase: '' });
+    const [initialValues, setInitialValues] = useState({ name: '', username: '', authType: 'password', password: '', sshKey: null, passphrase: '', passboltEntry: '' });
     const [formSource, setFormSource] = useState({ open: false, identity: null });
 
     const resetForm = () => {
@@ -37,7 +41,8 @@ export const IdentityDialog = ({ open, onClose, identity, organizationId }) => {
         setPassword("");
         setSshKey(null);
         setPassphrase("");
-        setInitialValues({ name: '', username: '', authType: 'password', password: '', sshKey: null, passphrase: '' });
+        setPassboltEntry("");
+        setInitialValues({ name: '', username: '', authType: 'password', password: '', sshKey: null, passphrase: '', passboltEntry: '' });
     };
 
     if (formSource.open !== open || formSource.identity !== identity) {
@@ -46,17 +51,19 @@ export const IdentityDialog = ({ open, onClose, identity, organizationId }) => {
             if (isEditing) {
                 setName(identity.name || "");
                 setUsername(identity.username || "");
-                setAuthType(normalizeAuthType(identity.type || "password"));
+                setAuthType(authTypeOf(identity));
                 setPassword("********");
                 setSshKey(identity.sshKey || null);
                 setPassphrase("********");
+                setPassboltEntry(identity.sourceRef || "");
                 setInitialValues({
                     name: identity.name || '',
                     username: identity.username || '',
-                    authType: normalizeAuthType(identity.type || 'password'),
+                    authType: authTypeOf(identity),
                     password: '********',
                     sshKey: identity.sshKey || null,
-                    passphrase: '********'
+                    passphrase: '********',
+                    passboltEntry: identity.sourceRef || '',
                 });
             } else {
                 resetForm();
@@ -89,16 +96,23 @@ export const IdentityDialog = ({ open, onClose, identity, organizationId }) => {
             return;
         }
 
+        if (authType === "passbolt" && !passboltEntry.trim()) {
+            sendToast("Error", t('settings.identities.dialog.messages.passboltEntryRequired'));
+            return;
+        }
+
         setIsLoading(true);
 
         try {
             const identityData = {
                 name: name.trim(),
                 username: username.trim() || undefined,
-                type: authType,
-                ...(authType === "password"
-                        ? { password: password === "********" ? undefined : password }
+                ...(authType === "passbolt"
+                    ? { sourceRef: passboltEntry.trim(), ...(!isEditing && { type: "password", source: "passbolt" }) }
+                    : authType === "password"
+                        ? { type: authType, password: password === "********" ? undefined : password }
                         : {
+                            type: authType,
                             sshKey: sshKey || undefined,
                             ...(passphrase && passphrase !== "********" ? { passphrase } : {}),
                         }
@@ -134,7 +148,8 @@ export const IdentityDialog = ({ open, onClose, identity, organizationId }) => {
                      authType !== initialValues.authType ||
                      password !== initialValues.password || 
                      sshKey !== initialValues.sshKey || 
-                     passphrase !== initialValues.passphrase;
+                     passphrase !== initialValues.passphrase ||
+                     passboltEntry !== initialValues.passboltEntry;
 
     return (
         <DialogProvider open={open} onClose={onClose} isDirty={isDirty}>
@@ -160,11 +175,23 @@ export const IdentityDialog = ({ open, onClose, identity, organizationId }) => {
                                 <label htmlFor="authType">{t('settings.identities.dialog.fields.authType')}</label>
                                 <SelectBox selected={authType} setSelected={setAuthType}
                                            options={[
-                                               { label: t('settings.identities.dialog.authTypes.password'), value: "password" },
-                                               { label: t('settings.identities.dialog.authTypes.ssh'), value: "ssh" },
+                                               ...(initialValues.authType === "passbolt" ? [] : [
+                                                   { label: t('settings.identities.dialog.authTypes.password'), value: "password" },
+                                                   { label: t('settings.identities.dialog.authTypes.ssh'), value: "ssh" },
+                                               ]),
+                                               ...(initialValues.authType === "passbolt" || (!isEditing && passboltAvailable)
+                                                   ? [{ label: t('settings.identities.dialog.authTypes.passbolt'), value: "passbolt" }] : []),
                                            ]} />
                             </div>
                         </div>
+
+                        {authType === "passbolt" && (
+                            <div className="form-group">
+                                <label htmlFor="passboltEntry">{t('settings.identities.dialog.fields.passboltEntry')}</label>
+                                <IconInput icon={mdiLink} value={passboltEntry} setValue={setPassboltEntry} id="passboltEntry" required autoComplete="off"
+                                           placeholder={t('settings.identities.dialog.fields.passboltEntryPlaceholder')} />
+                            </div>
+                        )}
 
                         {authType === "password" && (
                             <div className="form-group">

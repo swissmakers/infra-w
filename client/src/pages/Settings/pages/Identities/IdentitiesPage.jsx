@@ -37,6 +37,9 @@ export const IdentitiesPage = () => {
         return identities.filter(i => i.scope === 'organization' && i.organizationId === selectedScope);
     }, [identities, selectedScope]);
 
+    // shared identities are changed by the owner and managers; members see what they can use
+    const canManage = selectedScope === null || organizations.find(org => org.id === selectedScope)?.role !== "member";
+
     const openDialog = (identity = null) => {
         setEditingIdentity(identity);
         setDialogOpen(true);
@@ -66,17 +69,18 @@ export const IdentitiesPage = () => {
         <>
             <SettingsSection actions={<>
                 {scopeOptions.length > 1 && <SelectBox options={scopeOptions} selected={selectedScope} setSelected={setSelectedScope} />}
-                <Button text={t("settings.identities.createIdentity")} icon={mdiPlus} onClick={() => openDialog()} />
+                {canManage && <Button text={t("settings.identities.createIdentity")} icon={mdiPlus} onClick={() => openDialog()} />}
             </>}>
                 {filteredIdentities.length > 0 ? filteredIdentities.map(identity => <SettingsListItem key={identity.id}
                     icon={identity.type === "ssh" ? mdiKeyVariant : mdiLockOutline} title={identity.name}
-                    meta={`${identity.username || t("settings.identities.noUsername")} · ${t(identity.type === "ssh" ? "settings.identities.sshKey" : "settings.identities.password")}`}
-                    actions={<>
+                    meta={`${identity.username || t("settings.identities.noUsername")} · ${t(identity.source === "passbolt" ? "settings.identities.passbolt"
+                        : identity.type === "ssh" ? "settings.identities.sshKey" : "settings.identities.password")}`}
+                    actions={canManage && <>
                         <Button icon={mdiPencil} title={t("settings.identities.editIdentity")} aria-label={t("settings.identities.editIdentity")}
                             onClick={() => openDialog(identity)} />
                         <Button icon={mdiTrashCan} title={t("settings.identities.deleteIdentity")} aria-label={t("settings.identities.deleteIdentity")}
                             onClick={() => setDeleteConfirmDialog({ open: true, identity })} />
-                    </>} />) : <p className="settings-empty">{t("settings.identities.noIdentitiesDescription")}</p>}
+                    </>} />) : <p className="settings-empty">{t(canManage ? "settings.identities.noIdentitiesDescription" : "settings.identities.noSharedIdentities")}</p>}
             </SettingsSection>
 
             <IdentityDialog open={dialogOpen} onClose={handleDialogClose} identity={editingIdentity} organizationId={selectedScope} />

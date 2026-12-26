@@ -12,6 +12,7 @@ require('../server/models/Tag');
 const [Account, Organization, OrganizationMember, Snippet, Identity, Folder, Entry] =
     ['Account', 'Organization', 'OrganizationMember', 'Snippet', 'Identity', 'Folder', 'Entry'].map(name => require(`../server/models/${name}`));
 const orgs = require('../server/controllers/organization');
+const identities = require('../server/controllers/identity');
 
 const ORG = 1;
 const [OWNER, MANAGER, MEMBER, NEWCOMER] = [1, 2, 3, 4];
@@ -39,6 +40,49 @@ test('managers invite and remove members; only the owner changes roles and remov
     assert.equal((await orgs.updateOrganization(MANAGER, ORG, { name: 'Operations' })).name, 'Operations');
     const listed = (await orgs.listOrganizations(MANAGER))[0];
     assert.equal(listed.role, 'manager');
+});
+
+test('members use shared identities; only the owner and managers create, change, move and delete them', async () => {
+    assert.equal((await identities.createIdentity(MEMBER, { name: 'root', username: 'root', type: 'password', password: 'x', organizationId: ORG })).code, 403);
+    const shared = await identities.createIdentity(MANAGER, { name: 'root', username: 'root', type: 'password', password: 's3cret', organizationId: ORG });
+    assert.ok(shared.id);
+
+    assert.ok((await identities.listIdentities(MEMBER)).some(identity => identity.id === shared.id), 'members see it');
+    assert.equal((await identities.getIdentity(MEMBER, shared.id)).id, shared.id, 'and may connect with it');
+    assert.equal((await identities.updateIdentity(MEMBER, shared.id, { password: 'changed' })).code, 403);
+    assert.equal((await identities.deleteIdentity(MEMBER, shared.id)).code, 403);
+    assert.equal((await identities.getIdentityCredentials(shared.id)).password, 's3cret');
+
+    const personal = await identities.createIdentity(MEMBER, { name: 'mine', username: 'me', type: 'password', password: 'x' });
+    assert.equal((await identities.updateIdentity(MEMBER, personal.id, { name: 'still mine' })).success, true);
+    assert.equal((await identities.moveIdentityToOrganization(MEMBER, personal.id, ORG)).code, 403);
+
+    assert.equal((await identities.updateIdentity(OWNER, shared.id, { name: 'root (shared)' })).success, true);
+    assert.equal((await identities.deleteIdentity(MANAGER, shared.id)).success, true);
+});
+
+test('pasting the password of a shared identity is for the owner and managers unless the organization allows members', async () => {
+    const SessionManager = require('../server/lib/SessionManager');
+    const { pasteIdentityPassword } = require('../server/controllers/serverSession');
+    const shared = await identities.createIdentity(OWNER, { name: 'sudo', username: 'ops', type: 'password', password: 'shared-secret', organizationId: ORG });
+    await Entry.create({ id: 900, name: 'host', type: 'server', organizationId: ORG, position: 0, config: { protocol: 'ssh', ip: '10.0.0.9', port: 22 } });
+    const typed = [];
+    const paste = async (accountId) => {
+        const { sessionId } = SessionManager.create(accountId, 900, { identityId: shared.id });
+        SessionManager.setConnection(sessionId, { stream: { write: data => typed.push(data), close() {}, destroy() {} } });
+        const result = await pasteIdentityPassword(accountId, sessionId);
+        await SessionManager.remove(sessionId);
+        return result;
+    };
+
+    assert.equal((await paste(MEMBER)).code, 403);
+    assert.deepEqual(typed, []);
+    assert.equal((await paste(MANAGER)).message, 'Password pasted');
+    await Organization.update({ auditSettings: { allowMemberPastePassword: true } }, { where: { id: ORG } });
+    assert.equal((await paste(MEMBER)).message, 'Password pasted');
+    assert.deepEqual(typed, ['shared-secret', 'shared-secret']);
+    await Organization.update({ auditSettings: {} }, { where: { id: ORG } });
+    await identities.deleteIdentity(OWNER, shared.id);
 });
 
 test('the owner transfers the ownership and becomes a manager', async () => {

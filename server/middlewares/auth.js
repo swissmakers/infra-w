@@ -1,4 +1,4 @@
-const { resolveSession } = require("../utils/sessionAuth");
+const { resolveSession, accessFor } = require("../utils/sessionAuth");
 const { resolveApiToken, API_TOKEN_PREFIX } = require("../utils/apiTokens");
 const { getClientIp } = require("../utils/requestIp");
 
@@ -34,6 +34,12 @@ module.exports.authenticate = async (req, res, next) => {
 
 module.exports.requireBrowserSession = (req, res, next) => (req.apiToken
     ? res.status(403).json({ code: 403, message: "This endpoint cannot be used with an API token" }) : next());
+
+// what a user sets up while an administrator works as them would stay usable for the administrator
+module.exports.refuseImpersonation = (req, res, next) => (req.session?.impersonatorId
+    ? res.status(403).json({ code: 403, message: "This cannot be changed while working as another user" }) : next());
+
+module.exports.accessOf = (req) => accessFor(req.session, req.user.id);
 
 module.exports.authenticateDownload = async (req, res, next) => {
     const resolved = await resolveSession(req.query.token);

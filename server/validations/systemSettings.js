@@ -14,4 +14,8 @@ module.exports.notificationSettingsValidation = Joi.object({
     webhookSecret: Joi.string().max(256).allow("").optional(),
 });
 
+module.exports.passboltServerValidation = Joi.object({
+    url: Joi.string().uri({ scheme: ["https"] }).max(2048).allow("", null).required(),
+});
+
 module.exports.NOTIFICATION_EVENTS = NOTIFICATION_EVENTS;

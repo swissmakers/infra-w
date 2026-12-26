@@ -1,4 +1,5 @@
 const { Router } = require("express");
+const { accessOf } = require("../middlewares/auth");
 const { sendFailure } = require("../utils/error");
 const { createSession, getSession, hibernateSession, resumeSession, deleteSession, startSharing, stopSharing, updateSharePermissions, duplicateSession, pasteIdentityPassword } = require("../controllers/serverSession");
 const { createSessionValidation, sessionIdValidation, resumeSessionValidation, duplicateSessionValidation, promptAnswerValidation, shareValidation } = require("../validations/serverSession");
@@ -8,7 +9,7 @@ const stateBroadcaster = require("../lib/StateBroadcaster");
 const { getClientIp } = require("../utils/requestIp");
 const logger = require("../utils/logger");
 
-const requestInfo = req => ({ ipAddress: getClientIp(req), userAgent: req.headers["user-agent"] || null });
+const requestInfo = req => ({ ipAddress: getClientIp(req), userAgent: req.headers["user-agent"] || null, access: accessOf(req) });
 
 const app = Router();
 
@@ -226,7 +227,7 @@ app.post("/:id/duplicate", async (req, res) => {
     const ipAddress = getClientIp(req);
     const userAgent = req.headers['user-agent'] || 'unknown';
 
-    const result = await duplicateSession(req.user.id, req.params.id, tabId, browserId, ipAddress, userAgent);
+    const result = await duplicateSession(req.user.id, req.params.id, tabId, browserId, ipAddress, userAgent, accessOf(req));
     if (result?.code) {
         return sendFailure(res, result);
     }
@@ -247,7 +248,7 @@ app.post("/:id/paste-password", async (req, res) => {
     if (validateSchema(res, sessionIdValidation, req.params)) return;
 
     try {
-        const result = await pasteIdentityPassword(req.user.id, req.params.id, getClientIp(req), req.headers?.["user-agent"]);
+        const result = await pasteIdentityPassword(req.user.id, req.params.id, getClientIp(req), req.headers?.["user-agent"], accessOf(req));
         if (result?.code) return sendFailure(res, result);
         res.json(result);
     } catch (error) {

@@ -2,7 +2,7 @@ const { Router } = require("express");
 const { registerValidation, totpSetup, passwordChangeValidation, updateNameValidation, updateSessionSyncValidation } = require("../validations/account");
 const { preferencesValidation } = require("../validations/preferences");
 const { createAccount, updateTOTP, changeOwnPassword, updateName, updateSessionSync, updatePreferences, searchUsers } = require("../controllers/account");
-const speakeasy = require("speakeasy");
+const { isValidTotpCode, totpSecretOf } = require("../utils/totp");
 const { authenticate, requireBrowserSession } = require("../middlewares/auth");
 const { validateSchema } = require("../utils/schema");
 const { sendFailure } = require("../utils/error");
@@ -123,10 +123,8 @@ app.get("/totp/secret", authenticate, requireBrowserSession, async (req, res) =>
     // never hand out the secret of an active second factor
     if (req.user.totpEnabled) return sendFailure(res, { code: 409, message: "Two-factor authentication is already enabled" });
 
-    res.json({
-        secret: req.user?.totpSecret,
-        url: `otpauth://totp/INFRA-W%20%28${req.user?.username}%29?secret=${req.user?.totpSecret}`,
-    });
+    const secret = totpSecretOf(req.user);
+    res.json({ secret, url: `otpauth://totp/INFRA-W%20%28${req.user.username}%29?secret=${secret}` });
 });
 
 /**
@@ -143,13 +141,7 @@ app.get("/totp/secret", authenticate, requireBrowserSession, async (req, res) =>
 app.post("/totp/enable", authenticate, requireBrowserSession, async (req, res) => {
     if (validateSchema(res, totpSetup, req.body)) return;
 
-    const tokenCorrect = speakeasy.totp.verify({
-        secret: req.user?.totpSecret || "",
-        encoding: "base32",
-        token: req.body.code,
-    });
-
-    if (!tokenCorrect)
+    if (!isValidTotpCode(req.user, req.body.code))
         return sendFailure(res, { code: 400, message: "Your provided code is invalid or has expired.",
             serverTime: new Date().toISOString()
         });

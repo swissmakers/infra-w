@@ -6,6 +6,7 @@ import { UserProvider } from "@/common/contexts/UserContext.jsx";
 import { PreferencesProvider } from "@/common/contexts/PreferencesContext.jsx";
 import { OrganizationProvider } from "@/common/contexts/OrganizationContext.jsx";
 import { StateStreamProvider } from "@/common/contexts/StateStreamContext.jsx";
+import { VaultProvider } from "@/common/contexts/VaultContext.jsx";
 import { KeymapProvider } from "@/common/contexts/KeymapContext.jsx";
 import { ServerProvider } from "@/common/contexts/ServerContext.jsx";
 import { IdentityProvider } from "@/common/contexts/IdentityContext.jsx";
@@ -14,7 +15,7 @@ import { ScriptProvider } from "@/common/contexts/ScriptContext.jsx";
 import { SessionProvider } from "@/common/contexts/SessionContext.jsx";
 
 // outermost first, each provider may use the ones above it
-const PROVIDERS = [ToastProvider, UserProvider, PreferencesProvider, OrganizationProvider, StateStreamProvider, KeymapProvider,
+const PROVIDERS = [ToastProvider, UserProvider, PreferencesProvider, OrganizationProvider, StateStreamProvider, VaultProvider, KeymapProvider,
     ServerProvider, IdentityProvider, SnippetProvider, ScriptProvider, SessionProvider];
 
 export const AppProviders = ({ children }) => (

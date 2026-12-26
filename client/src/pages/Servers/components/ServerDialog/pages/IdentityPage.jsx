@@ -5,9 +5,9 @@ import { useCallback, useContext, useEffect, useState } from "react";
 import Icon from "@mdi/react";
 import Button from "@/common/components/Button";
 import { useTranslation } from "react-i18next";
-import { IdentityContext } from "@/common/contexts";
+import { IdentityContext, useOrganizations } from "@/common/contexts";
 
-const Identity = ({ identity, onUpdate, onDelete, onMoveToOrg, isOrgContext, orgId, allowedAuthTypes }) => {
+const Identity = ({ identity, onUpdate, onDelete, onMoveToOrg, isOrgContext, orgId, allowedAuthTypes, readOnly = false }) => {
     const { t } = useTranslation();
     const isNew = !identity.id || String(identity.id).startsWith("new-");
     const isOrg = identity.scope === 'organization';
@@ -33,15 +33,31 @@ const Identity = ({ identity, onUpdate, onDelete, onMoveToOrg, isOrgContext, org
     const readFile = (event) => event.target.files[0]?.text().then(setSshKey);
 
     useEffect(() => {
+        if (readOnly) return;
         onUpdate({
             id: identity.id, name, username, authType, scope: identity.scope, organizationId: identity.organizationId,
             ...(authType === "password"
                 ? { password, passwordTouched: pwTouched || isNew || password !== "" }
                 : { sshKey, passphrase, passphraseTouched: ppTouched || isNew || passphrase !== "" }),
         });
-    }, [name, username, authType, password, sshKey, passphrase, identity.id, identity.scope, identity.organizationId, pwTouched, ppTouched, isNew, onUpdate]);
+    }, [name, username, authType, password, sshKey, passphrase, identity.id, identity.scope, identity.organizationId, pwTouched, ppTouched, isNew, onUpdate, readOnly]);
 
     const showUsername = true;
+
+    if (readOnly) return (
+        <div className="identity identity-organization">
+            <div className="identity-header">
+                <div className="identity-scope-icon"><Icon path={mdiAccountGroup} size={0.8} /></div>
+                <div className="available-identity-info">
+                    <div className="available-identity-name">{identity.name}</div>
+                    <div className="available-identity-username">{identity.username || "-"} · {getAuthTypeLabel(authType, t)}</div>
+                </div>
+                <button className="unlink-identity-btn" onClick={() => onDelete(identity.id)} title={t("servers.dialog.identities.unlinkIdentity")} type="button">
+                    <Icon path={mdiLinkOff} size={1} />
+                </button>
+            </div>
+        </div>
+    );
 
     return (
         <div className={`identity identity-${isOrg ? 'organization' : 'personal'}`}>
@@ -105,15 +121,15 @@ const getAuthTypeLabel = (type, t) => {
     }
 };
 
-const IdentitySection = ({ title, icon, description, identities, available, onUpdate, onDelete, onMoveToOrg, onLink, onAdd, isOrgContext, orgId, emptyText, t, allowedAuthTypes }) => (
+const IdentitySection = ({ title, icon, description, identities, available, onUpdate, onDelete, onMoveToOrg, onLink, onAdd, isOrgContext, orgId, emptyText, t, allowedAuthTypes, readOnly = false }) => (
     <div className="identities-section">
         <div className="identities-header">
             <div className="section-title"><Icon path={icon} size={0.9} /><h3>{title}</h3></div>
-            <Button text={t("servers.dialog.identities.new")} icon={mdiPlus} onClick={onAdd} />
+            {!readOnly && <Button text={t("servers.dialog.identities.new")} icon={mdiPlus} onClick={onAdd} />}
         </div>
         {(identities.length > 0 || available.length === 0) && <p className="section-description">{description}</p>}
         <div className="identities-list">
-            {identities.map((i) => <Identity key={i.id} identity={i} onUpdate={onUpdate} onDelete={onDelete} onMoveToOrg={onMoveToOrg} isOrgContext={isOrgContext} orgId={orgId} allowedAuthTypes={allowedAuthTypes} />)}
+            {identities.map((i) => <Identity key={i.id} identity={i} onUpdate={onUpdate} onDelete={onDelete} onMoveToOrg={onMoveToOrg} isOrgContext={isOrgContext} orgId={orgId} allowedAuthTypes={allowedAuthTypes} readOnly={readOnly || i.source === "passbolt"} />)}
             {available.length > 0 && (
                 <div className={`available-identities-section ${identities.length === 0 ? 'no-border' : ''}`}>
                     <div className="available-identities-header">
@@ -141,6 +157,9 @@ const IdentitySection = ({ title, icon, description, identities, available, onUp
 const IdentityPage = ({ serverIdentities, setIdentityUpdates, identityUpdates, setIdentities, currentOrganizationId, allowedAuthTypes, serverName }) => {
     const { t } = useTranslation();
     const { identities, personalIdentities, getOrganizationIdentities, moveIdentityToOrganization } = useContext(IdentityContext);
+    const { organizations } = useOrganizations();
+    // members link and unlink shared identities; changing them is for the owner and managers
+    const managesOrganization = organizations.find(org => org.id === currentOrganizationId)?.role !== "member";
 
     const orgIdentities = currentOrganizationId ? getOrganizationIdentities(currentOrganizationId) : [];
     const working = [
@@ -184,11 +203,12 @@ const IdentityPage = ({ serverIdentities, setIdentityUpdates, identityUpdates, s
             {currentOrganizationId && (
                 <IdentitySection title={t("servers.dialog.identities.organizationIdentities")} icon={mdiAccountGroup} description={t("servers.dialog.identities.orgDescription")}
                     identities={linkedOrg} available={availableOrg} onUpdate={handleUpdate} onDelete={handleDelete} onMoveToOrg={handleMove} onLink={handleLink} onAdd={() => addNew(true)}
-                    isOrgContext={true} orgId={currentOrganizationId} emptyText={t("servers.dialog.identities.noOrgIdentities")} t={t} allowedAuthTypes={allowedAuthTypes} />
+                    isOrgContext={true} orgId={currentOrganizationId} emptyText={t("servers.dialog.identities.noOrgIdentities")} t={t} allowedAuthTypes={allowedAuthTypes}
+                    readOnly={!managesOrganization} />
             )}
             <IdentitySection title={t("servers.dialog.identities.personalIdentities")} icon={mdiAccount} description={t("servers.dialog.identities.personalDescription")}
                 identities={linkedPersonal} available={availablePersonal} onUpdate={handleUpdate} onDelete={handleDelete} onMoveToOrg={handleMove} onLink={handleLink} onAdd={() => addNew(false)}
-                isOrgContext={!!currentOrganizationId} orgId={currentOrganizationId} emptyText={t("servers.dialog.identities.noPersonalIdentities")} t={t} allowedAuthTypes={allowedAuthTypes} />
+                isOrgContext={managesOrganization && !!currentOrganizationId} orgId={currentOrganizationId} emptyText={t("servers.dialog.identities.noPersonalIdentities")} t={t} allowedAuthTypes={allowedAuthTypes} />
         </div>
     );
 };

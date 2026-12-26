@@ -1,4 +1,4 @@
-const { resolveSession, touchSession } = require("../utils/sessionAuth");
+const { resolveSession, touchSession, accessFor } = require("../utils/sessionAuth");
 const Entry = require("../models/Entry");
 const Integration = require("../models/Integration");
 const SessionManager = require("../lib/SessionManager");
@@ -136,6 +136,7 @@ module.exports = async (ws, req, { allowShared = false } = {}) => {
         identity,
         user,
         session,
+        access: accessFor(session, user.id),
         serverSession,
         containerId: containerId || "0",
         connectionReason: connectionReason || null,

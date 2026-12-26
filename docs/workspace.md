@@ -18,7 +18,7 @@ The host dialog has three tabs:
 | Tab | Content |
 |---|---|
 | Details | Name, icon, host name or IP address, port, protocol; MAC address and broadcast address when Wake-on-LAN is on |
-| Identities | Credentials for SSH (password or SSH key with optional passphrase), RDP and VNC (password). Organization identities are shared with all members; personal identities only with you. |
+| Identities | Credentials for SSH (password or SSH key with optional passphrase), RDP and VNC (password). Organization identities are shared with all members; personal identities only with you, and with the [credential vault](./administration.md#credential-vault) readable only after you unlocked it. |
 | Settings | Jump hosts (SSH), Wake-on-LAN, terminal compatibility keys (SSH, Telnet), keyboard layout, pinned certificate and performance (RDP), display and audio (RDP, VNC) |
 
 - **Wake-on-LAN broadcast address:** empty sends the magic packet to 255.255.255.255, which stays in INFRA-W's own network. For a host in another subnet, enter that subnet's broadcast address (for example `10.0.5.255`); the router must forward it.
@@ -88,7 +88,8 @@ Open it with right-click on a terminal tab → **File manager**, or on a host �
 
 - **Open:** a click opens folders, shows previews of images, video, audio and PDF files, opens other files up to 1 MB in the editor and downloads larger ones.
 - **Select:** Ctrl/Cmd+click, Shift+↑/↓, or drag a selection box. The selection bar offers **Download** (as one zip) and **Delete**.
-- **Upload:** **Upload** or drag files and folders from your computer into the list.
+- **Download a folder:** **Download** in the menu of a folder, or **Download folder** for the current one, saves it as one zip named after the folder, for example `www.zip`. Items that cannot be read (no permission, removed in the meantime, symbolic links, sockets and other special files) are left out and listed with the reason in `_INFRA-W_SKIPPED.txt` inside the zip; the download itself completes.
+- **Upload:** **Upload → Upload files** or **Upload folder**, or drag files and folders from your computer into the list. Folders keep their structure, including empty folders when dragged. A bar shows the progress in files and size and lets you cancel; a message sums up the result at the end. A large upload that fails or is cancelled does not leave a partial file on the host.
 - **Create, rename, delete:** **Create file** and **Create folder** buttons, right-click → **Rename** or **Delete**. Deleting asks for confirmation unless you turned that off.
 - **Move and copy:** drag items onto a folder or a part of the path. Depending on your preference they are moved, copied, or you choose. Ctrl/Cmd+C, X and V copy, cut and paste within the session.
 - **Properties:** size, owner and dates, permissions (with octal value) and checksums (MD5, SHA-1, SHA-256, SHA-512).

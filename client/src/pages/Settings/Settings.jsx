@@ -19,6 +19,7 @@ import Backup from "@/pages/Settings/pages/Backup";
 import Integrations from "@/pages/Settings/pages/Integrations";
 import HostKeys from "@/pages/Settings/pages/HostKeys";
 import ApiTokens from "@/pages/Settings/pages/ApiTokens";
+import Vault from "@/pages/Settings/pages/Vault";
 import Notifications from "@/pages/Settings/pages/Notifications";
 import PageHeader from "@/common/components/PageHeader";
 import { useServerVersion } from "@/common/hooks/useServerVersion.js";
@@ -27,11 +28,11 @@ import { UserContext } from "@/common/contexts";
 
 // the settings route is lazy-loaded, so these pages stay in its chunk
 const PAGES = { account: <Account />, preferences: <Preferences />, terminal: <Terminal />, fileManager: <FileManager />,
-    keymaps: <Keymaps />, identities: <Identities />, sessions: <Sessions />, apiTokens: <ApiTokens />, organizations: <Organizations />, users: <Users />,
+    keymaps: <Keymaps />, identities: <Identities />, vault: <Vault />, sessions: <Sessions />, apiTokens: <ApiTokens />, organizations: <Organizations />, users: <Users />,
     authentication: <Authentication />, integrations: <Integrations />, monitoring: <Monitoring />, hostKeys: <HostKeys />, notifications: <Notifications />, backup: <Backup /> };
 
 const GROUPS = [
-    { key: "account", pages: ["account", "sessions", "identities", "apiTokens"] },
+    { key: "account", pages: ["account", "sessions", "identities", "vault", "apiTokens"] },
     { key: "preferences", pages: ["preferences", "terminal", "fileManager", "keymaps"] },
     { key: "access", pages: ["users", "organizations", "authentication"] },
     { key: "infrastructure", pages: ["integrations"] },

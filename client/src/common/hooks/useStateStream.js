@@ -4,7 +4,8 @@ import { getWebSocketUrl, getTabId, getBrowserId } from "@/common/utils/Connecti
 import { endLocalSession } from "@/common/utils/sessionToken.js";
 
 export const STATE_TYPES = { ENTRIES: "ENTRIES", IDENTITIES: "IDENTITIES", SNIPPETS: "SNIPPETS", SCRIPTS: "SCRIPTS", CONNECTIONS: "CONNECTIONS", LOGOUT: "LOGOUT" };
-export const EVENT_TYPES = { CONNECTION_FAILED: "CONNECTION_FAILED", CONNECTION_PROMPT: "CONNECTION_PROMPT", CONNECTION_PROMPT_DONE: "CONNECTION_PROMPT_DONE" };
+export const EVENT_TYPES = { CONNECTION_FAILED: "CONNECTION_FAILED", CONNECTION_PROMPT: "CONNECTION_PROMPT", CONNECTION_PROMPT_DONE: "CONNECTION_PROMPT_DONE",
+    VAULT_UNLOCK_REQUIRED: "VAULT_UNLOCK_REQUIRED" };
 
 export const useStateStream = (sessionToken, handlers = {}) => {
     const handlersRef = useRef(handlers);

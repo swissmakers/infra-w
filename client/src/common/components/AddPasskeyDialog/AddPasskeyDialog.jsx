@@ -6,7 +6,7 @@ import "./styles.sass";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-export const AddPasskeyDialog = ({ open, onClose, onSubmit }) => {
+export const AddPasskeyDialog = ({ open, onClose, onSubmit, title, description, submitText, cancelText }) => {
     const { t } = useTranslation();
 
     const [name, setName] = useState("");
@@ -26,8 +26,8 @@ export const AddPasskeyDialog = ({ open, onClose, onSubmit }) => {
     return (
         <DialogProvider open={open} onClose={onClose}>
             <div className="add-passkey-dialog" onKeyDown={e => e.key === "Enter" && handleSubmit()}>
-                <h2>{t("settings.account.passkeys.addDialogTitle")}</h2>
-                <p>{t("settings.account.passkeys.addDialogDescription")}</p>
+                <h2>{title ?? t("settings.account.passkeys.addDialogTitle")}</h2>
+                <p>{description ?? t("settings.account.passkeys.addDialogDescription")}</p>
                 <div className="form-group">
                     <IconInput 
                         icon={mdiKeyVariant} 
@@ -38,8 +38,8 @@ export const AddPasskeyDialog = ({ open, onClose, onSubmit }) => {
                     />
                 </div>
                 <div className="btn-area">
-                    <Button text={t("common.actions.cancel")} type="secondary" onClick={onClose} />
-                    <Button text={t("settings.account.passkeys.addButton")} onClick={handleSubmit} />
+                    <Button text={cancelText ?? t("common.actions.cancel")} type="secondary" onClick={onClose} />
+                    <Button text={submitText ?? t("settings.account.passkeys.addButton")} onClick={handleSubmit} />
                 </div>
             </div>
         </DialogProvider>

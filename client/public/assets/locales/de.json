@@ -116,8 +116,48 @@
       "internalAuthDisabled": "Interne Authentifizierung ist deaktiviert",
       "ssoLoginFailed": "SSO-Anmeldung konnte nicht initiiert werden",
       "passkeyLoginFailed": "Passkey-Authentifizierung fehlgeschlagen",
-      "passkeyCancelled": "Die Passkey-Authentifizierung wurde abgebrochen",
       "accountLocked": "Dieses Konto ist gesperrt. Bitten Sie eine Administratorin oder einen Administrator, es zu entsperren."
+    },
+    "passkeyErrors": {
+      "signInCancelled": "Es wurde kein Passkey verwendet. Falls dieses Gerät noch keinen Passkey für INFRA-W hat: anders anmelden und unter Einstellungen → Konto einen hinzufügen.",
+      "registerCancelled": "Der Passkey wurde nicht erstellt: Die Abfrage wurde abgebrochen oder vom Browser nicht erlaubt.",
+      "alreadyRegistered": "Auf diesem Gerät ist bereits ein Passkey für dieses Konto vorhanden.",
+      "insecure": "Passkeys funktionieren nur über HTTPS und mit einem Hostnamen, nicht mit einer IP-Adresse.",
+      "unsupported": "Dieser Browser kann hier keine Passkeys verwenden. Nötig sind HTTPS und ein aktueller Browser.",
+      "unknown": "Dieser Passkey ist in INFRA-W nicht mehr registriert. Anders anmelden und unter Einstellungen → Konto einen neuen hinzufügen."
+    },
+    "passkeyPrompt": {
+      "title": "Beim nächsten Mal mit Fingerabdruck anmelden?",
+      "description": "Dieses Gerät kann dich mit Touch ID, Windows Hello oder der Bildschirmsperre statt mit einem Passwort bei INFRA-W anmelden. Die Einrichtung braucht nur eine Berührung.",
+      "setUp": "Passkey einrichten",
+      "notNow": "Nicht jetzt",
+      "done": "Passkey hinzugefügt. Er steht bei der nächsten Anmeldung bereit."
+    },
+    "vault": {
+      "unlock": {
+        "title": "Tresor entsperren",
+        "description": "Deine persönlichen Zugangsdaten sind gesperrt. Gib deine Wiederherstellungs-Passphrase ein, um sie in dieser Anmeldung zu verwenden.",
+        "submit": "Entsperren"
+      },
+      "setup": {
+        "title": "Tresor einrichten",
+        "description": "Wähle eine Wiederherstellungs-Passphrase. Sie entsperrt den Tresor auf jedem Gerät. INFRA-W kann sie nicht wiederherstellen: Ohne sie und ohne einen Passkey, der den Tresor entsperrt, sind die gespeicherten Passwörter und Schlüssel verloren.",
+        "submit": "Tresor einrichten"
+      },
+      "change": {
+        "title": "Wiederherstellungs-Passphrase ändern",
+        "description": "Die neue Passphrase ersetzt die bisherige auf allen Geräten.",
+        "submit": "Passphrase ändern"
+      },
+      "passphrase": "Wiederherstellungs-Passphrase",
+      "newPassphrase": "Neue Wiederherstellungs-Passphrase",
+      "repeatPassphrase": "Passphrase wiederholen",
+      "tooShort": "Mindestens {{count}} Zeichen.",
+      "mismatch": "Die Passphrasen stimmen nicht überein.",
+      "keepSafe": "Bewahre sie in deinem Passwortmanager auf.",
+      "wrongPassphrase": "Die Passphrase ist nicht korrekt.",
+      "wrongPasskey": "Dieser Passkey entsperrt den Tresor nicht.",
+      "unlockWithPasskey": "Mit Passkey entsperren"
     },
     "messages": {
       "invitationAccepted": "Einladung angenommen",
@@ -269,7 +309,10 @@
         "impersonate": "Als Benutzer angemeldet",
         "session_revoke": "Gerät durch Administrator abgemeldet",
         "token_create": "API-Token erstellt",
-        "token_revoke": "API-Token widerrufen"
+        "token_revoke": "API-Token widerrufen",
+        "vault_unlock": "Tresor entsperrt",
+        "vault_unlock_failed": "Entsperren des Tresors fehlgeschlagen",
+        "vault_change": "Tresor geändert"
       },
       "account": {
         "create": "Benutzer erstellt",
@@ -555,6 +598,7 @@
       "fileManager": "Dateimanager",
       "keymaps": "Tastenkürzel",
       "identities": "Identitäten",
+      "vault": "Tresor",
       "sessions": "Angemeldete Geräte",
       "organizations": "Organisationen",
       "users": "Benutzer",
@@ -587,19 +631,19 @@
         "enableButton": "Aktivieren"
       },
       "passkeys": {
-        "sectionTitle": "Passwörter",
+        "sectionTitle": "Passkeys",
         "sectionDescription": "Verwende Passkeys für eine schnellere und sicherere Anmeldung ohne Passwörter.",
         "addButton": "Passkey hinzufügen",
         "addDialogTitle": "Passkey hinzufügen",
-        "addDialogDescription": "Gib deinem Hauptschlüssel einen Namen, damit du ihn später leichter identifizieren kannst.",
-        "namePlaceholder": "Name des Hauptschlüssels",
-        "defaultName": "Mein Hauptschlüssel",
-        "confirmDelete": "Bist du sicher, dass du diesen Hauptschlüssel löschen willst?",
+        "addDialogDescription": "Gib deinem Passkey einen Namen, damit du ihn später leichter erkennst.",
+        "namePlaceholder": "Name des Passkeys",
+        "defaultName": "Mein Passkey",
+        "confirmDelete": "Bist du sicher, dass du diesen Passkey löschen willst?",
         "createdAt": "Erstellt {{date}}",
-        "registerError": "Der Hauptschlüssel konnte nicht registriert werden. Bitte versuche es erneut.",
+        "registerError": "Der Passkey konnte nicht registriert werden. Bitte versuche es erneut.",
         "noPasskeys": "Noch keine Passkeys registriert",
-        "rename": "umbenennen",
-        "delete": "löschen"
+        "rename": "Umbenennen",
+        "delete": "Löschen"
       },
       "signInSecurity": "Anmeldesicherheit"
     },
@@ -703,6 +747,10 @@
         "requireConnectionReason": {
           "title": "Verbindungsgrund verlangen",
           "description": "Benutzer müssen vor dem Verbinden einen Grund angeben."
+        },
+        "allowMemberPastePassword": {
+          "title": "Mitglieder dürfen geteilte Passwörter einfügen",
+          "description": "«Passwort einfügen» im Terminal-Menü tippt das Passwort einer geteilten Identität ins Terminal, wo es sichtbar werden kann. Ausgeschaltet können das nur Eigentümer und Verwalter."
         },
         "enableFileOperationAudit": {
           "title": "Dateioperationen",
@@ -1160,9 +1208,11 @@
       "noUsername": "Kein Nutzername",
       "sshKey": "SSH-Schlüssel",
       "password": "Passwort",
+      "passbolt": "Passbolt",
       "editIdentity": "Identität bearbeiten",
       "deleteIdentity": "Identität löschen",
       "noIdentitiesDescription": "Erstelle deine erste Identität, um dich mit einem Server verbinden zu können",
+      "noSharedIdentities": "Diese Organisation hat noch keine geteilten Identitäten. Eigentümer und Verwalter können sie hinzufügen.",
       "deleteConfirm": "Bist du sicher, dass du \"{{name}}\" löschen willst? Diese Aktion kann nicht rückgängig gemacht werden und wird diese Identität von allen Servern entfernen, die sie verwenden.",
       "deleteSuccess": "Identität erfolgreich gelöscht",
       "deleteError": "Identität konnte nicht gelöscht werden",
@@ -1181,11 +1231,14 @@
           "sshKey": "Privater SSH-Schlüssel",
           "passphrase": "Passphrase (optional)",
           "passphrasePlaceholder": "Passphrase eingeben (optional)",
-          "passphrasePlaceholderEdit": "Leer lassen, um die aktuelle Passphrase zu behalten"
+          "passphrasePlaceholderEdit": "Leer lassen, um die aktuelle Passphrase zu behalten",
+          "passboltEntry": "Passbolt-Eintrag",
+          "passboltEntryPlaceholder": "Adresse oder ID des Eintrags in Passbolt"
         },
         "authTypes": {
           "password": "Passwort",
-          "ssh": "SSH-Schlüssel"
+          "ssh": "SSH-Schlüssel",
+          "passbolt": "Passwort aus Passbolt"
         },
         "actions": {
           "cancel": "Abbrechen",
@@ -1196,12 +1249,79 @@
           "nameRequired": "Identitätsname ist erforderlich",
           "passwordRequired": "Passwort ist erforderlich",
           "sshKeyRequired": "SSH-Schlüssel ist erforderlich",
+          "passboltEntryRequired": "Adresse oder ID des Passbolt-Eintrags eingeben",
           "createSuccess": "Identität erfolgreich erstellt",
           "updateSuccess": "Identität erfolgreich aktualisiert",
           "createFailed": "Identität kann nicht erstellt werden",
           "updateFailed": "Identität kann nicht aktualisiert werden"
         }
       }
+    },
+    "vault": {
+      "description": "Der Tresor verschlüsselt deine persönlichen Identitäten mit einem Schlüssel, den INFRA-W nicht aufbewahrt. Du entsperrst ihn einmal pro Anmeldung; ohne das können weder Administratoren noch eine Kopie der Datenbank deine Passwörter und Schlüssel lesen. Identitäten von Organisationen sind nicht betroffen.",
+      "status": "Status",
+      "state": {
+        "off": "Aus",
+        "locked": "Gesperrt",
+        "unlocked": "Entsperrt"
+      },
+      "setUp": "Tresor einrichten",
+      "unlock": "Entsperren",
+      "lock": "Jetzt sperren",
+      "offHint": "Nicht eingerichtet. Deine persönlichen Zugangsdaten sind nur mit dem Serverschlüssel verschlüsselt.",
+      "needsHttps": "Der Tresor benötigt HTTPS. Öffne INFRA-W über die HTTPS-Adresse, um ihn einzurichten.",
+      "passphrase": "Wiederherstellungs-Passphrase",
+      "passphraseHint": "Entsperrt den Tresor auf jedem Gerät und in jedem Browser.",
+      "changePassphrase": "Ändern",
+      "passbolt": {
+        "title": "Passbolt",
+        "description": "Identitäten können ihr Passwort aus Passbolt beziehen, statt es hier zu speichern. INFRA-W meldet sich als du bei Passbolt an, mit deinem Passbolt-Schlüssel aus diesem Tresor, und liest nur die Einträge, auf die Identitäten verweisen.",
+        "server": "Passbolt-Server",
+        "serverDescription": "Adresse des Passbolt, das Benutzer dieses INFRA-W verknüpfen können. Nur Administratoren sehen das.",
+        "fingerprint": "Serverschlüssel {{fingerprint}}. Vergleiche ihn mit dem Fingerabdruck, den Passbolt anzeigt.",
+        "serverSaved": "Passbolt-Server gespeichert.",
+        "serverRemoved": "Passbolt-Server entfernt.",
+        "notLinked": "Kein Passbolt-Konto verknüpft",
+        "linkHint": "Verknüpfe dein Konto, um Identitäten zu verwenden, deren Passwort in Passbolt liegt.",
+        "unlockFirst": "Entsperre den Tresor, um dein Passbolt-Konto zu verknüpfen.",
+        "linkedAs": "Verknüpft als Passbolt-Benutzer {{userId}}",
+        "keyFingerprint": "Schlüssel {{fingerprint}}",
+        "link": "Konto verknüpfen",
+        "unlink": "Trennen",
+        "linked": "Passbolt-Konto verknüpft.",
+        "unlinked": "Passbolt-Konto getrennt.",
+        "dialog": {
+          "title": "Passbolt-Konto verknüpfen",
+          "description": "Dein privater Schlüssel und seine Passphrase werden in deinem Tresor gespeichert und nur verwendet, solange er entsperrt ist. Sie öffnen jeden Passbolt-Eintrag, den du sehen kannst; ein eigener Passbolt-Benutzer für INFRA-W, mit dem nur die nötigen Einträge geteilt sind, begrenzt das.",
+          "userId": "Passbolt-Benutzer-ID oder Adresse deiner Benutzerseite",
+          "userIdHint": "In Passbolt unter Benutzer dich selbst auswählen: Die Adresse endet mit deiner ID.",
+          "privateKey": "Datei mit dem privaten Schlüssel",
+          "privateKeyHint": "In Passbolt: Profil → Schlüsselinspektor → Privat.",
+          "passphrase": "Passphrase des Schlüssels",
+          "submit": "Verknüpfen"
+        }
+      },
+      "passkeys": "Passkeys",
+      "passkeysDescription": "Ein Passkey, der den Tresor entsperrt, öffnet ihn mit deinem Fingerabdruck, auch gleich bei der Anmeldung mit diesem Passkey.",
+      "passkeyUnlocks": "Entsperrt den Tresor",
+      "passkeySignInOnly": "Nur Anmeldung",
+      "usePasskey": "Zum Entsperren verwenden",
+      "stopPasskey": "Nicht mehr entsperren",
+      "noPasskeys": "Noch keine Passkeys. Füge unter Konto einen hinzu, um mit dem Fingerabdruck zu entsperren.",
+      "removeTitle": "Tresor entfernen",
+      "disable": "Tresor ausschalten",
+      "disableDescription": "Deine persönlichen Zugangsdaten werden wieder nur mit dem Serverschlüssel verschlüsselt und ein verknüpftes Passbolt-Konto wird getrennt. Der Tresor muss entsperrt sein.",
+      "reset": "Tresor zurücksetzen",
+      "resetDescription": "Bei verlorener Passphrase. Der Tresor und die darin gespeicherten Passwörter und Schlüssel werden gelöscht; deine Identitäten bleiben und brauchen ihre Zugangsdaten erneut.",
+      "disableConfirm": "Tresor ausschalten? Deine persönlichen Zugangsdaten werden dann nur mit dem Serverschlüssel verschlüsselt.",
+      "resetConfirm": "Tresor zurücksetzen? Die Passwörter und Schlüssel all deiner persönlichen Identitäten werden gelöscht und können nicht wiederhergestellt werden.",
+      "enabled": "Der Tresor ist eingerichtet und entsperrt.",
+      "passphraseChanged": "Die Wiederherstellungs-Passphrase wurde geändert.",
+      "passkeyAdded": "Dieser Passkey entsperrt jetzt den Tresor.",
+      "passkeyRemoved": "Dieser Passkey entsperrt den Tresor nicht mehr.",
+      "passkeyUnsupported": "Dieser Passkey kann keinen Tresor entsperren. Passkeys im iCloud-Schlüsselbund oder im Google Passwortmanager können es.",
+      "disabled": "Der Tresor wurde ausgeschaltet.",
+      "resetDone": "Der Tresor wurde zurückgesetzt."
     },
     "integrations": {
       "empty": "Noch keine Integrationen konfiguriert.",
@@ -1897,7 +2017,13 @@
         "back": "Zurück",
         "forward": "Vorwärts",
         "up": "Übergeordneter Ordner",
-        "upload": "Hochladen"
+        "upload": "Hochladen",
+        "uploadFiles": "Dateien hochladen",
+        "uploadFolder": "Ordner hochladen"
+      },
+      "upload": {
+        "progress": "Upload {{done}} von {{total}} · {{sent}} von {{size}}",
+        "cancel": "Upload abbrechen"
       },
       "item": {
         "link": "Link",
@@ -1913,12 +2039,14 @@
         "dropToUpload": "Dateien zum Hochladen hier ablegen"
       },
       "toast": {
-        "downloadingItems": "Herunterladen von {{count}} item(s)...",
-        "uploaded": "Hochgeladen {{name}}",
         "uploadFailed": "Upload fehlgeschlagen: {{message}}",
+        "uploadDone_one": "{{count}} Element hochgeladen",
+        "uploadDone_other": "{{count}} Elemente hochgeladen",
+        "uploadPartly": "{{uploaded}} hochgeladen, {{failed}} fehlgeschlagen. {{name}}: {{message}}",
+        "uploadCancelled": "Upload abgebrochen. {{uploaded}} von {{total}} Elementen wurden hochgeladen.",
+        "uploadStopped": "Upload nach wiederholten Fehlern gestoppt ({{message}}). {{uploaded}} von {{total}} Elementen wurden hochgeladen.",
         "connectionLost": "SFTP-Verbindung verloren. Bitte stelle die Verbindung wieder her.",
-        "error": "Ein Fehler ist aufgetreten",
-        "missingPath": "Dateipfad fehlt"
+        "error": "Ein Fehler ist aufgetreten"
       }
     },
     "terminalActions": {
@@ -1996,6 +2124,8 @@
     "toggleNavigation": "Inventarnavigation umschalten",
     "navigation": "Hauptnavigation",
     "toggleTheme": "Hell / Dunkel umschalten",
+    "lockVault": "Tresor sperren",
+    "unlockVault": "Tresor entsperren",
     "liveInventory": "Inventar verbunden",
     "reconnecting": "Inventar getrennt",
     "inventoryHint": "Mit + einen Server hinzufügen. Rechtsklick für Ordner und Importe.",
@@ -2040,6 +2170,7 @@
       "preferences": "Darstellung, Sprache und Verhalten offener Sitzungen.",
       "hostKeys": "SSH-Host-Schlüssel, beim ersten Verbinden vertraut. Ein Host mit einem anderen Schlüssel wird blockiert, bis Sie ihn hier akzeptieren.",
       "apiTokens": "Persönliche Tokens für Skripte und Werkzeuge, die die INFRA-W-API mit Ihren Rechten nutzen.",
+      "vault": "Schütze deine persönlichen Zugangsdaten mit einem Schlüssel, den nur du entsperren kannst.",
       "notifications": "Ein Webhook, der über fehlgeschlagene Backups und Synchronisierungen und nicht erreichbare Hosts informiert wird."
     },
     "about": {

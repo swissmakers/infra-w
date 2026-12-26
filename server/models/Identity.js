@@ -34,6 +34,16 @@ module.exports = db.define(
             type: Sequelize.STRING,
             allowNull: true,
         },
+        // where the secrets come from: "local" (server key), "vault" (the owner's vault key) or an external source
+        source: {
+            type: Sequelize.STRING,
+            allowNull: false,
+            defaultValue: "local",
+        },
+        sourceRef: {
+            type: Sequelize.STRING,
+            allowNull: true,
+        },
     },
     {
         freezeTableName: true,

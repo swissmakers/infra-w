@@ -7,6 +7,12 @@ const { withHostKeyCheck } = require("./hostKeys");
 
 const CONNECT_TIMEOUT = 30000;
 
+// without this every small packet (a keystroke, an SFTP request) waits about 40 ms for the previous one to be acknowledged
+const connect = (ssh, options) => {
+    ssh.connect(options);
+    ssh.setNoDelay(true);
+};
+
 const buildSSHOptions = (identity, credentials, entryConfig) => {
     const base = { host: entryConfig.ip, port: entryConfig.port, username: identity.username, tryKeyboard: true };
 
@@ -45,32 +51,43 @@ const forwardToTarget = async (lastJumpConnection, targetEntry) => {
     });
 };
 
-const establishJumpHosts = async (jumpHostIds, accountId) => {
-    const connections = [];
+// the jump hosts of an entry with the identity the connecting account would use on each
+const jumpHostIdentities = async (jumpHostIds, accountId) => {
     const accessibleIds = new Set((await listIdentities(accountId)).map(i => i.id));
+    const hops = [];
+
+    for (const jumpHostId of jumpHostIds) {
+        const jumpEntry = await Entry.findByPk(jumpHostId);
+        if (!jumpEntry || jumpEntry.config?.protocol !== "ssh") {
+            throw new Error(`Jump host ${jumpHostId} not found or is not an SSH server`);
+        }
+
+        const entryIdentities = await EntryIdentity.findAll({
+            where: { entryId: jumpEntry.id },
+            order: [["isDefault", "DESC"]],
+        });
+
+        let jumpIdentity = null;
+        for (const ei of entryIdentities) {
+            if (!accessibleIds.has(ei.identityId)) continue;
+            jumpIdentity = await Identity.findByPk(ei.identityId);
+            if (jumpIdentity) break;
+        }
+
+        if (!jumpIdentity) throw new Error(`No accessible identity for jump host ${jumpEntry.name}`);
+        hops.push({ jumpEntry, jumpIdentity });
+    }
+
+    return hops;
+};
+
+const establishJumpHosts = async (jumpHostIds, accountId, access) => {
+    const connections = [];
 
     try {
-        for (let i = 0; i < jumpHostIds.length; i++) {
-            const jumpEntry = await Entry.findByPk(jumpHostIds[i]);
-            if (!jumpEntry || jumpEntry.config?.protocol !== "ssh") {
-                throw new Error(`Jump host ${jumpHostIds[i]} not found or is not an SSH server`);
-            }
-
-            const entryIdentities = await EntryIdentity.findAll({
-                where: { entryId: jumpEntry.id },
-                order: [["isDefault", "DESC"]],
-            });
-
-            let jumpIdentity = null;
-            for (const ei of entryIdentities) {
-                if (!accessibleIds.has(ei.identityId)) continue;
-                jumpIdentity = await Identity.findByPk(ei.identityId);
-                if (jumpIdentity) break;
-            }
-
-            if (!jumpIdentity) throw new Error(`No accessible identity for jump host ${jumpEntry.name}`);
-
-            const jumpCredentials = await getIdentityCredentials(jumpIdentity.id);
+        const hops = await jumpHostIdentities(jumpHostIds, accountId);
+        for (const [i, { jumpEntry, jumpIdentity }] of hops.entries()) {
+            const jumpCredentials = await getIdentityCredentials(jumpIdentity.id, access);
 
             const jumpSsh = new sshd.Client();
             const jumpOptions = buildSSHOptions(jumpIdentity, jumpCredentials, jumpEntry.config);
@@ -100,7 +117,7 @@ const establishJumpHosts = async (jumpHostIds, accountId) => {
                     clearTimeout(timeout);
                     reject(explainJumpError(err));
                 });
-                jumpSsh.connect(jumpOptions);
+                connect(jumpSsh, jumpOptions);
             });
 
             connections.push({ ssh: jumpSsh, entry: jumpEntry });
@@ -132,12 +149,15 @@ const answerPrompts = (credentials, onPrompt) => {
     };
 };
 
-const createSshClient = async (entry, identity, accountId, { onPrompt } = {}) => {
+// keepAlive: file transfers have no user in front of them who would notice a dead connection, so the client checks.
+// Terminals do without it, a device that ignores keepalive requests would be disconnected.
+// access: who asks for the stored credentials, see utils/credentialSources.
+const createSshClient = async (entry, identity, accountId, { onPrompt, keepAlive = false, access } = {}) => {
     const credentials = identity.isDirect && identity.directCredentials
-        ? identity.directCredentials : await getIdentityCredentials(identity.id);
-    const options = buildSSHOptions(identity, credentials, entry.config);
+        ? identity.directCredentials : await getIdentityCredentials(identity.id, access);
+    const options = { ...buildSSHOptions(identity, credentials, entry.config), ...(keepAlive && { keepaliveInterval: 30000, keepaliveCountMax: 3 }) };
     const jumpHostIds = entry.config?.jumpHosts || [];
-    const jumps = jumpHostIds.length ? await establishJumpHosts(jumpHostIds, accountId) : [];
+    const jumps = jumpHostIds.length ? await establishJumpHosts(jumpHostIds, accountId, access) : [];
     const closeJumps = () => jumps.forEach(conn => { try { conn.ssh.end(); } catch {} });
 
     try {
@@ -153,7 +173,7 @@ const createSshClient = async (entry, identity, accountId, { onPrompt } = {}) =>
     ssh.prependListener("error", explainError);
     ssh.on("keyboard-interactive", answerPrompts(credentials, onPrompt));
     ssh.on("close", closeJumps);
-    ssh.connect(options);
+    connect(ssh, options);
     return ssh;
 };
 
@@ -163,4 +183,4 @@ const waitForReady = (ssh, timeout = CONNECT_TIMEOUT) => new Promise((resolve, r
     ssh.once("error", error => { clearTimeout(timer); reject(error); });
 });
 
-module.exports = { createSshClient, waitForReady, establishJumpHosts };
+module.exports = { createSshClient, waitForReady, establishJumpHosts, jumpHostIdentities };

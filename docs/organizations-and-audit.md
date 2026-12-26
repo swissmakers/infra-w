@@ -15,7 +15,9 @@ Everything created inside an organization is shared with its active members: hos
 
 | | Member | Manager | Owner |
 |---|---|---|---|
-| Use and change hosts, identities, snippets and scripts | ✓ | ✓ | ✓ |
+| Use hosts, identities, snippets and scripts; change hosts, snippets and scripts | ✓ | ✓ | ✓ |
+| Create, change and delete shared identities, move a personal identity into the organization | | ✓ | ✓ |
+| Paste the password of a shared identity into a terminal | if allowed | ✓ | ✓ |
 | Rename the organization, invite users | | ✓ | ✓ |
 | Remove members and pending invitations | | ✓ | ✓ |
 | Remove managers, make members managers and back | | | ✓ |
@@ -35,6 +37,7 @@ Administrators find the **Audit settings** tab when they open an organization th
 | Session recording | Record sessions (SSH, Telnet, RDP and VNC) | off |
 | Session recording | Recording retention (days, 1-365) | 90 |
 | Connection requirements | Require connection reason | off |
+| Connection requirements | Members may paste shared passwords | off |
 | Activity logging | File operations, server connections, identity management, password paste, server management, folder management, script execution | on |
 | Session sharing | Allow share links | on |
 | Session sharing | Allow typing through share links | on |

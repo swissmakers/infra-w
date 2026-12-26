@@ -2,7 +2,8 @@ const { stub } = require('./support/isolate.cjs');
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { Sequelize } = require('sequelize');
-const { Server, utils } = require('ssh2');
+const { Server } = require('ssh2');
+const { createHostKey } = require('./support/host-key.cjs');
 
 const db = new Sequelize({ dialect: 'sqlite', storage: ':memory:', logging: false, query: { raw: true } });
 require.cache[require.resolve('../server/utils/database')] = { exports: db };
@@ -17,8 +18,8 @@ const { createSshClient, waitForReady } = require('../server/utils/sshClient');
 const { askAccount, answerPrompt } = require('../server/utils/connectionPrompts');
 const HostKey = require('../server/models/HostKey');
 
-const hostKey = utils.generateKeyPairSync('ed25519').private;
-const otherKey = utils.generateKeyPairSync('ed25519').private;
+const hostKey = createHostKey();
+const otherKey = createHostKey();
 const startServer = key => new Promise(resolve => {
     const server = new Server({ hostKeys: [key] }, client => {
         client.on('authentication', ctx => {

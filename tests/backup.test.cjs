@@ -59,3 +59,17 @@ test('backups produced by current Archiver remain readable', async t => {
     await extractBackupArchive(file, output);
     assert.equal(await fs.readFile(path.join(output, 'recordings/fixture.cast'), 'utf8'), 'terminal recording');
 });
+
+test('the SMB client process gets its password but not the server secrets', async t => {
+    const bin = await fs.mkdtemp(path.join(os.tmpdir(), 'infra-w-smbclient-'));
+    const before = { PATH: process.env.PATH, ENCRYPTION_KEY: process.env.ENCRYPTION_KEY };
+    t.after(async () => { Object.assign(process.env, before); await fs.rm(bin, { recursive: true, force: true }); });
+    await fs.writeFile(path.join(bin, 'smbclient'), '#!/bin/sh\nenv\n', { mode: 0o755 });
+    process.env.PATH = `${bin}${path.delimiter}${before.PATH}`;
+    process.env.ENCRYPTION_KEY = 'a'.repeat(64);
+
+    const SmbProvider = require('../server/utils/backupProviders/smb');
+    const environment = new SmbProvider({ share: '//nas/backup', username: 'backup', password: 'smb-password' }).exec('ls');
+    assert.match(environment, /^PASSWD=smb-password$/m);
+    assert.doesNotMatch(environment, /ENCRYPTION_KEY/);
+});

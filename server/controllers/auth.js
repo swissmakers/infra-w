@@ -8,6 +8,7 @@ const { authenticateUser: ldapAuth, getEnabledProvider: getLdapProvider } = requ
 const logger = require("../utils/logger");
 const { revokeSessions, createSignInSession, refuseLockedAccount } = require("../utils/sessionAuth");
 const { createAuditLog, AUDIT_ACTIONS, RESOURCE_TYPES } = require("./audit");
+const { hashToken } = require("../utils/apiTokens");
 
 // unknown usernames cost the same bcrypt work, so the answer time does not reveal which accounts exist
 let unknownAccountHash;
@@ -61,7 +62,7 @@ module.exports.login = async (configuration, user) => {
 };
 
 module.exports.logout = async token => {
-    const session = await Session.findOne({ where: { token } });
+    const session = typeof token === "string" ? await Session.findOne({ where: { tokenHash: hashToken(token) } }) : null;
 
     if (session === null)
         return { code: 204, message: "Your session token is invalid" };

@@ -3,7 +3,7 @@ const { sendFailure } = require("../utils/error");
 const rateLimit = require("express-rate-limit");
 const { login, logout } = require("../controllers/auth");
 const { loginValidation, tokenValidation } = require("../validations/auth");
-const { passkeyAuthenticationValidation, passkeyAuthOptionsValidation } = require("../validations/passkey");
+const { passkeyAuthenticationValidation } = require("../validations/passkey");
 const { validateSchema } = require("../utils/schema");
 const { generateAuthenticationOptions, verifyAuthentication } = require("../controllers/passkey");
 const { getClientIp } = require("../utils/requestIp");
@@ -61,15 +61,13 @@ app.post("/logout", async (req, res) => {
  * @description Retrieves WebAuthn authentication options for passkey-based login. Used to initiate the passkey authentication flow.
  * @tags Authentication
  * @produces application/json
- * @param {PasskeyAuthOptions} request.body.required - Username and origin for passkey authentication
  * @return {object} 200 - WebAuthn authentication options
- * @return {object} 400 - User not found or passkey not configured
+ * @return {object} 400 - Request without an Origin header
  */
 app.post("/passkey/options", loginRateLimiter, async (req, res) => {
-    if (validateSchema(res, passkeyAuthOptionsValidation, req.body)) return;
-    const result = await generateAuthenticationOptions(req, req.body.username, req.body.origin);
+    const result = await generateAuthenticationOptions(req);
     if (result?.code) return sendFailure(res, result);
-    res.json(result.options);
+    res.json(result);
 });
 
 /**
@@ -84,7 +82,7 @@ app.post("/passkey/options", loginRateLimiter, async (req, res) => {
  */
 app.post("/passkey/verify", loginRateLimiter, async (req, res) => {
     if (validateSchema(res, passkeyAuthenticationValidation, req.body)) return;
-    const result = await verifyAuthentication(req, req.body.response, { ip: getClientIp(req), userAgent: req.header("User-Agent") || "None" }, req.body.origin);
+    const result = await verifyAuthentication(req, req.body.response, { ip: getClientIp(req), userAgent: req.header("User-Agent") || "None" });
     if (result?.code) return sendFailure(res, result);
     res.locals.authenticated = Boolean(result?.token);
     res.header("Authorization", result.token).json({ token: result.token, message: "Your session got successfully created" });

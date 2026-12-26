@@ -71,7 +71,10 @@ export const OrganizationAuditSettings = ({ organizationId }) => {
                 {toggleRow("allowWritableSharing", settings.allowWritableSharing, !settings.allowSessionSharing)}
                 {numberRow("shareMaxHours", 1, 168, !settings.allowSessionSharing)}
             </>)}
-            {group("connection", toggleRow("requireConnectionReason"))}
+            {group("connection", <>
+                {toggleRow("requireConnectionReason")}
+                {toggleRow("allowMemberPastePassword")}
+            </>)}
             {group("activity", ACTIVITY_TOGGLES.map(key => toggleRow(key)))}
 
             <div className="audit-actions"><Button text={text("save")} onClick={saveSettings} /></div>

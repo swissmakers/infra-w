@@ -2,7 +2,8 @@ const OrganizationMember = require("../models/OrganizationMember");
 const logger = require("../utils/logger");
 
 const STATE_TYPES = { ENTRIES: "ENTRIES", IDENTITIES: "IDENTITIES", SNIPPETS: "SNIPPETS", SCRIPTS: "SCRIPTS", CONNECTIONS: "CONNECTIONS", LOGOUT: "LOGOUT" };
-const EVENT_TYPES = { CONNECTION_FAILED: "CONNECTION_FAILED", CONNECTION_PROMPT: "CONNECTION_PROMPT", CONNECTION_PROMPT_DONE: "CONNECTION_PROMPT_DONE" };
+const EVENT_TYPES = { CONNECTION_FAILED: "CONNECTION_FAILED", CONNECTION_PROMPT: "CONNECTION_PROMPT", CONNECTION_PROMPT_DONE: "CONNECTION_PROMPT_DONE",
+    VAULT_UNLOCK_REQUIRED: "VAULT_UNLOCK_REQUIRED" };
 const BROADCASTABLE_TYPES = [STATE_TYPES.ENTRIES, STATE_TYPES.IDENTITIES, STATE_TYPES.SNIPPETS, STATE_TYPES.SCRIPTS, STATE_TYPES.CONNECTIONS];
 
 class StateBroadcaster {
@@ -110,6 +111,17 @@ class StateBroadcaster {
                 logger.error(`StateBroadcaster: failed to send ${eventType}`, { accountId, error: error.message });
             }
         }
+    }
+
+    // to the browser of one sign-in session; false when it has no open connection to tell
+    notifySession(sessionId, eventType, data) {
+        let sent = false;
+        for (const conn of this.sessionIndex.get(sessionId) || []) {
+            if (conn.ws.readyState !== 1) continue;
+            conn.ws.send(JSON.stringify({ type: eventType, data }));
+            sent = true;
+        }
+        return sent;
     }
 
     forceLogout(accountId) {

@@ -1,6 +1,6 @@
 const Sequelize = require("sequelize");
 const db = require("../utils/database");
-const speakeasy = require("speakeasy");
+const { newTotpSecret } = require("../utils/totp");
 
 module.exports = db.define("accounts", {
     firstName: {
@@ -40,11 +40,17 @@ module.exports = db.define("accounts", {
         type: Sequelize.STRING,
         allowNull: true,
     },
-    totpSecret: {
+    totpSecretEncrypted: {
+        type: Sequelize.TEXT,
+        allowNull: true,
+    },
+    totpSecretIV: {
         type: Sequelize.STRING,
-        defaultValue: () => {
-            return speakeasy.generateSecret().base32;
-        },
+        allowNull: true,
+    },
+    totpSecretAuthTag: {
+        type: Sequelize.STRING,
+        allowNull: true,
     },
     sessionSync: {
         type: Sequelize.STRING,
@@ -59,6 +65,9 @@ module.exports = db.define("accounts", {
     createdAt: false, 
     updatedAt: false,
     hooks: {
+        beforeCreate: (account) => {
+            if (!account.totpSecretEncrypted) Object.assign(account, newTotpSecret());
+        },
         afterFind: (accounts) => {
             const parsePreferences = (account) => {
                 if (account && account.preferences && typeof account.preferences === 'string') {

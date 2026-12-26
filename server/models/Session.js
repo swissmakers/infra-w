@@ -1,15 +1,15 @@
 const Sequelize = require("sequelize");
 const db = require("../utils/database");
-const crypto = require("crypto");
 
 module.exports = db.define("sessions", {
     accountId: {
         type: Sequelize.INTEGER,
         allowNull: false,
     },
-    token: {
+    tokenHash: {
         type: Sequelize.STRING,
-        defaultValue: () => crypto.randomBytes(48).toString("hex"),
+        allowNull: false,
+        unique: true,
     },
     ip: {
         type: Sequelize.STRING,

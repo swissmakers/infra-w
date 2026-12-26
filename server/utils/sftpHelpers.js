@@ -12,33 +12,6 @@ const isSftpDirStat = (st) => {
     return (st.mode & 0o170000) === 0o040000;
 };
 
-const ensureSftpParentDirs = (sftp, remoteFilePath) => new Promise((resolve, reject) => {
-    const dir = posixDirname(remoteFilePath);
-    if (dir === "/" || dir === "") return resolve();
-
-    const mkdirOne = (target, cb) => {
-        sftp.mkdir(target, (err) => {
-            if (!err) return cb(null);
-            sftp.stat(target, (stErr, st) => {
-                if (!stErr && isSftpDirStat(st)) return cb(null);
-                cb(err);
-            });
-        });
-    };
-
-    const ensureDir = (target, cb) => {
-        if (target === "/" || target === "") return cb(null);
-        const parent = posixDirname(target);
-        if (parent === target) return cb(null);
-        ensureDir(parent, (err) => {
-            if (err) return cb(err);
-            mkdirOne(target, cb);
-        });
-    };
-
-    ensureDir(dir, (err) => (err ? reject(err) : resolve()));
-});
-
 const deleteFolderRecursive = (sftp, folderPath, callback) => {
     sftp.readdir(folderPath, (err, list) => {
         if (err) return err.code === 2 ? callback(null) : callback(err);
@@ -119,71 +92,46 @@ const OPERATIONS = {
     STAT: 0xF, CHECKSUM: 0x10, FOLDER_SIZE: 0x11,
 };
 
-const addFolderToArchive = (sftp, folderPath, archive, basePath = "", activeStreams = [], options = {}) => {
-    const { timeout = 60000, maxFiles = 10000, concurrency = 8 } = options;
-    let fileCount = 0;
-
-    const processFile = (fullPath, archivePath) => new Promise((res, rej) => {
-        const tid = setTimeout(() => rej(new Error(`Timeout: ${fullPath}`)), timeout);
-        let resolved = false;
-        const done = (err) => {
-            if (resolved) return;
-            resolved = true;
-            clearTimeout(tid);
-            err && err.code !== 3 ? rej(err) : res();
-        };
-
-        try {
-            const stream = sftp.createReadStream(fullPath, { highWaterMark: 64 * 1024 });
-            activeStreams.push(stream);
-            stream.on("error", done);
-            stream.on("end", () => done());
-            stream.on("close", () => done());
-            archive.append(stream, { name: archivePath });
-        } catch (e) { clearTimeout(tid); rej(e); }
-    });
-
-    const processInBatches = async (items, processor) => {
-        for (let i = 0; i < items.length; i += concurrency) {
-            await Promise.all(items.slice(i, i + concurrency).map(processor));
-        }
+// one SFTP request that gives up on abort or when no answer comes: a dead channel never calls back
+const sftpCall = (signal, run, timeout = 120000) => new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(signal.reason);
+    const settle = (finish, value) => {
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", onAbort);
+        finish(value);
     };
+    const onAbort = () => settle(reject, signal.reason);
+    const timer = setTimeout(() => settle(reject, new Error("The remote host did not answer in time")), timeout);
+    signal?.addEventListener("abort", onAbort, { once: true });
+    run((err, value) => (err ? settle(reject, err) : settle(resolve, value)));
+});
 
-    const addFolder = async (currentPath, currentBasePath) => {
-        const list = await new Promise((resolve, reject) => {
-            const tid = setTimeout(() => reject(new Error(`Timeout: ${currentPath}`)), timeout);
-            sftp.readdir(currentPath, (err, list) => {
-                clearTimeout(tid);
-                if (err) return err.code === 3 ? resolve([]) : reject(err);
-                resolve(list || []);
-            });
-        });
+const mkdirIfMissing = async (sftp, dir) => {
+    try {
+        await sftpCall(null, done => sftp.mkdir(dir, done));
+    } catch (err) {
+        // exists already, or a parallel upload created it in the meantime
+        const stats = await sftpCall(null, done => sftp.stat(dir, done)).catch(() => null);
+        if (!isSftpDirStat(stats)) throw err;
+    }
+};
 
-        if (!list.length) {
-            try { archive.append("", { name: currentBasePath + "/" }); } catch {}
-            return;
-        }
-
-        const files = [], dirs = [];
-        for (const file of list) {
-            if (file.longname.startsWith("l")) continue;
-            if (++fileCount > maxFiles) break;
-            const fullPath = currentPath === "/" ? `/${file.filename}` : `${currentPath}/${file.filename}`;
-            const archivePath = currentBasePath ? `${currentBasePath}/${file.filename}` : file.filename;
-            (file.longname.startsWith("d") ? dirs : files).push({ fullPath, archivePath });
-        }
-
-        await processInBatches(files, ({ fullPath, archivePath }) => processFile(fullPath, archivePath));
-        for (const { fullPath, archivePath } of dirs) await addFolder(fullPath, archivePath);
-    };
-
-    return addFolder(folderPath, basePath);
+const ensureSftpDir = async (sftp, dir) => {
+    if (!dir || dir === "/") return;
+    try {
+        await mkdirIfMissing(sftp, dir);
+    } catch (err) {
+        if (err.code !== 2) throw err;
+        await ensureSftpDir(sftp, posixDirname(dir));
+        await mkdirIfMissing(sftp, dir);
+    }
 };
 
 module.exports = {
     deleteFolderRecursive,
     searchDirectories,
-    addFolderToArchive,
-    ensureSftpParentDirs,
+    sftpCall,
+    ensureSftpDir,
+    posixDirname,
     OPERATIONS,
 };

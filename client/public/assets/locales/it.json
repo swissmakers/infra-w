@@ -116,8 +116,48 @@
       "internalAuthDisabled": "L'autenticazione interna è disabilitata",
       "ssoLoginFailed": "Impossibile avviare il login SSO",
       "passkeyLoginFailed": "L'autenticazione tramite passkey è fallita",
-      "passkeyCancelled": "L'autenticazione tramite passkey è stata annullata",
       "accountLocked": "Questo account è bloccato. Chiedi a un amministratore di sbloccarlo."
+    },
+    "passkeyErrors": {
+      "signInCancelled": "Non è stata usata alcuna passkey. Se questo dispositivo non ha ancora una passkey per INFRA-W, accedi in un altro modo e aggiungine una in Impostazioni → Conto.",
+      "registerCancelled": "La passkey non è stata creata: la richiesta è stata annullata o non consentita dal browser.",
+      "alreadyRegistered": "Questo dispositivo ha già una passkey per il tuo account.",
+      "insecure": "Le passkey funzionano solo con HTTPS e con un nome host, non con un indirizzo IP.",
+      "unsupported": "Questo browser non può usare le passkey qui. Servono HTTPS e un browser aggiornato.",
+      "unknown": "Questa passkey non è più registrata in INFRA-W. Accedi in un altro modo e aggiungine una nuova in Impostazioni → Conto."
+    },
+    "passkeyPrompt": {
+      "title": "Accedere con l'impronta la prossima volta?",
+      "description": "Questo dispositivo può farti accedere a INFRA-W con Touch ID, Windows Hello o il blocco schermo invece della password. La configurazione richiede un solo tocco.",
+      "setUp": "Configura passkey",
+      "notNow": "Non ora",
+      "done": "Passkey aggiunta. Sarà disponibile al prossimo accesso."
+    },
+    "vault": {
+      "unlock": {
+        "title": "Sblocca la cassaforte",
+        "description": "Le tue credenziali personali sono bloccate. Inserisci la passphrase di recupero per usarle in questo accesso.",
+        "submit": "Sblocca"
+      },
+      "setup": {
+        "title": "Configura la cassaforte",
+        "description": "Scegli una passphrase di recupero. Sblocca la cassaforte su ogni dispositivo. INFRA-W non può recuperarla per te: senza di essa, e senza una passkey che sblocchi la cassaforte, le password e le chiavi salvate sono perse.",
+        "submit": "Configura la cassaforte"
+      },
+      "change": {
+        "title": "Cambia la passphrase di recupero",
+        "description": "La nuova passphrase sostituisce quella attuale su tutti i dispositivi.",
+        "submit": "Cambia passphrase"
+      },
+      "passphrase": "Passphrase di recupero",
+      "newPassphrase": "Nuova passphrase di recupero",
+      "repeatPassphrase": "Ripeti la passphrase",
+      "tooShort": "Almeno {{count}} caratteri.",
+      "mismatch": "Le passphrase non coincidono.",
+      "keepSafe": "Conservala nel tuo gestore di password.",
+      "wrongPassphrase": "La passphrase non è corretta.",
+      "wrongPasskey": "Questa passkey non sblocca la cassaforte.",
+      "unlockWithPasskey": "Sblocca con passkey"
     },
     "messages": {
       "invitationAccepted": "Invito accettato",
@@ -269,7 +309,10 @@
         "impersonate": "Accesso come utente",
         "session_revoke": "Dispositivo disconnesso da un amministratore",
         "token_create": "Token API creato",
-        "token_revoke": "Token API revocato"
+        "token_revoke": "Token API revocato",
+        "vault_unlock": "Cassaforte sbloccata",
+        "vault_unlock_failed": "Sblocco della cassaforte non riuscito",
+        "vault_change": "Cassaforte modificata"
       },
       "account": {
         "create": "Utente creato",
@@ -555,6 +598,7 @@
       "fileManager": "Gestore di file",
       "keymaps": "Mappe chiave",
       "identities": "Identità",
+      "vault": "Cassaforte",
       "sessions": "Dispositivi connessi",
       "organizations": "Organizzazioni",
       "users": "Utenti",
@@ -593,11 +637,11 @@
         "addDialogTitle": "Aggiungi una chiave di accesso",
         "addDialogDescription": "Dai un nome alla tua chiave d'accesso per poterla identificare in seguito.",
         "namePlaceholder": "Nome della chiave d'accesso",
-        "defaultName": "Il mio passepartout",
+        "defaultName": "La mia passkey",
         "confirmDelete": "Sei sicuro di voler cancellare questa chiave di accesso?",
         "createdAt": "Creato {{date}}",
         "registerError": "La registrazione della chiave d'accesso è fallita. Riprova.",
-        "noPasskeys": "Non ci sono ancora passepartout registrati",
+        "noPasskeys": "Nessuna passkey registrata",
         "rename": "Rinomina",
         "delete": "Elimina"
       },
@@ -703,6 +747,10 @@
         "requireConnectionReason": {
           "title": "Richiedi motivo di connessione",
           "description": "Gli utenti devono indicare un motivo prima di connettersi a un server."
+        },
+        "allowMemberPastePassword": {
+          "title": "I membri possono incollare le password condivise",
+          "description": "«Incolla la password» nel menu del terminale digita nel terminale la password di un'identità condivisa, dove può diventare visibile. Se disattivato, possono usarlo solo il proprietario e i gestori."
         },
         "enableFileOperationAudit": {
           "title": "Operazioni sui file",
@@ -1160,9 +1208,11 @@
       "noUsername": "Nessun nome utente",
       "sshKey": "Chiave SSH",
       "password": "Password",
+      "passbolt": "Passbolt",
       "editIdentity": "Modifica identità",
       "deleteIdentity": "Elimina l'identità",
       "noIdentitiesDescription": "Crea la tua prima identità per iniziare le connessioni al server",
+      "noSharedIdentities": "Questa organizzazione non ha ancora identità condivise. Il proprietario e i gestori possono aggiungerle.",
       "deleteConfirm": "Sei sicuro di voler eliminare \"{{name}}\"? Questa azione non può essere annullata e rimuoverà questa identità da tutti i server che la utilizzano.",
       "deleteSuccess": "Identità cancellata con successo",
       "deleteError": "Cancellazione dell'identità fallita",
@@ -1181,11 +1231,14 @@
           "sshKey": "Chiave privata SSH",
           "passphrase": "Passphrase (opzionale)",
           "passphrasePlaceholder": "Inserisci la passphrase (opzionale)",
-          "passphrasePlaceholderEdit": "Lascia vuoto per mantenere la passphrase attuale"
+          "passphrasePlaceholderEdit": "Lascia vuoto per mantenere la passphrase attuale",
+          "passboltEntry": "Voce Passbolt",
+          "passboltEntryPlaceholder": "Indirizzo o ID della voce in Passbolt"
         },
         "authTypes": {
           "password": "Password",
-          "ssh": "Chiave SSH"
+          "ssh": "Chiave SSH",
+          "passbolt": "Password da Passbolt"
         },
         "actions": {
           "cancel": "Annullamento",
@@ -1196,12 +1249,79 @@
           "nameRequired": "Il nome dell'identità è richiesto",
           "passwordRequired": "La password è necessaria",
           "sshKeyRequired": "La chiave SSH è necessaria",
+          "passboltEntryRequired": "Inserisci l'indirizzo o l'ID della voce Passbolt",
           "createSuccess": "Identità creata con successo",
           "updateSuccess": "L'identità è stata aggiornata con successo",
           "createFailed": "Impossibile creare un'identità",
           "updateFailed": "Non è stato possibile aggiornare l'identità"
         }
       }
+    },
+    "vault": {
+      "description": "La cassaforte cifra le tue identità personali con una chiave che INFRA-W non conserva. La sblocchi una volta per accesso; senza di ciò, né un amministratore né una copia del database possono leggere le tue password e chiavi. Le identità delle organizzazioni non sono interessate.",
+      "status": "Stato",
+      "state": {
+        "off": "Disattivata",
+        "locked": "Bloccata",
+        "unlocked": "Sbloccata"
+      },
+      "setUp": "Configura la cassaforte",
+      "unlock": "Sblocca",
+      "lock": "Blocca ora",
+      "offHint": "Non configurata. Le tue credenziali personali sono cifrate solo con la chiave del server.",
+      "needsHttps": "La cassaforte richiede HTTPS. Apri INFRA-W dal suo indirizzo HTTPS per configurarla.",
+      "passphrase": "Passphrase di recupero",
+      "passphraseHint": "Sblocca la cassaforte su qualsiasi dispositivo e browser.",
+      "changePassphrase": "Cambia",
+      "passbolt": {
+        "title": "Passbolt",
+        "description": "Le identità possono prendere la password da Passbolt invece di salvarla qui. INFRA-W accede a Passbolt a tuo nome, con la tua chiave Passbolt conservata in questa cassaforte, e legge solo le voci a cui le identità rimandano.",
+        "server": "Server Passbolt",
+        "serverDescription": "Indirizzo del Passbolt che gli utenti di questo INFRA-W possono collegare. Visibile solo agli amministratori.",
+        "fingerprint": "Chiave del server {{fingerprint}}. Confrontala con l'impronta mostrata da Passbolt.",
+        "serverSaved": "Server Passbolt salvato.",
+        "serverRemoved": "Server Passbolt rimosso.",
+        "notLinked": "Nessun account Passbolt collegato",
+        "linkHint": "Collega il tuo account per usare identità la cui password è in Passbolt.",
+        "unlockFirst": "Sblocca la cassaforte per collegare il tuo account Passbolt.",
+        "linkedAs": "Collegato come utente Passbolt {{userId}}",
+        "keyFingerprint": "Chiave {{fingerprint}}",
+        "link": "Collega account",
+        "unlink": "Scollega",
+        "linked": "Account Passbolt collegato.",
+        "unlinked": "Account Passbolt scollegato.",
+        "dialog": {
+          "title": "Collega il tuo account Passbolt",
+          "description": "La tua chiave privata e la sua passphrase sono salvate nella tua cassaforte e usate solo mentre è sbloccata. Aprono ogni voce Passbolt che puoi vedere; un utente Passbolt separato per INFRA-W, con condivise solo le voci necessarie, lo limita.",
+          "userId": "ID utente Passbolt o indirizzo della tua pagina utente",
+          "userIdHint": "In Passbolt, in Utenti, seleziona te stesso: l'indirizzo termina con il tuo ID.",
+          "privateKey": "File della chiave privata",
+          "privateKeyHint": "In Passbolt: Profilo → Ispettore chiavi → Privata.",
+          "passphrase": "Passphrase della chiave",
+          "submit": "Collega"
+        }
+      },
+      "passkeys": "Passkey",
+      "passkeysDescription": "Una passkey che sblocca la cassaforte la apre con la tua impronta, anche nello stesso passaggio quando accedi con essa.",
+      "passkeyUnlocks": "Sblocca la cassaforte",
+      "passkeySignInOnly": "Solo accesso",
+      "usePasskey": "Usa per sbloccare",
+      "stopPasskey": "Non sbloccare più",
+      "noPasskeys": "Ancora nessuna passkey. Aggiungine una in Conto per sbloccare con l'impronta.",
+      "removeTitle": "Rimuovi la cassaforte",
+      "disable": "Disattiva la cassaforte",
+      "disableDescription": "Le tue credenziali personali tornano sotto la chiave del server e un account Passbolt collegato viene scollegato. La cassaforte deve essere sbloccata.",
+      "reset": "Reimposta la cassaforte",
+      "resetDescription": "In caso di passphrase persa. La cassaforte e le password e chiavi che contiene vengono eliminate; le tue identità restano e richiedono di nuovo i loro segreti.",
+      "disableConfirm": "Disattivare la cassaforte? Le tue credenziali personali saranno cifrate solo con la chiave del server.",
+      "resetConfirm": "Reimpostare la cassaforte? Le password e le chiavi di tutte le tue identità personali verranno eliminate e non potranno essere ripristinate.",
+      "enabled": "La cassaforte è configurata e sbloccata.",
+      "passphraseChanged": "La passphrase di recupero è stata cambiata.",
+      "passkeyAdded": "Questa passkey ora sblocca la cassaforte.",
+      "passkeyRemoved": "Questa passkey non sblocca più la cassaforte.",
+      "passkeyUnsupported": "Questa passkey non può sbloccare una cassaforte. Quelle salvate nel Portachiavi iCloud o in Gestore delle password di Google possono farlo.",
+      "disabled": "La cassaforte è stata disattivata.",
+      "resetDone": "La cassaforte è stata reimpostata."
     },
     "integrations": {
       "empty": "Nessuna integrazione ancora configurata.",
@@ -1897,7 +2017,13 @@
         "back": "Indietro",
         "forward": "Avanti",
         "up": "Cartella superiore",
-        "upload": "Carica"
+        "upload": "Carica",
+        "uploadFiles": "Carica file",
+        "uploadFolder": "Carica cartella"
+      },
+      "upload": {
+        "progress": "Caricamento {{done}} di {{total}} · {{sent}} di {{size}}",
+        "cancel": "Annulla caricamento"
       },
       "item": {
         "link": "link",
@@ -1913,12 +2039,14 @@
         "dropToUpload": "Rilascia i file per caricarli"
       },
       "toast": {
-        "downloadingItems": "Download degli articoli di {{count}} ...",
-        "uploaded": "Caricato {{name}}",
         "uploadFailed": "Caricamento fallito: {{message}}",
+        "uploadDone_one": "{{count}} elemento caricato",
+        "uploadDone_other": "{{count}} elementi caricati",
+        "uploadPartly": "{{uploaded}} caricati, {{failed}} non riusciti. {{name}}: {{message}}",
+        "uploadCancelled": "Caricamento annullato. Caricati {{uploaded}} elementi su {{total}}.",
+        "uploadStopped": "Caricamento interrotto dopo errori ripetuti ({{message}}). Caricati {{uploaded}} elementi su {{total}}.",
         "connectionLost": "La connessione SFTP è stata persa. Si prega di riconnettersi.",
-        "error": "Si è verificato un errore",
-        "missingPath": "percorso del file mancante"
+        "error": "Si è verificato un errore"
       }
     },
     "terminalActions": {
@@ -1996,6 +2124,8 @@
     "toggleNavigation": "Mostra o nascondi l'inventario",
     "navigation": "Navigazione principale",
     "toggleTheme": "Cambia tema chiaro / scuro",
+    "lockVault": "Blocca la cassaforte",
+    "unlockVault": "Sblocca la cassaforte",
     "liveInventory": "Inventario connesso",
     "reconnecting": "Inventario disconnesso",
     "inventoryHint": "Usa + per aggiungere un server. Clic destro per cartelle e importazioni.",
@@ -2040,6 +2170,7 @@
       "preferences": "Aspetto, lingua e comportamento delle sessioni aperte.",
       "hostKeys": "Chiavi host SSH, considerate attendibili al primo utilizzo. Un host che presenta una chiave diversa viene bloccato finché non la accetti qui.",
       "apiTokens": "Token personali per script e strumenti che usano l’API di INFRA-W con i tuoi permessi.",
+      "vault": "Proteggi le tue credenziali personali con una chiave che solo tu puoi sbloccare.",
       "notifications": "Un webhook informato di backup e sincronizzazioni non riusciti e di host non raggiungibili."
     },
     "about": {

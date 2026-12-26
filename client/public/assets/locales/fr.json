@@ -116,8 +116,48 @@
       "internalAuthDisabled": "L'authentification interne est désactivée",
       "ssoLoginFailed": "Échec de la connexion SSO",
       "passkeyLoginFailed": "Échec de l'authentification avec clé d'accès",
-      "passkeyCancelled": "L'authentification par clé a été annulée",
       "accountLocked": "Ce compte est verrouillé. Demandez à un administrateur de le déverrouiller."
+    },
+    "passkeyErrors": {
+      "signInCancelled": "Aucune clé d'accès n'a été utilisée. Si cet appareil n'a pas encore de clé d'accès pour INFRA-W, connectez-vous autrement et ajoutez-en une sous Paramètres → Compte.",
+      "registerCancelled": "La clé d'accès n'a pas été créée : la demande a été annulée ou refusée par le navigateur.",
+      "alreadyRegistered": "Cet appareil possède déjà une clé d'accès pour votre compte.",
+      "insecure": "Les clés d'accès fonctionnent uniquement en HTTPS et avec un nom d'hôte, pas avec une adresse IP.",
+      "unsupported": "Ce navigateur ne peut pas utiliser de clés d'accès ici. Il faut HTTPS et un navigateur récent.",
+      "unknown": "Cette clé d'accès n'est plus enregistrée dans INFRA-W. Connectez-vous autrement et ajoutez-en une nouvelle sous Paramètres → Compte."
+    },
+    "passkeyPrompt": {
+      "title": "Se connecter avec votre empreinte la prochaine fois ?",
+      "description": "Cet appareil peut vous connecter à INFRA-W avec Touch ID, Windows Hello ou son verrouillage d'écran au lieu d'un mot de passe. La configuration ne demande qu'un geste.",
+      "setUp": "Configurer la clé d'accès",
+      "notNow": "Plus tard",
+      "done": "Clé d'accès ajoutée. Elle sera disponible à la prochaine connexion."
+    },
+    "vault": {
+      "unlock": {
+        "title": "Déverrouiller votre coffre",
+        "description": "Vos identifiants personnels sont verrouillés. Saisissez votre phrase secrète de récupération pour les utiliser dans cette session.",
+        "submit": "Déverrouiller"
+      },
+      "setup": {
+        "title": "Configurer votre coffre",
+        "description": "Choisissez une phrase secrète de récupération. Elle déverrouille le coffre sur tous les appareils. INFRA-W ne peut pas la retrouver pour vous : sans elle, et sans clé d'accès qui déverrouille le coffre, les mots de passe et clés enregistrés sont perdus.",
+        "submit": "Configurer le coffre"
+      },
+      "change": {
+        "title": "Changer la phrase secrète de récupération",
+        "description": "La nouvelle phrase secrète remplace l'actuelle sur tous les appareils.",
+        "submit": "Changer la phrase secrète"
+      },
+      "passphrase": "Phrase secrète de récupération",
+      "newPassphrase": "Nouvelle phrase secrète de récupération",
+      "repeatPassphrase": "Répéter la phrase secrète",
+      "tooShort": "Au moins {{count}} caractères.",
+      "mismatch": "Les phrases secrètes ne correspondent pas.",
+      "keepSafe": "Conservez-la dans votre gestionnaire de mots de passe.",
+      "wrongPassphrase": "La phrase secrète est incorrecte.",
+      "wrongPasskey": "Cette clé d'accès ne déverrouille pas le coffre.",
+      "unlockWithPasskey": "Déverrouiller avec une clé d'accès"
     },
     "messages": {
       "invitationAccepted": "Invitation acceptée",
@@ -269,7 +309,10 @@
         "impersonate": "Connecté en tant qu'utilisateur",
         "session_revoke": "Appareil déconnecté par un administrateur",
         "token_create": "Jeton d’API créé",
-        "token_revoke": "Jeton d’API révoqué"
+        "token_revoke": "Jeton d’API révoqué",
+        "vault_unlock": "Coffre déverrouillé",
+        "vault_unlock_failed": "Échec du déverrouillage du coffre",
+        "vault_change": "Coffre modifié"
       },
       "account": {
         "create": "Utilisateur créé",
@@ -555,6 +598,7 @@
       "fileManager": "Gestionnaire de fichiers",
       "keymaps": "Raccourcis",
       "identities": "Identités",
+      "vault": "Coffre",
       "sessions": "Appareils connectés",
       "organizations": "Organisations",
       "users": "Utilisateurs",
@@ -597,7 +641,7 @@
         "confirmDelete": "Êtes-vous sûr de vouloir supprimer cette clé d'accès ?",
         "createdAt": "Créé le {{date}}",
         "registerError": "Impossible d'enregistrer la clé d'accès. Veuillez réessayer.",
-        "noPasskeys": "Aucun mot de passe enregistré pour le moment",
+        "noPasskeys": "Aucune clé d'accès enregistrée pour le moment",
         "rename": "Renommer",
         "delete": "Supprimer"
       },
@@ -703,6 +747,10 @@
         "requireConnectionReason": {
           "title": "Exiger un motif de connexion",
           "description": "Les utilisateurs doivent indiquer un motif avant de se connecter à un serveur."
+        },
+        "allowMemberPastePassword": {
+          "title": "Les membres peuvent coller les mots de passe partagés",
+          "description": "« Coller le mot de passe » dans le menu du terminal saisit le mot de passe d'une identité partagée dans le terminal, où il peut devenir visible. Désactivé, seuls le propriétaire et les gestionnaires peuvent l'utiliser."
         },
         "enableFileOperationAudit": {
           "title": "Opérations sur les fichiers",
@@ -1160,9 +1208,11 @@
       "noUsername": "Pas de nom d'utilisateur",
       "sshKey": "Clé SSH",
       "password": "Mot de passe",
+      "passbolt": "Passbolt",
       "editIdentity": "Modifier l'identité",
       "deleteIdentity": "Supprimer l'identité",
       "noIdentitiesDescription": "Créez votre première identité pour commencer avec les connexions de serveur",
+      "noSharedIdentities": "Cette organisation n'a pas encore d'identités partagées. Son propriétaire et ses gestionnaires peuvent en ajouter.",
       "deleteConfirm": "Êtes-vous sûr de vouloir supprimer \"{{name}}\" ? Cette action ne peut pas être annulée et supprimera cette identité de tous les serveurs qui l'utilisent.",
       "deleteSuccess": "Identité supprimée avec succès",
       "deleteError": "Échec de la suppression de l'identité",
@@ -1181,11 +1231,14 @@
           "sshKey": "Clé privée SSH",
           "passphrase": "Phrase de passe (facultatif)",
           "passphrasePlaceholder": "Saisir la phrase d'authentification (facultatif)",
-          "passphrasePlaceholderEdit": "Laisser vide pour conserver le mot de passe actuel"
+          "passphrasePlaceholderEdit": "Laisser vide pour conserver le mot de passe actuel",
+          "passboltEntry": "Entrée Passbolt",
+          "passboltEntryPlaceholder": "Adresse ou ID de l'entrée dans Passbolt"
         },
         "authTypes": {
           "password": "Mot de passe",
-          "ssh": "Clé SSH"
+          "ssh": "Clé SSH",
+          "passbolt": "Mot de passe depuis Passbolt"
         },
         "actions": {
           "cancel": "Annuler",
@@ -1196,12 +1249,79 @@
           "nameRequired": "Le nom de l'identité est obligatoire",
           "passwordRequired": "Le mot de passe est nécessaire",
           "sshKeyRequired": "Une clé SSH est nécessaire",
+          "passboltEntryRequired": "Saisissez l'adresse ou l'ID de l'entrée Passbolt",
           "createSuccess": "Identité créée avec succès",
           "updateSuccess": "L'identité a été mise à jour avec succès",
           "createFailed": "Échec de la création de l'identité",
           "updateFailed": "Échec de la mise à jour de l'identité"
         }
       }
+    },
+    "vault": {
+      "description": "Le coffre chiffre vos identités personnelles avec une clé qu'INFRA-W ne conserve pas. Vous le déverrouillez une fois par connexion ; sans cela, ni un administrateur ni une copie de la base de données ne peuvent lire vos mots de passe et clés. Les identités des organisations ne sont pas concernées.",
+      "status": "État",
+      "state": {
+        "off": "Désactivé",
+        "locked": "Verrouillé",
+        "unlocked": "Déverrouillé"
+      },
+      "setUp": "Configurer le coffre",
+      "unlock": "Déverrouiller",
+      "lock": "Verrouiller maintenant",
+      "offHint": "Non configuré. Vos identifiants personnels sont chiffrés uniquement avec la clé du serveur.",
+      "needsHttps": "Le coffre nécessite HTTPS. Ouvrez INFRA-W via son adresse HTTPS pour le configurer.",
+      "passphrase": "Phrase secrète de récupération",
+      "passphraseHint": "Déverrouille le coffre sur tout appareil et tout navigateur.",
+      "changePassphrase": "Changer",
+      "passbolt": {
+        "title": "Passbolt",
+        "description": "Les identités peuvent prendre leur mot de passe dans Passbolt au lieu de le stocker ici. INFRA-W se connecte à Passbolt en votre nom, avec votre clé Passbolt conservée dans ce coffre, et ne lit que les entrées auxquelles des identités renvoient.",
+        "server": "Serveur Passbolt",
+        "serverDescription": "Adresse du Passbolt que les utilisateurs de cet INFRA-W peuvent lier. Visible uniquement par les administrateurs.",
+        "fingerprint": "Clé du serveur {{fingerprint}}. Comparez-la avec l'empreinte affichée par Passbolt.",
+        "serverSaved": "Serveur Passbolt enregistré.",
+        "serverRemoved": "Serveur Passbolt supprimé.",
+        "notLinked": "Aucun compte Passbolt lié",
+        "linkHint": "Liez votre compte pour utiliser des identités dont le mot de passe est dans Passbolt.",
+        "unlockFirst": "Déverrouillez le coffre pour lier votre compte Passbolt.",
+        "linkedAs": "Lié en tant qu'utilisateur Passbolt {{userId}}",
+        "keyFingerprint": "Clé {{fingerprint}}",
+        "link": "Lier le compte",
+        "unlink": "Dissocier",
+        "linked": "Compte Passbolt lié.",
+        "unlinked": "Compte Passbolt dissocié.",
+        "dialog": {
+          "title": "Lier votre compte Passbolt",
+          "description": "Votre clé privée et sa phrase secrète sont stockées dans votre coffre et utilisées uniquement lorsqu'il est déverrouillé. Elles ouvrent toutes les entrées Passbolt que vous pouvez voir ; un utilisateur Passbolt distinct pour INFRA-W, avec seulement les entrées nécessaires partagées, limite cela.",
+          "userId": "ID utilisateur Passbolt ou adresse de votre page utilisateur",
+          "userIdHint": "Dans Passbolt, sous Utilisateurs, sélectionnez-vous : l'adresse se termine par votre ID.",
+          "privateKey": "Fichier de clé privée",
+          "privateKeyHint": "Dans Passbolt : Profil → Inspecteur de clés → Privée.",
+          "passphrase": "Phrase secrète de la clé",
+          "submit": "Lier"
+        }
+      },
+      "passkeys": "Clés d'accès",
+      "passkeysDescription": "Une clé d'accès qui déverrouille le coffre l'ouvre avec votre empreinte, y compris au moment où vous vous connectez avec elle.",
+      "passkeyUnlocks": "Déverrouille le coffre",
+      "passkeySignInOnly": "Connexion uniquement",
+      "usePasskey": "Utiliser pour déverrouiller",
+      "stopPasskey": "Ne plus déverrouiller",
+      "noPasskeys": "Aucune clé d'accès pour l'instant. Ajoutez-en une sous Compte pour déverrouiller avec votre empreinte.",
+      "removeTitle": "Supprimer le coffre",
+      "disable": "Désactiver le coffre",
+      "disableDescription": "Vos identifiants personnels repassent sous la clé du serveur et un compte Passbolt lié est dissocié. Le coffre doit être déverrouillé.",
+      "reset": "Réinitialiser le coffre",
+      "resetDescription": "En cas de phrase secrète perdue. Le coffre ainsi que les mots de passe et clés qu'il contient sont supprimés ; vos identités restent et doivent recevoir à nouveau leurs secrets.",
+      "disableConfirm": "Désactiver le coffre ? Vos identifiants personnels seront chiffrés uniquement avec la clé du serveur.",
+      "resetConfirm": "Réinitialiser le coffre ? Les mots de passe et clés de toutes vos identités personnelles seront supprimés et ne pourront pas être restaurés.",
+      "enabled": "Le coffre est configuré et déverrouillé.",
+      "passphraseChanged": "La phrase secrète de récupération a été changée.",
+      "passkeyAdded": "Cette clé d'accès déverrouille désormais le coffre.",
+      "passkeyRemoved": "Cette clé d'accès ne déverrouille plus le coffre.",
+      "passkeyUnsupported": "Cette clé d'accès ne peut pas déverrouiller un coffre. Celles conservées dans le trousseau iCloud ou le Gestionnaire de mots de passe Google le peuvent.",
+      "disabled": "Le coffre a été désactivé.",
+      "resetDone": "Le coffre a été réinitialisé."
     },
     "integrations": {
       "empty": "Aucune intégration configurée pour le moment.",
@@ -1897,7 +2017,13 @@
         "back": "Précédent",
         "forward": "Suivant",
         "up": "Dossier parent",
-        "upload": "Envoyer"
+        "upload": "Envoyer",
+        "uploadFiles": "Téléverser des fichiers",
+        "uploadFolder": "Téléverser un dossier"
+      },
+      "upload": {
+        "progress": "Envoi {{done}} sur {{total}} · {{sent}} sur {{size}}",
+        "cancel": "Annuler l'envoi"
       },
       "item": {
         "link": "lien",
@@ -1913,12 +2039,14 @@
         "dropToUpload": "Déposez les fichiers pour les téléverser"
       },
       "toast": {
-        "downloadingItems": "Téléchargement de {{count}} item(s)...",
-        "uploaded": "Téléchargé {{name}}",
         "uploadFailed": "Le téléchargement a échoué : {{message}}",
+        "uploadDone_one": "{{count}} élément envoyé",
+        "uploadDone_other": "{{count}} éléments envoyés",
+        "uploadPartly": "{{uploaded}} envoyés, {{failed}} en échec. {{name}} : {{message}}",
+        "uploadCancelled": "Envoi annulé. {{uploaded}} éléments sur {{total}} ont été envoyés.",
+        "uploadStopped": "Envoi arrêté après des erreurs répétées ({{message}}). {{uploaded}} éléments sur {{total}} ont été envoyés.",
         "connectionLost": "Connexion SFTP perdue. Reconnecte-toi s'il te plaît.",
-        "error": "Une erreur s'est produite",
-        "missingPath": "chemin de fichier manquant"
+        "error": "Une erreur s'est produite"
       }
     },
     "terminalActions": {
@@ -1996,6 +2124,8 @@
     "toggleNavigation": "Afficher ou masquer l'inventaire",
     "navigation": "Navigation principale",
     "toggleTheme": "Basculer thème clair / sombre",
+    "lockVault": "Verrouiller le coffre",
+    "unlockVault": "Déverrouiller le coffre",
     "liveInventory": "Inventaire connecté",
     "reconnecting": "Inventaire déconnecté",
     "inventoryHint": "Utilisez + pour ajouter un serveur. Clic droit pour les dossiers et importations.",
@@ -2040,6 +2170,7 @@
       "preferences": "Apparence, langue et comportement des sessions ouvertes.",
       "hostKeys": "Clés d’hôte SSH, approuvées à la première connexion. Un hôte qui présente une autre clé est bloqué jusqu’à ce que vous l’acceptiez ici.",
       "apiTokens": "Jetons personnels pour les scripts et outils qui utilisent l’API INFRA-W avec vos droits.",
+      "vault": "Protégez vos identifiants personnels avec une clé que vous seul pouvez déverrouiller.",
       "notifications": "Un webhook informé des sauvegardes et synchronisations en échec et des hôtes injoignables."
     },
     "about": {

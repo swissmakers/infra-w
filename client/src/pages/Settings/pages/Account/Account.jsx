@@ -6,13 +6,13 @@ import Button from "@/common/components/Button";
 import { patchRequest, postRequest, getRequest, deleteRequest } from "@/common/utils/RequestUtil.js";
 import TwoFactorAuthentication from "@/pages/Settings/pages/Account/dialogs/TwoFactorAuthentication";
 import PasswordChange from "@/pages/Settings/pages/Account/dialogs/PasswordChange";
-import AddPasskeyDialog from "@/pages/Settings/pages/Account/dialogs/AddPasskeyDialog";
+import AddPasskeyDialog from "@/common/components/AddPasskeyDialog";
 import ActionConfirmDialog from "@/common/components/ActionConfirmDialog";
-import { startRegistration } from "@simplewebauthn/browser";
 import { useTranslation } from "react-i18next";
 import { SettingsSection, SettingsRow, SettingsListItem } from "@/pages/Settings/components/SettingsLayout.jsx";
 import { UserContext, useToast } from "@/common/contexts";
 import { formatDay } from "@/common/utils/formatUtils.js";
+import { registerPasskey, registrationErrorKey } from "@/common/utils/passkey.js";
 
 export const Account = () => {
     const { t } = useTranslation();
@@ -54,13 +54,10 @@ export const Account = () => {
     const addPasskey = async (name) => {
         setAddPasskeyOpen(false);
         try {
-            const origin = window.location.origin;
-            const optionsRes = await postRequest("accounts/passkeys/register/options", { origin });
-            const attestationResponse = await startRegistration({ optionsJSON: optionsRes });
-            await postRequest("accounts/passkeys/register/verify", { response: attestationResponse, name, origin });
+            await registerPasskey(name);
             loadPasskeys();
-        } catch (err) {
-            if (err.name !== "NotAllowedError") sendToast("Error", t("settings.account.passkeys.registerError"));
+        } catch (error) {
+            sendToast("Error", t(registrationErrorKey(error)));
         }
     };
 

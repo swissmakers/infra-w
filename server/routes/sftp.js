@@ -1,23 +1,27 @@
 const { Router } = require("express");
 const express = require("express");
-const { resolveSession } = require("../utils/sessionAuth");
+const { resolveSession, accessFor } = require("../utils/sessionAuth");
 const SessionManager = require("../lib/SessionManager");
 const Entry = require("../models/Entry");
 const { resolveIdentity } = require("../utils/identityResolver");
 const { createAuditLog, AUDIT_ACTIONS, RESOURCE_TYPES } = require("../controllers/audit");
 const { createSshClient, waitForReady } = require("../utils/sshClient");
-const { addFolderToArchive, ensureSftpParentDirs } = require("../utils/sftpHelpers");
+const { ensureSftpDir, posixDirname, sftpCall } = require("../utils/sftpHelpers");
+const { addToArchive, formatSkipReport, SKIP_REPORT_NAME } = require("../utils/sftpArchive");
 const logger = require("../utils/logger");
 const { ZipArchive } = require("archiver");
 const sharp = require("sharp");
 const { getClientIp } = require("../utils/requestIp");
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
+const { once, setMaxListeners } = require("events");
+const { Readable } = require("stream");
+const { pipeline } = require("stream/promises");
+const { buffer: readBody } = require("stream/consumers");
 
 const app = Router();
 const THUMB_EXTS = new Set(["jpg", "jpeg", "png", "gif", "webp", "bmp"]);
 const TIMEOUT = 30000;
+const SMALL_UPLOAD = 1024 * 1024;
+const UPLOAD_IDLE_TIMEOUT = 120000;
 const MIME_TYPES = {
     pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png",
     gif: "image/gif", webp: "image/webp", svg: "image/svg+xml", mp4: "video/mp4",
@@ -26,11 +30,14 @@ const MIME_TYPES = {
 };
 
 const getExt = (p) => p.split(".").pop()?.toLowerCase();
+const baseName = (remotePath) => remotePath.split("/").filter(Boolean).pop() || "root";
 
-const cleanup = (ssh, streams = [], closeSsh = true) => {
-    streams.forEach(s => { try { s?.destroyed || s?.destroy(); } catch {} });
-    if (!closeSsh) return;
-    try { ssh?.end(); } catch {}
+const isValidRemotePath = (remotePath) => typeof remotePath === "string" && remotePath !== "" && !remotePath.split("/").includes("..");
+
+const contentDisposition = (type, fileName) => {
+    const fallback = fileName.replace(/[^\w .-]/g, "_").substring(0, 255);
+    const encoded = encodeURIComponent(fileName).replace(/['()*]/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
+    return `${type}; filename="${fallback}"; filename*=UTF-8''${encoded}`;
 };
 
 const sftpConnect = (ssh) => new Promise((resolve, reject) => {
@@ -60,18 +67,58 @@ const validateSession = async (sessionToken, sessionId) => {
         return { error: "No identity configured", status: 400 };
     }
 
-    return { user, serverSession, entry, identity, connection };
+    return { user, serverSession, entry, identity, connection, access: accessFor(resolved.session, user.id) };
 };
 
-const setupSSH = async (v, req, res, cleanupFn) => {
-    if (v.connection?.ssh && v.connection.type === "ssh") {
-        return { ssh: v.connection.ssh, reused: true };
+const openTransferChannel = (connection, sessionId) => {
+    const forget = () => {
+        if (connection.transferSftp === opening) connection.transferSftp = null;
+    };
+    const opening = sftpConnect(connection.ssh).then((sftp) => {
+        sftp.on("close", forget).on("error", forget);
+        SessionManager.registerSftpHandle(sessionId, sftp);
+        return sftp;
+    });
+    opening.catch(forget);
+    return opening;
+};
+
+// One SFTP channel per session carries all its HTTP transfers, on the connection the terminal or file manager already has.
+// A session without a connection gets one for the request.
+const acquireSftp = async (v) => {
+    const { connection } = v;
+    if (connection?.ssh) {
+        connection.transferSftp ||= openTransferChannel(connection, v.serverSession.sessionId);
+        return { sftp: await connection.transferSftp, release: () => {} };
     }
 
-    const ssh = await createSshClient(v.entry, v.identity, v.user.id);
-    req.on("close", () => { if (!res.writableEnded) cleanupFn(); });
-    ssh.on("error", (err) => { cleanupFn(); if (!res.headersSent) res.status(500).json({ code: 500, message: err.message }); });
-    return { ssh, reused: false };
+    const ssh = await createSshClient(v.entry, v.identity, v.user.id, { keepAlive: true, access: v.access });
+    try {
+        await waitForReady(ssh);
+        return { sftp: await sftpConnect(ssh), release: () => ssh.end() };
+    } catch (err) {
+        ssh.end();
+        throw err;
+    }
+};
+
+// Runs one transfer with the session's SFTP channel; the session is not removed while it runs
+const withSftp = async (req, res, run) => {
+    const { sessionToken, sessionId } = req.query;
+    if (!sessionToken || !sessionId) return res.status(400).json({ code: 400, message: "Missing parameters" });
+
+    const v = await validateSession(sessionToken, sessionId);
+    if (v.error) return res.status(v.status).json({ code: v.status, message: v.error });
+
+    const endTransfer = SessionManager.trackTransfer(sessionId);
+    let channel;
+    try {
+        channel = await acquireSftp(v);
+        await run(channel.sftp, v);
+    } finally {
+        channel?.release();
+        endTransfer();
+    }
 };
 
 const handleError = (res, err) => {
@@ -83,53 +130,72 @@ const handleError = (res, err) => {
             ? 403
             : 500;
     const msg = status === 404 ? "Not found" : status === 403 ? "Permission denied" : (message || "Internal server error");
-    if (!res.headersSent) res.status(status).json({ code: status, message: msg });
+    // a locked vault is the user's to open, not a server error
+    if (code === 423) return res.headersSent || res.destroyed || res.status(423).json({ code: 423, message });
+    if (!res.headersSent && !res.destroyed) res.status(status).json({ code: status, message: msg });
 };
 
-const isPermissionError = (err) => {
-    const code = err?.code;
-    const message = String(err?.message || "");
-    return code === 3 || code === "EACCES" || code === "EPERM" || /permission denied/i.test(message);
+// Streams the given remote files and folders as one zip; items that cannot be read are skipped and listed inside it
+const sendZip = async (res, sftp, roots, zipName, reportName) => {
+    const abort = new AbortController();
+    // every SFTP request in flight listens for the abort
+    setMaxListeners(64, abort.signal);
+    const archive = new ZipArchive({ zlib: { level: 1 } });
+    res.header("Content-Type", "application/zip");
+    res.header("Content-Disposition", contentDisposition("attachment", zipName));
+
+    const delivered = pipeline(archive, res);
+    delivered.catch(err => abort.abort(err));
+    const waitForDrain = () => (res.writableNeedDrain ? once(res, "drain", { signal: abort.signal }) : undefined);
+
+    try {
+        const result = await addToArchive(sftp, archive, roots, { signal: abort.signal, waitForDrain });
+        if (result.skipped.length) archive.append(formatSkipReport(result), { name: reportName });
+        archive.finalize().catch(() => {});
+        await delivered;
+        return result;
+    } catch (err) {
+        archive.destroy(err);
+        await delivered.catch(() => {});
+        throw err;
+    }
 };
 
-const withPathContext = (err, remotePath) => {
-    const wrapped = err instanceof Error ? err : new Error(String(err || "Unknown error"));
-    wrapped.code = wrapped.code || err?.code;
-    wrapped.path = wrapped.path || remotePath;
-    return wrapped;
+const logSkipped = (remotePath, { skipped }) => {
+    if (skipped.length) logger.warn("Download completed with skipped items", { path: remotePath, skipped: skipped.length, first: skipped.slice(0, 20) });
 };
 
-const assertReadablePath = async (sftp, remotePath) => {
-    const ensureReadableFile = (filePath) => new Promise((resolve, reject) => {
-        sftp.open(filePath, "r", (openErr, handle) => {
-            if (openErr) return reject(withPathContext(openErr, filePath));
-            sftp.close(handle, (closeErr) => closeErr ? reject(withPathContext(closeErr, filePath)) : resolve());
-        });
-    });
+// after the headers are out the only honest answer is a broken download
+const failDownload = (res, err, remotePath) => {
+    if (!res.headersSent) return handleError(res, err);
+    if (err?.code !== "ERR_STREAM_PREMATURE_CLOSE") logger.error("Download failed", { path: remotePath, error: err?.message });
+    res.destroy();
+};
 
-    const walk = async (currentPath) => {
-        const stats = await new Promise((resolve, reject) => {
-            sftp.stat(currentPath, (err, fileStats) => err ? reject(withPathContext(err, currentPath)) : resolve(fileStats));
-        });
+const openForWrite = async (sftp, remotePath) => {
+    const open = () => sftpCall(null, done => sftp.open(remotePath, "w", done));
+    try {
+        return await open();
+    } catch (err) {
+        if (err.code === 3) throw err;
+        await ensureSftpDir(sftp, posixDirname(remotePath));
+        return open();
+    }
+};
 
-        if (!stats.isDirectory()) {
-            await ensureReadableFile(currentPath);
-            return;
-        }
-
-        const list = await new Promise((resolve, reject) => {
-            sftp.readdir(currentPath, (err, entries) => err ? reject(withPathContext(err, currentPath)) : resolve(entries || []));
-        });
-
-        for (const file of list) {
-            if (file.longname.startsWith("l")) continue;
-            const fullPath = currentPath === "/" ? `/${file.filename}` : `${currentPath}/${file.filename}`;
-            if (file.longname.startsWith("d")) await walk(fullPath);
-            else await ensureReadableFile(fullPath);
-        }
-    };
-
-    await walk(remotePath);
+// Writes the source to the remote file and returns its size. A file that could not be written completely is removed:
+// its previous content is gone once it is opened, and a partial file would pass for the real one.
+const writeRemoteFile = async (sftp, remotePath, source) => {
+    const handle = await openForWrite(sftp, remotePath);
+    // the open handle keeps ssh2 from setting the mode to 0666; the window lets it send writes without waiting for each answer
+    const target = sftp.createWriteStream(remotePath, { handle, highWaterMark: SMALL_UPLOAD });
+    try {
+        await pipeline(source, target);
+        return target.bytesWritten;
+    } catch (err) {
+        await sftpCall(null, done => sftp.unlink(remotePath, done)).catch(() => {});
+        throw err;
+    }
 };
 
 const audit = (v, req, action, resource, details) => {
@@ -148,6 +214,7 @@ const audit = (v, req, action, resource, details) => {
  * @param {string} sessionToken.query.required - Session authentication token
  * @param {string} sessionId.query.required - Active server session ID
  * @param {string} path.query.required - Remote destination path for the uploaded file
+ * @param {string} directory.query - Set to "true" to create the path as a directory instead; the request has no body
  * @return {object} 200 - Upload successful with file path and size
  * @return {object} 400 - Missing parameters or invalid path
  * @return {object} 401 - Invalid session token
@@ -156,62 +223,42 @@ const audit = (v, req, action, resource, details) => {
  * @return {object} 500 - Upload error
  */
 app.post("/upload", async (req, res) => {
-    const { sessionToken, sessionId, path: remotePath } = req.query;
-    if (!sessionToken || !sessionId || !remotePath) return res.status(400).json({ code: 400, message: "Missing parameters" });
-    if (remotePath.includes("..")) return res.status(400).json({ code: 400, message: "Invalid path" });
+    const { path: remotePath, directory } = req.query;
+    if (!remotePath) return res.status(400).json({ code: 400, message: "Missing parameters" });
+    if (!isValidRemotePath(remotePath)) return res.status(400).json({ code: 400, message: "Invalid path" });
 
-    let ssh = null, sftp = null, tempFile = null, cleaned = false, ownsSsh = true;
-    const cleanupAll = () => {
-        if (cleaned) return;
-        cleaned = true;
-        if (tempFile) try { fs.unlinkSync(tempFile); } catch {}
-        try { sftp?.end?.(); } catch {}
-        sftp = null;
-        cleanup(ssh, [], ownsSsh);
-    };
+    // only while the body arrives: afterwards the remote host may take its time
+    req.setTimeout(UPLOAD_IDLE_TIMEOUT, () => req.destroy(new Error("The upload stalled")));
+    req.once("end", () => req.setTimeout(0));
 
     try {
-        const v = await validateSession(sessionToken, sessionId);
-        if (v.error) return res.status(v.status).json({ code: v.status, message: v.error });
+        await withSftp(req, res, async (sftp, v) => {
+            if (directory === "true") {
+                await ensureSftpDir(sftp, remotePath);
+                res.json({ success: true, path: remotePath });
+                audit(v, req, AUDIT_ACTIONS.FOLDER_CREATE, RESOURCE_TYPES.FOLDER, { folderPath: remotePath });
+                return;
+            }
 
-        tempFile = path.join(os.tmpdir(), `infra-w-upload-${Date.now()}-${Math.random().toString(36).slice(2)}`);
-        const writeStream = fs.createWriteStream(tempFile);
-
-        await new Promise((resolve, reject) => {
-            req.pipe(writeStream);
-            writeStream.on("finish", resolve);
-            writeStream.on("error", reject);
-            req.on("error", reject);
+            // a small body is complete before the remote file is touched, so an interrupted upload cannot truncate it
+            const small = Number(req.headers["content-length"]) <= SMALL_UPLOAD;
+            const source = small ? Readable.from(await readBody(req)) : req;
+            const size = await writeRemoteFile(sftp, remotePath, source);
+            res.json({ success: true, path: remotePath, size });
+            audit(v, req, AUDIT_ACTIONS.FILE_UPLOAD, RESOURCE_TYPES.FILE, { filePath: remotePath, fileSize: size });
         });
-
-        const stats = fs.statSync(tempFile);
-        const setup = await setupSSH(v, req, res, cleanupAll);
-        ssh = setup.ssh;
-        ownsSsh = !setup.reused;
-        if (!setup.reused) {
-            await waitForReady(ssh);
-        }
-        sftp = await sftpConnect(ssh);
-
-        await ensureSftpParentDirs(sftp, remotePath);
-        await new Promise((resolve, reject) => {
-            sftp.fastPut(tempFile, remotePath, { concurrency: 64, chunkSize: 32768 }, (err) => err ? reject(err) : resolve());
-        });
-
-        cleanupAll();
-        res.json({ success: true, path: remotePath, size: stats.size });
-        audit(v, req, AUDIT_ACTIONS.FILE_UPLOAD, RESOURCE_TYPES.FILE, { filePath: remotePath, fileSize: stats.size });
     } catch (err) {
-        cleanupAll();
         logger.error("Upload error", { error: err.message, path: remotePath });
         handleError(res, err);
+    } finally {
+        req.setTimeout(0);
     }
 });
 
 /**
  * GET /entries/sftp
  * @summary Download or Preview File via SFTP
- * @description Downloads a file or folder from a remote server via SFTP. Supports file preview, thumbnail generation for images, and folder download as ZIP archive.
+ * @description Downloads a file or folder from a remote server via SFTP. Supports file preview, thumbnail generation for images, and folder download as ZIP archive named after the folder. Items of a folder that cannot be read are skipped and listed in a text file inside the archive.
  * @tags SFTP
  * @produces application/octet-stream
  * @produces application/zip
@@ -230,112 +277,53 @@ app.post("/upload", async (req, res) => {
  * @return {object} 500 - Download error
  */
 app.get("/", async (req, res) => {
-    const { sessionToken, sessionId, path: remotePath, preview, thumbnail, size } = req.query;
-    if (!sessionToken || !sessionId || !remotePath) return res.status(400).json({ code: 400, message: "Missing parameters" });
-    if (remotePath.includes("..")) return res.status(400).json({ code: 400, message: "Invalid path" });
+    const { path: remotePath, preview, thumbnail, size } = req.query;
+    if (!remotePath) return res.status(400).json({ code: 400, message: "Missing parameters" });
+    if (!isValidRemotePath(remotePath)) return res.status(400).json({ code: 400, message: "Invalid path" });
 
     const thumbSize = Math.min(Math.max(parseInt(size) || 100, 50), 300);
-    let ssh = null, sftp = null, ownsSsh = true;
-    const streams = [];
-    let cleaned = false;
-    const cleanupAll = () => {
-        if (cleaned) return;
-        cleaned = true;
-        try { sftp?.end?.(); } catch {}
-        cleanup(ssh, streams, ownsSsh);
-    };
 
     try {
-        const v = await validateSession(sessionToken, sessionId);
-        if (v.error) return res.status(v.status).json({ code: v.status, message: v.error });
+        await withSftp(req, res, async (sftp, v) => {
+            const stats = await sftpCall(null, done => sftp.stat(remotePath, done));
+            const fileName = baseName(remotePath);
 
-        const setup = await setupSSH(v, req, res, cleanupAll);
-        ssh = setup.ssh;
-        ownsSsh = !setup.reused;
-        if (!setup.reused) {
-            ssh.on("end", cleanupAll);
-        }
-
-        const runDownload = async () => {
-            try {
-                sftp = await sftpConnect(ssh);
-                const stats = await new Promise((r, j) => sftp.stat(remotePath, (e, s) => e ? j(e) : r(s)));
-                const fileName = remotePath.split("/").pop();
-                const safeFileName = fileName.replace(/[^\w\s.-]/g, "_").substring(0, 255);
-
-                if (stats.isDirectory()) {
-                    res.header("Content-Disposition", `attachment; filename="${safeFileName}.zip"`);
-                    res.header("Content-Type", "application/zip");
-                    const archive = new ZipArchive({ zlib: { level: 1 } });
-                    streams.push(archive);
-                    archive.on("error", () => { archive.abort(); cleanupAll(); });
-                    archive.on("end", cleanupAll);
-                    archive.pipe(res);
-                    await addFolderToArchive(sftp, remotePath, archive, safeFileName, streams, { concurrency: 8 });
-                    archive.finalize();
-                    audit(v, req, AUDIT_ACTIONS.FOLDER_DOWNLOAD, RESOURCE_TYPES.FOLDER, { folderPath: remotePath });
-                    return;
-                }
-
-                if (thumbnail === "true" && THUMB_EXTS.has(getExt(remotePath)) && stats.size <= 10 * 1024 * 1024) {
-                    res.header("Content-Type", "image/jpeg");
-                    res.header("Cache-Control", "public, max-age=3600");
-                    const rs = sftp.createReadStream(remotePath);
-                    const tf = sharp().resize(thumbSize, thumbSize, { fit: "cover" }).jpeg({ quality: 80 });
-                    streams.push(rs, tf);
-                    rs.on("error", (err) => { cleanupAll(); handleError(res, err); });
-                    tf.on("end", cleanupAll);
-                    rs.pipe(tf).pipe(res);
-                    return;
-                }
-
-                res.header("Content-Disposition", `${preview === "true" ? "inline" : "attachment"}; filename="${safeFileName}"; filename*=UTF-8''${encodeURIComponent(fileName)}`);
-                res.header("Content-Length", stats.size);
-                const ext = getExt(remotePath);
-                if (MIME_TYPES[ext]) res.header("Content-Type", MIME_TYPES[ext]);
-
-                const rs = sftp.createReadStream(remotePath);
-                streams.push(rs);
-                rs.on("error", (err) => { cleanupAll(); handleError(res, err); });
-                rs.on("end", cleanupAll);
-                rs.pipe(res);
-
-                audit(v, req, AUDIT_ACTIONS.FILE_DOWNLOAD, RESOURCE_TYPES.FILE, { filePath: remotePath, fileSize: stats.size });
-            } catch (err) {
-                cleanupAll();
-                handleError(res, err);
+            if (stats.isDirectory()) {
+                const result = await sendZip(res, sftp, [{ remotePath, name: fileName }], `${fileName}.zip`, `${fileName}/${SKIP_REPORT_NAME}`);
+                logSkipped(remotePath, result);
+                audit(v, req, AUDIT_ACTIONS.FOLDER_DOWNLOAD, RESOURCE_TYPES.FOLDER,
+                    { folderPath: remotePath, files: result.files, skipped: result.skipped.length });
+                return;
             }
-        };
-        if (setup.reused) runDownload();
-        else ssh.on("ready", runDownload);
+
+            // opened before any header is sent, so a missing or unreadable file still gets a proper answer
+            const handle = await sftpCall(null, done => sftp.open(remotePath, "r", done));
+            const source = sftp.createReadStream(remotePath, { handle });
+
+            if (thumbnail === "true" && THUMB_EXTS.has(getExt(remotePath)) && stats.size <= 10 * 1024 * 1024) {
+                res.header("Content-Type", "image/jpeg");
+                res.header("Cache-Control", "public, max-age=3600");
+                await pipeline(source, sharp().resize(thumbSize, thumbSize, { fit: "cover" }).jpeg({ quality: 80 }), res);
+                return;
+            }
+
+            res.header("Content-Disposition", contentDisposition(preview === "true" ? "inline" : "attachment", fileName));
+            res.header("Content-Length", stats.size);
+            const ext = getExt(remotePath);
+            if (MIME_TYPES[ext]) res.header("Content-Type", MIME_TYPES[ext]);
+            await pipeline(source, res);
+
+            audit(v, req, AUDIT_ACTIONS.FILE_DOWNLOAD, RESOURCE_TYPES.FILE, { filePath: remotePath, fileSize: stats.size });
+        });
     } catch (err) {
-        cleanupAll();
-        handleError(res, err);
+        failDownload(res, err, remotePath);
     }
-});
-
-const addFileToArchive = (sftp, remotePath, archive, archiveName, streams) => new Promise((resolve, reject) => {
-    sftp.stat(remotePath, (err, stats) => {
-        if (err) return reject(err);
-
-        if (stats.isDirectory()) {
-            addFolderToArchive(sftp, remotePath, archive, archiveName, streams)
-                .then(resolve)
-                .catch(reject);
-        } else {
-            const stream = sftp.createReadStream(remotePath);
-            streams.push(stream);
-            stream.on("error", reject);
-            archive.append(stream, { name: archiveName });
-            stream.on("end", resolve);
-        }
-    });
 });
 
 /**
  * POST /entries/sftp/multi
  * @summary Download Multiple Files via SFTP
- * @description Downloads multiple files and/or folders as a single ZIP archive. Supports mixed selection of files and folders. Failed items are skipped and logged.
+ * @description Downloads multiple files and/or folders as a single ZIP archive. Supports mixed selection of files and folders. Items that cannot be read are skipped and listed in a text file inside the archive.
  * @tags SFTP
  * @consumes application/x-www-form-urlencoded
  * @produces application/zip
@@ -349,91 +337,33 @@ const addFileToArchive = (sftp, remotePath, archive, archiveName, streams) => ne
  * @return {object} 404 - Session or entry not found
  * @return {object} 500 - Download error
  */
-app.post("/multi", express.json(), express.urlencoded({ extended: true }), async (req, res) => {
-    const { sessionToken, sessionId } = req.query;
-    let paths = req.body.paths;
+app.post("/multi", express.urlencoded({ extended: true, limit: "5mb" }), async (req, res) => {
+    let paths = req.body?.paths;
 
     if (typeof paths === "string") {
         try { paths = JSON.parse(paths); }
         catch { return res.status(400).json({ code: 400, message: "Invalid paths format" }); }
     }
 
-    if (!sessionToken || !sessionId) return res.status(400).json({ code: 400, message: "Missing session parameters" });
     if (!paths || !Array.isArray(paths) || paths.length === 0) return res.status(400).json({ code: 400, message: "No paths provided" });
-    if (paths.some(p => p.includes(".."))) return res.status(400).json({ code: 400, message: "Invalid path" });
-
-    let ssh = null, sftp = null, ownsSsh = true;
-    const streams = [];
-    let cleaned = false;
-    const cleanupAll = () => {
-        if (cleaned) return;
-        cleaned = true;
-        try { sftp?.end?.(); } catch {}
-        cleanup(ssh, streams, ownsSsh);
-    };
+    if (!paths.every(isValidRemotePath)) return res.status(400).json({ code: 400, message: "Invalid path" });
 
     try {
-        const validation = await validateSession(sessionToken, sessionId);
-        if (validation.error) return res.status(validation.status).json({ code: validation.status, message: validation.error });
-
-        const setup = await setupSSH(validation, req, res, cleanupAll);
-        ssh = setup.ssh;
-        ownsSsh = !setup.reused;
-        if (!setup.reused) {
-            ssh.on("end", cleanupAll);
-        }
-
-        const runMultiDownload = async () => {
-            try {
-                sftp = await sftpConnect(ssh);
-                const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-
-                for (const remotePath of paths) {
-                    try {
-                        await assertReadablePath(sftp, remotePath);
-                    } catch (err) {
-                        if (isPermissionError(err)) {
-                            const deniedPath = err.path || remotePath;
-                            cleanupAll();
-                            return res.status(403).json({ code: 403, message: `Permission denied: ${deniedPath}` });
-                        }
-                        throw err;
-                    }
-                }
-
-                res.header("Content-Disposition", `attachment; filename="infra-w-download-${timestamp}.zip"`);
-                res.header("Content-Type", "application/zip");
-
-                const archive = new ZipArchive({ zlib: { level: 5 } });
-                streams.push(archive);
-                archive.on("error", () => { archive.abort(); cleanupAll(); });
-                archive.on("end", cleanupAll);
-                archive.pipe(res);
-
-                for (const remotePath of paths) {
-                    try {
-                        await addFileToArchive(sftp, remotePath, archive, remotePath.split("/").pop(), streams);
-                    } catch (err) {
-                        logger.warn("Failed to add file to archive", { path: remotePath, error: err.message });
-                    }
-                }
-
-                archive.finalize();
-                audit(validation, req, AUDIT_ACTIONS.FILE_DOWNLOAD, RESOURCE_TYPES.FILE, { 
-                    paths, 
-                    count: paths.length,
-                    connectionReason: validation.serverSession.connectionReason || null 
-                });
-            } catch (err) {
-                cleanupAll();
-                handleError(res, err);
-            }
-        };
-        if (setup.reused) runMultiDownload();
-        else ssh.on("ready", runMultiDownload);
+        await withSftp(req, res, async (sftp, v) => {
+            const roots = paths.map(remotePath => ({ remotePath, name: baseName(remotePath) }));
+            const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+            const result = await sendZip(res, sftp, roots, `infra-w-download-${timestamp}.zip`, SKIP_REPORT_NAME);
+            logSkipped(paths[0], result);
+            audit(v, req, AUDIT_ACTIONS.FILE_DOWNLOAD, RESOURCE_TYPES.FILE, {
+                paths,
+                count: paths.length,
+                files: result.files,
+                skipped: result.skipped.length,
+                connectionReason: v.serverSession.connectionReason || null,
+            });
+        });
     } catch (err) {
-        cleanupAll();
-        handleError(res, err);
+        failDownload(res, err, paths[0]);
     }
 });
 

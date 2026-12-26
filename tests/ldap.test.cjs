@@ -3,6 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
 const { escapeFilterValue, buildSearchFilter } = require('../server/utils/ldapFilter');
+process.env.ENCRYPTION_KEY = '2'.repeat(64);
 let entries, account, calls, searchError;
 const provider = { id: 1, name: 'Fixture LDAP', host: 'directory.example.test', port: 636, useTLS: true, bindDN: 'cn=service', bindPassword: 'fixture-only', baseDN: 'dc=example,dc=test', userSearchFilter: '(uid={{username}})', usernameAttribute: 'uid', firstNameAttribute: 'givenName', lastNameAttribute: 'sn', adminGroupDNs: [], organizationIds: [] };
 class Client {
@@ -16,10 +17,11 @@ stub('ldapts', { Client });
 stub('../server/models/LDAPProvider', { findOne: async () => provider, findByPk: async () => provider, update: async () => {} });
 stub('../server/models/OIDCProvider', {});
 stub('../server/models/Account', { findOne: async () => account, update: async () => calls.push(['accountUpdate']), findByPk: async () => account });
-stub('../server/models/Session', { create: async () => { calls.push(['session']); return { token: 'fixture' }; } });
+stub('../server/models/Session', { create: async () => { calls.push(['session']); return { id: 1 }; } });
 stub('../server/models/Organization', {});
 stub('../server/models/OrganizationMember', {});
 const ldap = require('../server/controllers/ldap');
+const { newTotpSecret, totpSecretOf } = require('../server/utils/totp');
 function reset() { calls = []; searchError = false; entries = [{ dn: 'uid=alice,dc=example,dc=test', uid: 'alice' }]; account = { id: 1, username: 'alice', authProviderType: 'ldap' }; }
 
 test('LDAP assertion values escape injection syntax, including repeated placeholders', () => {
@@ -40,7 +42,7 @@ test('LDAP login cannot take over a matching local account', async () => {
     assert.equal(calls.some(c => ['accountUpdate', 'session'].includes(c[0])), false);
 });
 test('existing LDAP identity still authenticates and creates a browser session', async () => {
-    reset(); assert.equal((await ldap.authenticateUser('alice', 'fixture', { userAgent: 'Firefox' })).token, 'fixture');
+    reset(); assert.match((await ldap.authenticateUser('alice', 'fixture', { userAgent: 'Firefox' })).token, /^[0-9a-f]{96}$/);
 });
 test('failed search base cannot produce a successful connection test', async () => {
     reset(); searchError = true; const result = await ldap.testDraftConnection({ ...provider, bindPassword: undefined, existingProviderId: 1 });
@@ -69,12 +71,12 @@ test('FreeIPA and AD presets derive secure, editable configuration from a domain
 });
 
 test('LDAP honors account TOTP before issuing a session', async () => {
-    reset(); account.totpEnabled = true; account.totpSecret = 'JBSWY3DPEHPK3PXP';
+    reset(); account.totpEnabled = true; Object.assign(account, newTotpSecret());
     assert.equal((await ldap.authenticateUser('alice', 'fixture')).code, 202);
     assert.equal((await ldap.authenticateUser('alice', 'fixture', {}, 'not-a-code')).code, 203);
     assert.equal(calls.some(c => c[0] === 'session'), false);
-    const code = require('speakeasy').totp({ secret: account.totpSecret, encoding: 'base32' });
-    assert.equal((await ldap.authenticateUser('alice', 'fixture', {}, code)).token, 'fixture');
+    const code = require('speakeasy').totp({ secret: totpSecretOf(account), encoding: 'base32' });
+    assert.ok((await ldap.authenticateUser('alice', 'fixture', {}, code)).token);
 });
 
 test('updating LDAP settings never returns a decrypted service-account password', async () => {

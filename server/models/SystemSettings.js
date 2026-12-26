@@ -11,4 +11,7 @@ module.exports = db.define("system_settings", {
     webhookSecretEncrypted: { type: TEXT, allowNull: true },
     webhookSecretIV: { type: STRING, allowNull: true },
     webhookSecretAuthTag: { type: STRING, allowNull: true },
+    passboltUrl: { type: STRING(2048), allowNull: true },
+    passboltServerKey: { type: TEXT, allowNull: true },
+    passboltServerFingerprint: { type: STRING, allowNull: true },
 }, { freezeTableName: true, timestamps: false });

@@ -7,8 +7,8 @@ import { mdiAccountCircleOutline, mdiKeyOutline, mdiFingerprint } from "@mdi/js"
 import { useContext, useEffect, useEffectEvent, useState } from "react";
 import { getRequest, request } from "@/common/utils/RequestUtil.js";
 import { useTranslation } from "react-i18next";
-import { startAuthentication } from "@simplewebauthn/browser";
 import { getProviderIcon } from "@/common/utils/iconUtils";
+import { passkeyErrorKey, signInWithPasskey } from "@/common/utils/passkey.js";
 import { UserContext, useToast } from "@/common/contexts";
 
 export const LoginDialog = ({ open }) => {
@@ -117,15 +117,11 @@ export const LoginDialog = ({ open }) => {
 
         setPasskeyLoading(true);
 
-        const origin = window.location.origin;
-
         try {
-            const options = await request("auth/passkey/options", "POST", { origin });
-            const credential = await startAuthentication({ optionsJSON: options });
-            const result = await request("auth/passkey/verify", "POST", { response: credential, origin });
-            updateSessionToken(result.token);
+            updateSessionToken(await signInWithPasskey());
         } catch (error) {
-            if (error.name === "NotAllowedError") sendToast("Error", t('common.errors.passkeyCancelled'));
+            const key = passkeyErrorKey(error, "signIn");
+            if (key) sendToast("Error", t(`common.passkeyErrors.${key}`));
             else if (error.code === 205) sendToast("Error", t('common.errors.accountLocked'));
             else showError(error, t('common.errors.passkeyLoginFailed'));
         } finally {

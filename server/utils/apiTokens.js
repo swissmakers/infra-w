@@ -41,4 +41,4 @@ const resolveApiToken = async (token) => {
     return { token: row, account };
 };
 
-module.exports = { API_TOKEN_PREFIX, createApiToken, listApiTokens, revokeApiToken, resolveApiToken };
+module.exports = { hashToken, API_TOKEN_PREFIX, createApiToken, listApiTokens, revokeApiToken, resolveApiToken };

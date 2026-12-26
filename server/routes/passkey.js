@@ -1,5 +1,5 @@
 const { Router } = require("express");
-const { authenticate, requireBrowserSession } = require("../middlewares/auth");
+const { authenticate, requireBrowserSession, refuseImpersonation } = require("../middlewares/auth");
 const { validateSchema } = require("../utils/schema");
 const { sendFailure } = require("../utils/error");
 const { passkeyRenameValidation, passkeyRegistrationValidation } = require("../validations/passkey");
@@ -23,9 +23,10 @@ app.get("/", authenticate, requireBrowserSession, async (req, res) => {
  * @tags Account
  * @security BearerAuth
  */
-app.post("/register/options", authenticate, requireBrowserSession, async (req, res) => {
-    const options = await generateRegistrationOptions(req, req.user.id, req.body.origin);
-    res.json(options);
+app.post("/register/options", authenticate, requireBrowserSession, refuseImpersonation, async (req, res) => {
+    const result = await generateRegistrationOptions(req, req.user.id);
+    if (result?.code) return sendFailure(res, result);
+    res.json(result);
 });
 
 /**
@@ -34,9 +35,9 @@ app.post("/register/options", authenticate, requireBrowserSession, async (req, r
  * @tags Account
  * @security BearerAuth
  */
-app.post("/register/verify", authenticate, requireBrowserSession, async (req, res) => {
+app.post("/register/verify", authenticate, requireBrowserSession, refuseImpersonation, async (req, res) => {
     if (validateSchema(res, passkeyRegistrationValidation, req.body)) return;
-    const result = await verifyRegistration(req, req.user.id, req.body.response, req.body.name, req.body.origin);
+    const result = await verifyRegistration(req, req.user.id, req.body.response, req.body.name);
     if (result?.code) return sendFailure(res, result);
     res.json({ message: "Passkey registered successfully", verified: true });
 });

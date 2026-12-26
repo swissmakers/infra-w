@@ -258,6 +258,7 @@ class SessionManager {
 
         if (session.masterConnection) {
             const conn = session.masterConnection;
+            clearTimeout(conn.releaseTimer);
             if (conn.guacdConnection) {
                 try { conn.guacdConnection.removeAllListeners(); } catch (e) {}
                 try { conn.guacdConnection.end(); } catch (e) {}
@@ -368,6 +369,23 @@ class SessionManager {
         return this.getMasterConnection(sessionId);
     }
 
+    clearConnection(sessionId, connection) {
+        const session = this.get(sessionId);
+        if (session?.masterConnection === connection) session.masterConnection = null;
+    }
+
+    // a transfer in flight keeps its session; returns the function that ends it
+    trackTransfer(sessionId) {
+        const session = this.get(sessionId);
+        if (!session) return () => {};
+        session.transfers = (session.transfers || 0) + 1;
+        session.lastActivity = new Date();
+        return () => {
+            session.transfers--;
+            session.lastActivity = new Date();
+        };
+    }
+
     registerSftpHandle(sessionId, sftpHandle) {
         const conn = this.getConnection(sessionId);
         if (!conn || !sftpHandle) return false;
@@ -387,7 +405,7 @@ class SessionManager {
         const sixHoursAgo = new Date(Date.now() - 6 * 60 * 60 * 1000);
         let removed = 0;
         for (const [sessionId, session] of this.sessions) {
-            if (!session.isHibernated && new Date(session.lastActivity) < sixHoursAgo) {
+            if (!session.isHibernated && !session.transfers && new Date(session.lastActivity) < sixHoursAgo) {
                 logger.info("Removing old session", { sessionId });
                 this.remove(sessionId);
                 removed++;

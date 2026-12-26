@@ -1,6 +1,7 @@
 const { Router } = require("express");
 const { getSystemSettings, updateSystemSettings } = require("../controllers/systemSettings");
-const { systemSettingsValidation, notificationSettingsValidation } = require("../validations/systemSettings");
+const { systemSettingsValidation, notificationSettingsValidation, passboltServerValidation } = require("../validations/systemSettings");
+const passbolt = require("../utils/passbolt");
 const { getNotificationSettings, updateNotificationSettings, sendTestNotification } = require("../utils/notifications");
 const { sendFailure } = require("../utils/error");
 const { validateSchema } = require("../utils/schema");
@@ -86,6 +87,35 @@ app.patch("/notifications", async (req, res) => {
 app.post("/notifications/test", async (req, res) => {
     const result = await sendTestNotification();
     if (result.code) return sendFailure(res, result);
+    res.json(result);
+});
+
+/**
+ * GET /settings/passbolt
+ * @summary Get Passbolt Server
+ * @tags Settings
+ * @security BearerAuth
+ * @return {object} 200 - Address and key fingerprint of the Passbolt server, or nulls
+ */
+app.get("/passbolt", async (req, res) => {
+    const { url, fingerprint } = await passbolt.serverSettings();
+    res.json({ url, fingerprint });
+});
+
+/**
+ * PATCH /settings/passbolt
+ * @summary Set Passbolt Server
+ * @description Sets the Passbolt server that users can link, and trusts the key it shows now. An empty address removes it.
+ * @tags Settings
+ * @security BearerAuth
+ * @return {object} 200 - Address and key fingerprint
+ * @return {object} 502 - The address is not reachable or not a Passbolt server
+ */
+app.patch("/passbolt", async (req, res) => {
+    if (validateSchema(res, passboltServerValidation, req.body)) return;
+    const result = await passbolt.setServer(req.body.url);
+    if (result.code) return sendFailure(res, result);
+    await auditRequest(req, { action: AUDIT_ACTIONS.SETTINGS_UPDATE, resource: RESOURCE_TYPES.SETTINGS, details: { passbolt: result.url, fingerprint: result.fingerprint } });
     res.json(result);
 });
 

@@ -47,19 +47,19 @@ More in the [screenshot gallery](docs/screenshots.md).
 INFRA-W runs as one container.
 
 ```sh
-mkdir -p /opt/infra-w
-openssl rand -hex 32        # the encryption key for stored credentials
+mkdir -p -m 700 /opt/infra-w
+openssl rand -hex 32 | podman secret create infra_w_encryption_key -     # the encryption key for stored credentials
 
 podman run -d \
   --name infra-w \
   --network host \
   --restart always \
-  -e ENCRYPTION_KEY="<generated-key>" \
+  --secret infra_w_encryption_key,target=encryption_key \
   -v /opt/infra-w:/app/data:Z \
   swissmakers/infra-w:latest
 ```
 
-Open `http://<host>:6989` and create the first administrator. Keep the encryption key in your secrets store: backups do not contain it. Docker, Compose, upgrades and hardening are covered in the [installation guide](docs/installation.md); for production put INFRA-W behind a [TLS reverse proxy](docs/reverse-proxy.md) and set `TRUST_PROXY=1`.
+Open `http://<host>:6989` and create the first administrator. Keep a copy of the encryption key in your secrets store (`podman secret inspect --showsecret infra_w_encryption_key` prints it): backups do not contain it. Docker, Compose, upgrades and hardening are covered in the [installation guide](docs/installation.md); for production put INFRA-W behind a [TLS reverse proxy](docs/reverse-proxy.md) and set `TRUST_PROXY=1`.
 
 ## Configuration
 

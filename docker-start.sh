@@ -21,6 +21,9 @@ case "${LOG_LEVEL:-system}" in
     *) GUACD_ARGS="-L info" ;;
 esac
 
-# guacd is only reached by the server in this container.
-guacd -b 127.0.0.1 -l 4822 $GUACD_ARGS -f &
+# files the server creates (database, recordings, logs) are for its own user only
+umask 077
+
+# guacd is only reached by the server in this container, and has no use for the encryption key.
+env -u ENCRYPTION_KEY guacd -b 127.0.0.1 -l 4822 $GUACD_ARGS -f &
 exec node server/index.js

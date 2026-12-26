@@ -28,18 +28,46 @@ const getErrMsg = (err, def) => ({
     4: "Already exists",
 }[err?.code] || err?.message || def);
 
+const RELEASE_DELAY = 30000;
+
+// The file manager's WebSocket is gone. Its SSH connection stays for transfers in flight and for a reconnect;
+// after that the session is removed, or only the connection when the session is hibernated.
+const releaseWhenIdle = (sessionId, connection) => {
+    connection.releaseTimer = setTimeout(() => {
+        const session = SessionManager.get(sessionId);
+        if (session?.masterConnection !== connection) return;
+        if (session.transfers > 0) return releaseWhenIdle(sessionId, connection);
+        if (!session.isHibernated) return SessionManager.remove(sessionId);
+        SessionManager.clearConnection(sessionId, connection);
+        connection.ssh.end();
+    }, RELEASE_DELAY).unref();
+};
+
 module.exports = async (ws, req) => {
     const ctx = await wsAuth(ws, req);
     if (!ctx) return;
 
-    const { entry, identity, user, ipAddress, userAgent, serverSession } = ctx;
-    const existingConnection = serverSession ? SessionManager.getConnection(serverSession.sessionId) : null;
-    const reuseExistingSsh = Boolean(existingConnection?.ssh && existingConnection?.type === "ssh");
-    if (serverSession) SessionManager.resume(serverSession.sessionId);
+    const { entry, identity, user, ipAddress, userAgent, serverSession, access } = ctx;
+    const sessionId = serverSession?.sessionId;
+    const existing = sessionId ? SessionManager.getConnection(sessionId) : null;
+    const sharesTerminal = Boolean(existing?.ssh && existing.type === "ssh");
+    // the file manager of this session is back before its connection was released
+    const returning = Boolean(existing?.ssh && existing.type === "sftp");
+    if (returning) clearTimeout(existing.releaseTimer);
+    if (serverSession) SessionManager.resume(sessionId);
 
-    let ssh = reuseExistingSsh ? existingConnection.ssh : null, sftp = null, isClosing = false;
+    let ssh = existing?.ssh || null, sftp = null, isClosing = false;
+    let connection = returning ? existing : null;
     const startTime = Date.now();
-    const auditLogId = reuseExistingSsh ? null : (serverSession?.auditLogId || null);
+    const auditLogId = sharesTerminal ? null : (serverSession?.auditLogId || null);
+
+    const closeSocket = (code) => {
+        try {
+            ws.close(code);
+        } catch {
+        }
+    };
+    const onSshClosed = () => closeSocket(4001);
 
     const cleanup = async () => {
         if (isClosing) return;
@@ -48,18 +76,16 @@ module.exports = async (ws, req) => {
             await updateAuditLogWithSessionDuration(auditLogId, startTime);
         } catch {
         }
-        if (serverSession && !reuseExistingSsh) {
-            const s = SessionManager.get(serverSession.sessionId);
-            if (s && !s.isHibernated) SessionManager.remove(serverSession.sessionId);
-        }
-        if (reuseExistingSsh && serverSession && sftp) {
-            SessionManager.unregisterSftpHandle(serverSession.sessionId, sftp);
+        ssh?.removeListener("close", onSshClosed);
+        if (sftp) {
+            if (sessionId) SessionManager.unregisterSftpHandle(sessionId, sftp);
             try {
                 sftp.end?.();
             } catch {
             }
         }
-        if (reuseExistingSsh) return;
+        if (sharesTerminal) return;
+        if (connection && SessionManager.getConnection(sessionId) === connection) return releaseWhenIdle(sessionId, connection);
         try {
             ssh?.end();
         } catch {
@@ -67,19 +93,19 @@ module.exports = async (ws, req) => {
     };
 
     try {
-        if (!reuseExistingSsh) {
+        if (!ssh) {
             ssh = await createSshClient(entry, identity, user.id,
-                { onPrompt: request => askAccount(user.id, { title: entry.name, ...request }) });
-            ssh.on("error", async (err) => {
-                sendError(ws, "Connection error: " + err.message);
-                await cleanup();
-                try {
-                    ws.close(4001);
-                } catch {
-                }
+                { onPrompt: request => askAccount(user.id, { title: entry.name, ...request }), keepAlive: true, access });
+            ssh.on("error", (err) => sendError(ws, "Connection error: " + err.message));
+            ssh.on("close", () => {
+                clearTimeout(connection?.releaseTimer);
+                const session = SessionManager.get(sessionId);
+                if (!session || session.masterConnection !== connection) return;
+                if (session.isHibernated) SessionManager.clearConnection(sessionId, connection);
+                else SessionManager.remove(sessionId);
             });
-            ssh.on("end", () => cleanup());
         }
+        if (!sharesTerminal) ssh.on("close", onSshClosed);
         ws.on("close", () => cleanup());
         ws.on("error", () => cleanup());
 
@@ -91,12 +117,11 @@ module.exports = async (ws, req) => {
                     return;
                 }
                 sftp = sftpSession;
-                if (serverSession && !reuseExistingSsh) {
-                    SessionManager.setConnection(serverSession.sessionId, { ssh, sftp, auditLogId });
+                if (sessionId && !sharesTerminal && !returning) {
+                    connection = { ssh, auditLogId, type: "sftp" };
+                    if (!SessionManager.setConnection(sessionId, connection)) connection = null;
                 }
-                if (serverSession && reuseExistingSsh) {
-                    SessionManager.registerSftpHandle(serverSession.sessionId, sftp);
-                }
+                if (sessionId && (sharesTerminal || connection)) SessionManager.registerSftpHandle(sessionId, sftp);
                 sftp.realpath(".", (rpErr, initialPath) => {
                     const cwd = !rpErr && initialPath ? initialPath : "/";
                     safeSend(ws, Buffer.concat([
@@ -393,17 +418,11 @@ module.exports = async (ws, req) => {
             });
         };
 
-        if (reuseExistingSsh) {
-            openSftpChannel();
-        } else {
-            ssh.on("ready", openSftpChannel);
-        }
+        if (sharesTerminal || returning) openSftpChannel();
+        else ssh.on("ready", openSftpChannel);
     } catch (err) {
         sendError(ws, "Connection failed: " + err.message);
         await cleanup();
-        try {
-            ws.close(4005);
-        } catch {
-        }
+        closeSocket(4005);
     }
 };

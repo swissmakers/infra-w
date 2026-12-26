@@ -13,27 +13,35 @@ The container starts as root only to prepare the data directory, then runs the s
 
 ## Encryption key
 
-INFRA-W encrypts stored credentials with `ENCRYPTION_KEY` and does not start without it. The value is a 64-character hex string:
+INFRA-W encrypts stored credentials and two-factor secrets with `ENCRYPTION_KEY` and does not start without it. The value is a 64-character hex string:
 
 ```sh
 openssl rand -hex 32
 ```
 
-Provide it as the environment variable `ENCRYPTION_KEY` or as the secret file `/run/secrets/encryption_key` (loaded automatically). Keep the key in your secrets store: backups do not contain it, and a database is unusable without the key it was written with.
+Provide it as the secret file `/run/secrets/encryption_key` (loaded automatically) or as the environment variable `ENCRYPTION_KEY`. Keep the key in your secrets store: backups do not contain it, and a database is unusable without the key it was written with.
+
+Whoever can read both the key and the database can decrypt every stored credential, so keep them apart from other users of the host:
+
+- Prefer the secret file. An environment variable written into a systemd unit, a compose file or a shell history is readable by everyone who can read that file, and it shows up in `podman inspect` and `docker inspect`.
+- Keep the data directory closed to other users (`chmod 700`). The container runs as the owner of that directory.
 
 ## Podman
 
 ```sh
-mkdir -p /opt/infra-w
+mkdir -p -m 700 /opt/infra-w
+openssl rand -hex 32 | podman secret create infra_w_encryption_key -
 
 podman run -d \
   --name infra-w \
   --network host \
   --restart always \
-  -e ENCRYPTION_KEY="<replace-with-generated-key>" \
+  --secret infra_w_encryption_key,target=encryption_key \
   -v /opt/infra-w:/app/data:Z \
   swissmakers/infra-w:latest
 ```
+
+Store a copy of the key in your secrets store before you rely on it: `podman secret inspect --showsecret infra_w_encryption_key` prints it.
 
 ## Docker
 
@@ -152,5 +160,6 @@ INFRA-W has built-in scheduled backups to a local folder, SMB or WebDAV, and res
 - Expose INFRA-W only through a TLS reverse proxy, VPN or private network.
 - Set `TRUST_PROXY` to your exact proxy setup so audit entries show real client addresses.
 - Keep `STRICT_TLS=true`; add internal CAs with `NODE_EXTRA_CA_CERTS`.
+- Pass the encryption key as a secret file and keep the data directory at mode 700, see [Encryption key](#encryption-key).
 - Enable two-factor authentication or passkeys for administrators.
 - Keep the container host and image up to date.

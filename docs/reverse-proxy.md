@@ -14,6 +14,7 @@ This guide describes production-safe reverse proxy patterns for INFRA-W, includi
 Your proxy configuration must:
 
 - forward `Host`, `X-Forwarded-For`, and `X-Forwarded-Proto`
+- pass the `Origin` request header through unchanged (passkey sign-in uses it)
 - support `Upgrade` and `Connection` headers for WebSockets
 - allow long-lived connections for terminal/session streams
 - terminate TLS with a valid certificate chain
@@ -72,9 +73,16 @@ server {
 
         proxy_read_timeout 86400;
         proxy_send_timeout 86400;
+
+        # file manager: uploads and downloads of any size, streamed instead of spooled to the proxy's disk
+        client_max_body_size 0;
+        proxy_request_buffering off;
+        proxy_buffering off;
     }
 }
 ```
+
+The last three lines matter for the file manager. Without `client_max_body_size`, nginx refuses uploads over 1 MB with *413 Request Entity Too Large*. With request buffering on, nginx stores the whole upload before INFRA-W sees the first byte, so progress and cancelling do not reflect the transfer to the host.
 
 ## Apache HTTPD (TLS Termination)
 
@@ -157,7 +165,9 @@ services:
 
 ## Troubleshooting
 
-- **WebSocket disconnects**: verify upgrade headers and long timeout settings.
+- **WebSocket disconnects**: verify upgrade headers and long timeout settings. INFRA-W pings every WebSocket each 30 seconds, so a read timeout of 60 seconds or more keeps idle terminals and file managers connected.
+- **Uploads fail above a certain size or after a fixed time**: raise the body size limit and the request timeouts of the proxy for `/api/entries/sftp`; INFRA-W itself has no limit on size or duration.
+- **Folder downloads are slow or use much proxy CPU**: do not compress `application/zip` responses again at the proxy.
 - **Wrong source IP in audit logs**: re-check `TRUST_PROXY` value.
 - **TLS errors**: verify cert/key paths and file permissions on the proxy host.
 - **Redirect loops**: ensure backend protocol is HTTP when TLS terminates at proxy.

@@ -1,0 +1,1 @@
+export { PasskeySetupPrompt as default } from "./PasskeySetupPrompt.jsx";

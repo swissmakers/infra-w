@@ -269,6 +269,9 @@ export const PreferencesProvider = ({ children }) => {
         if (language && i18n.language !== language) i18n.changeLanguage(language);
     }, [language]);
 
+    const passkeyPromptDismissed = get("general.passkeyPromptDismissed", false);
+    const dismissPasskeyPrompt = useCallback(() => set("general.passkeyPromptDismissed", true), [set]);
+
     return (
         <PreferencesContext.Provider value={{
             theme: actualTheme, themeMode, setTheme, toggleTheme,
@@ -281,6 +284,7 @@ export const PreferencesProvider = ({ children }) => {
             confirmBeforeDelete, setConfirmBeforeDelete,
             dragDropAction, setDragDropAction,
             language, setLanguage,
+            passkeyPromptDismissed, dismissPasskeyPrompt,
         }}>
             {children}
         </PreferencesContext.Provider>

@@ -11,7 +11,9 @@ process.env.ENCRYPTION_KEY = '3'.repeat(64);
 const Account = require('../server/models/Account');
 const Session = require('../server/models/Session');
 const SystemSettings = require('../server/models/SystemSettings');
-const { resolveSession, sweepExpiredSessions } = require('../server/utils/sessionAuth');
+const { resolveSession, sweepExpiredSessions, createSignInSession } = require('../server/utils/sessionAuth');
+const { hashToken } = require('../server/utils/apiTokens');
+const { logout } = require('../server/controllers/auth');
 const { updateSystemSettings } = require('../server/controllers/systemSettings');
 const { changeOwnPassword, updatePassword } = require('../server/controllers/account');
 const { createSession } = require('../server/controllers/session');
@@ -27,8 +29,12 @@ before(async () => {
     await Account.create({ id: 2, username: 'ldapuser', firstName: 'L', lastName: 'User', password: 'x', authProviderType: 'ldap' });
 });
 
-const newSession = (accountId, lastActivity = new Date(), createdAt = new Date()) =>
-    Session.create({ accountId, ip: '10.0.0.1', userAgent: 'test', lastActivity, createdAt });
+let sessionCount = 0;
+const newSession = async (accountId, lastActivity = new Date(), createdAt = new Date()) => {
+    const token = `sign-in-token-${++sessionCount}`;
+    const { id } = await Session.create({ accountId, tokenHash: hashToken(token), ip: '10.0.0.1', userAgent: 'test', lastActivity, createdAt });
+    return { id, token };
+};
 
 test('sessions expire after the idle time and after the maximum age', async () => {
     const active = await newSession(1);
@@ -74,7 +80,20 @@ test('passwords need at least 12 characters', () => {
 test('"Login as" sessions record the administrator and cannot target the own account', async () => {
     assert.equal((await createSession(1, 1, '10.0.0.9', 'test')).code, 400);
     const { token } = await createSession(2, 1, '10.0.0.9', 'test');
-    const session = await Session.findOne({ where: { token } });
+    const { session } = await resolveSession(token);
     assert.equal(session.impersonatorId, 1);
     assert.equal(session.ip, '10.0.0.9');
+});
+
+test('only the hash of a sign-in token is stored, and the token still signs out', async () => {
+    const { id, token } = await createSignInSession(await Account.findByPk(1), { ip: '10.0.0.1', userAgent: 'test', method: 'password' });
+    const stored = await Session.findByPk(id);
+    assert.match(token, /^[0-9a-f]{96}$/);
+    assert.equal(stored.tokenHash, hashToken(token));
+    assert.equal(Object.values(stored).includes(token), false);
+    assert.equal((await resolveSession(token)).session.id, id);
+    assert.equal(await resolveSession(stored.tokenHash), null, 'the stored hash is not a token');
+    assert.equal(await logout(token), undefined);
+    assert.equal(await resolveSession(token), null);
+    assert.equal((await logout(token)).code, 204);
 });

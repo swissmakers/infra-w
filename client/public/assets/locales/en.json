@@ -116,8 +116,48 @@
       "internalAuthDisabled": "Internal authentication is disabled",
       "ssoLoginFailed": "Failed to initiate SSO login",
       "passkeyLoginFailed": "Passkey authentication failed",
-      "passkeyCancelled": "Passkey authentication was cancelled",
       "accountLocked": "This account is locked. Ask an administrator to unlock it."
+    },
+    "passkeyErrors": {
+      "signInCancelled": "No passkey was used. If this device has no passkey for INFRA-W yet, sign in another way and add one under Settings → Account.",
+      "registerCancelled": "The passkey was not created: the prompt was cancelled or the browser did not allow it.",
+      "alreadyRegistered": "This device already has a passkey for your account.",
+      "insecure": "Passkeys only work over HTTPS and on a host name, not on an IP address.",
+      "unsupported": "This browser cannot use passkeys here. They need HTTPS and a current browser.",
+      "unknown": "This passkey is no longer registered in INFRA-W. Sign in another way and add a new one under Settings → Account."
+    },
+    "passkeyPrompt": {
+      "title": "Sign in with your fingerprint next time?",
+      "description": "This device can sign you in to INFRA-W with Touch ID, Windows Hello or its screen lock instead of a password. Setting it up takes one touch.",
+      "setUp": "Set up passkey",
+      "notNow": "Not now",
+      "done": "Passkey added. You can use it at the next sign-in."
+    },
+    "vault": {
+      "unlock": {
+        "title": "Unlock your vault",
+        "description": "Your personal credentials are locked. Enter your recovery passphrase to use them in this sign-in.",
+        "submit": "Unlock"
+      },
+      "setup": {
+        "title": "Set up your vault",
+        "description": "Choose a recovery passphrase. It unlocks the vault on every device. INFRA-W cannot recover it for you: without it, and without a passkey that unlocks the vault, the stored passwords and keys are lost.",
+        "submit": "Set up vault"
+      },
+      "change": {
+        "title": "Change recovery passphrase",
+        "description": "The new passphrase replaces the current one on all devices.",
+        "submit": "Change passphrase"
+      },
+      "passphrase": "Recovery passphrase",
+      "newPassphrase": "New recovery passphrase",
+      "repeatPassphrase": "Repeat passphrase",
+      "tooShort": "At least {{count}} characters.",
+      "mismatch": "The passphrases do not match.",
+      "keepSafe": "Keep it in your password manager.",
+      "wrongPassphrase": "The passphrase is not correct.",
+      "wrongPasskey": "This passkey does not unlock the vault.",
+      "unlockWithPasskey": "Unlock with passkey"
     },
     "messages": {
       "invitationAccepted": "Invitation accepted",
@@ -269,7 +309,10 @@
         "impersonate": "Signed in as user",
         "session_revoke": "Device signed out by administrator",
         "token_create": "API token created",
-        "token_revoke": "API token revoked"
+        "token_revoke": "API token revoked",
+        "vault_unlock": "Vault unlocked",
+        "vault_unlock_failed": "Vault unlock failed",
+        "vault_change": "Vault changed"
       },
       "account": {
         "create": "User created",
@@ -555,6 +598,7 @@
       "fileManager": "File manager",
       "keymaps": "Keyboard shortcuts",
       "identities": "Identities",
+      "vault": "Credential vault",
       "sessions": "Sign-in devices",
       "organizations": "Organizations",
       "users": "Users",
@@ -703,6 +747,10 @@
         "requireConnectionReason": {
           "title": "Require connection reason",
           "description": "Users must give a reason before connecting to a server."
+        },
+        "allowMemberPastePassword": {
+          "title": "Members may paste shared passwords",
+          "description": "\"Paste password\" in the terminal menu types the password of a shared identity into the terminal, where it can become visible. Turned off, only the owner and managers can use it."
         },
         "enableFileOperationAudit": {
           "title": "File operations",
@@ -1160,9 +1208,11 @@
       "noUsername": "No username",
       "sshKey": "SSH key",
       "password": "Password",
+      "passbolt": "Passbolt",
       "editIdentity": "Edit identity",
       "deleteIdentity": "Delete identity",
       "noIdentitiesDescription": "Create your first identity to get started with server connections",
+      "noSharedIdentities": "This organization has no shared identities yet. Its owner and managers can add them.",
       "deleteConfirm": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone and will remove this identity from all servers that use it.",
       "deleteSuccess": "Identity deleted successfully",
       "deleteError": "Failed to delete identity",
@@ -1181,11 +1231,14 @@
           "sshKey": "SSH private key",
           "passphrase": "Passphrase (optional)",
           "passphrasePlaceholder": "Enter passphrase (optional)",
-          "passphrasePlaceholderEdit": "Leave blank to keep current passphrase"
+          "passphrasePlaceholderEdit": "Leave blank to keep current passphrase",
+          "passboltEntry": "Passbolt entry",
+          "passboltEntryPlaceholder": "Address or ID of the entry in Passbolt"
         },
         "authTypes": {
           "password": "Password",
-          "ssh": "SSH key"
+          "ssh": "SSH key",
+          "passbolt": "Password from Passbolt"
         },
         "actions": {
           "cancel": "Cancel",
@@ -1196,12 +1249,79 @@
           "nameRequired": "Identity name is required",
           "passwordRequired": "Password is required",
           "sshKeyRequired": "SSH key is required",
+          "passboltEntryRequired": "Enter the address or ID of the Passbolt entry",
           "createSuccess": "Identity created successfully",
           "updateSuccess": "Identity updated successfully",
           "createFailed": "Failed to create identity",
           "updateFailed": "Failed to update identity"
         }
       }
+    },
+    "vault": {
+      "description": "The vault encrypts your personal identities with a key that INFRA-W does not keep. You unlock it once per sign-in; without that, neither an administrator nor a copy of the database can read your passwords and keys. Identities of organizations are not affected.",
+      "status": "Status",
+      "state": {
+        "off": "Off",
+        "locked": "Locked",
+        "unlocked": "Unlocked"
+      },
+      "setUp": "Set up vault",
+      "unlock": "Unlock",
+      "lock": "Lock now",
+      "offHint": "Not set up. Your personal credentials are encrypted with the server key only.",
+      "needsHttps": "The vault needs HTTPS. Open INFRA-W over its HTTPS address to set it up.",
+      "passphrase": "Recovery passphrase",
+      "passphraseHint": "Unlocks the vault on any device and browser.",
+      "changePassphrase": "Change",
+      "passbolt": {
+        "title": "Passbolt",
+        "description": "Identities can take their password from Passbolt instead of storing it here. INFRA-W signs in to Passbolt as you, with your Passbolt key kept in this vault, and reads only the entries that identities point to.",
+        "server": "Passbolt server",
+        "serverDescription": "Address of the Passbolt that users of this INFRA-W can link. Only administrators see this.",
+        "fingerprint": "Server key {{fingerprint}}. Compare it with the fingerprint Passbolt shows.",
+        "serverSaved": "Passbolt server saved.",
+        "serverRemoved": "Passbolt server removed.",
+        "notLinked": "No Passbolt account linked",
+        "linkHint": "Link your account to use identities whose password is in Passbolt.",
+        "unlockFirst": "Unlock the vault to link your Passbolt account.",
+        "linkedAs": "Linked as Passbolt user {{userId}}",
+        "keyFingerprint": "Key {{fingerprint}}",
+        "link": "Link account",
+        "unlink": "Unlink",
+        "linked": "Passbolt account linked.",
+        "unlinked": "Passbolt account unlinked.",
+        "dialog": {
+          "title": "Link your Passbolt account",
+          "description": "Your private key and its passphrase are stored in your vault and used only while it is unlocked. They open every Passbolt entry you can see; a separate Passbolt user for INFRA-W with only the needed entries shared limits that.",
+          "userId": "Passbolt user ID or the address of your user page",
+          "userIdHint": "In Passbolt under Users, select yourself: the address ends with your ID.",
+          "privateKey": "Private key file",
+          "privateKeyHint": "In Passbolt: Profile → Keys inspector → Private.",
+          "passphrase": "Passphrase of the key",
+          "submit": "Link"
+        }
+      },
+      "passkeys": "Passkeys",
+      "passkeysDescription": "A passkey that unlocks the vault opens it with your fingerprint, also in the same step when you sign in with it.",
+      "passkeyUnlocks": "Unlocks the vault",
+      "passkeySignInOnly": "Sign-in only",
+      "usePasskey": "Use to unlock",
+      "stopPasskey": "Stop unlocking",
+      "noPasskeys": "No passkeys yet. Add one under Account to unlock with your fingerprint.",
+      "removeTitle": "Remove the vault",
+      "disable": "Turn off vault",
+      "disableDescription": "Your personal credentials go back under the server key and a linked Passbolt account is unlinked. The vault has to be unlocked.",
+      "reset": "Reset vault",
+      "resetDescription": "For a lost passphrase. The vault and the passwords and keys stored in it are deleted; your identities stay and need their secrets again.",
+      "disableConfirm": "Turn off the vault? Your personal credentials will be encrypted with the server key only.",
+      "resetConfirm": "Reset the vault? The passwords and keys of all your personal identities are deleted and cannot be restored.",
+      "enabled": "The vault is set up and unlocked.",
+      "passphraseChanged": "The recovery passphrase was changed.",
+      "passkeyAdded": "This passkey now unlocks the vault.",
+      "passkeyRemoved": "This passkey no longer unlocks the vault.",
+      "passkeyUnsupported": "This passkey cannot unlock a vault. Passkeys kept in iCloud Keychain or Google Password Manager can.",
+      "disabled": "The vault was turned off.",
+      "resetDone": "The vault was reset."
     },
     "integrations": {
       "empty": "No integrations configured yet.",
@@ -1897,7 +2017,13 @@
         "back": "Back",
         "forward": "Forward",
         "up": "Parent folder",
-        "upload": "Upload"
+        "upload": "Upload",
+        "uploadFiles": "Upload files",
+        "uploadFolder": "Upload folder"
+      },
+      "upload": {
+        "progress": "Uploading {{done}} of {{total}} · {{sent}} of {{size}}",
+        "cancel": "Cancel upload"
       },
       "item": {
         "link": "link",
@@ -1913,12 +2039,14 @@
         "dropToUpload": "Drop files to upload"
       },
       "toast": {
-        "downloadingItems": "Downloading {{count}} item(s)...",
-        "uploaded": "Uploaded {{name}}",
         "uploadFailed": "Upload failed: {{message}}",
+        "uploadDone_one": "{{count}} item uploaded",
+        "uploadDone_other": "{{count}} items uploaded",
+        "uploadPartly": "{{uploaded}} uploaded, {{failed}} failed. {{name}}: {{message}}",
+        "uploadCancelled": "Upload cancelled. {{uploaded}} of {{total}} items were uploaded.",
+        "uploadStopped": "Upload stopped after repeated errors ({{message}}). {{uploaded}} of {{total}} items were uploaded.",
         "connectionLost": "SFTP connection lost. Please reconnect.",
-        "error": "An error occurred",
-        "missingPath": "missing file path"
+        "error": "An error occurred"
       }
     },
     "terminalActions": {
@@ -1996,6 +2124,8 @@
     "toggleNavigation": "Toggle inventory navigation",
     "navigation": "Main navigation",
     "toggleTheme": "Switch light / dark theme",
+    "lockVault": "Lock vault",
+    "unlockVault": "Unlock vault",
     "liveInventory": "Inventory connected",
     "reconnecting": "Inventory disconnected",
     "inventoryHint": "Use + to add a server. Right-click for folders and imports.",
@@ -2040,6 +2170,7 @@
       "preferences": "Appearance, language and how open sessions follow you.",
       "hostKeys": "SSH host keys, trusted on first use. A host that presents a different key is blocked until you accept it here.",
       "apiTokens": "Personal tokens for scripts and tools that use the INFRA-W API with your rights.",
+      "vault": "Protect your personal credentials with a key that only you can unlock.",
       "notifications": "A webhook that is told about failed backups and syncs and about hosts going offline."
     },
     "about": {

@@ -19,6 +19,7 @@
     "joi": "^18.2.9",
     "ldapts": "^9.2.0",
     "openid-client": "^6.8.8",
+    "openpgp": "^6.3.2",
     "sequelize": "^6.37.8",
     "sharp": "^0.35.4",
     "speakeasy": "^2.0.0",

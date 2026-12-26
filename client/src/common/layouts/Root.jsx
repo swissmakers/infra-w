@@ -8,6 +8,7 @@ import ImpersonationBanner from "@/common/components/ImpersonationBanner";
 import WorkspaceHeader from "@/common/components/WorkspaceHeader/WorkspaceHeader.jsx";
 import MobileNav from "@/common/components/MobileNav";
 import ConnectionEvents from "@/common/components/ConnectionEvents";
+import PasskeySetupPrompt from "@/common/components/PasskeySetupPrompt";
 
 const Servers = lazy(() => import("@/pages/Servers"));
 
@@ -66,6 +67,7 @@ const AppContent = () => {
             </div>
             <MobileNav />
             <ConnectionEvents />
+            <PasskeySetupPrompt />
         </div>
     );
 };
