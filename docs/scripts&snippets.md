@@ -31,8 +31,8 @@ Items without a filter are offered everywhere. Hosts whose OS is not detected ye
 
 ## Using snippets
 
-- **Terminal actions → Snippets**, or right-click in a terminal → **Insert snippet**.
-- **Quick action** (**Ctrl+Shift+L**): search for the snippet and choose it.
+- **More for this session → Snippets**, or right-click in a terminal → **Insert snippet**.
+- **Quick search** (**Ctrl+Shift+L**): search for the snippet and choose it.
 
 The command runs at once in the active terminal. While broadcasting, it runs in every terminal of the grid.
 
@@ -41,7 +41,7 @@ The command runs at once in the active terminal. While broadcasting, it runs in 
 There are two ways to start a script:
 
 - In the inventory, right-click an SSH host → **Run script**, then pick the script (and the identity, if the host has several).
-- On the Snippets page, open the **Scripts** tab and choose **Run on a host** (the play button). The picker lists only the hosts the script fits: SSH hosts with an identity, in the script's organization and with a matching OS. The workspace then opens the connection and starts the script. If the organization requires a connection reason, you are asked for it first.
+- On the Snippets page, open the **Scripts** tab and choose **Run**. The picker lists only the hosts the script fits: SSH hosts with an identity, in the script's organization and with a matching OS. The workspace then opens the connection and starts the script. If the organization requires a connection reason, you are asked for it first.
 
 Each run is recorded in the audit log (**Script run**).
 

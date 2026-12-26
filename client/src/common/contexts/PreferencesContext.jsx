@@ -151,6 +151,7 @@ const DEFAULT_TERMINAL_THEMES = {
 
 const DEFAULT_FONTS = [
     { name: "Monospace", value: "monospace" },
+    { name: "IBM Plex Mono", value: "'IBM Plex Mono', monospace" },
     { name: "Fira Code", value: "'Fira Code', monospace" },
     { name: "JetBrains Mono", value: "'JetBrains Mono', monospace" },
     { name: "Source Code Pro", value: "'Source Code Pro', monospace" },

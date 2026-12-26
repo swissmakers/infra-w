@@ -33,14 +33,15 @@ export const ContextMenu = ({
     useEffect(() => {
         if (!isOpen || !isPositioned || !menuRef.current) return;
 
-        const menuRect = menuRef.current.getBoundingClientRect();
-        const { innerWidth, innerHeight } = window;
-        let { x, y } = position;
-
-        x = Math.max(10, Math.min(x, innerWidth - menuRect.width - 10));
-        y = Math.max(10, Math.min(y, innerHeight - menuRect.height - 10));
-
-        setAdjustedPosition({ x, y });
+        const menu = menuRef.current;
+        const keepOnScreen = () => setAdjustedPosition({
+            x: Math.max(10, Math.min(position.x, window.innerWidth - menu.offsetWidth - 10)),
+            y: Math.max(10, Math.min(position.y, window.innerHeight - menu.offsetHeight - 10)),
+        });
+        // on a phone a submenu opens inside the menu and makes it larger
+        const observer = new ResizeObserver(keepOnScreen);
+        observer.observe(menu);
+        return () => observer.disconnect();
     }, [isOpen, isPositioned, position]);
 
     useEffect(() => {

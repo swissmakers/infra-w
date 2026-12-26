@@ -1,100 +1,42 @@
-import "./styles.sass";
-import { DialogProvider } from "@/common/components/Dialog";
-import Input from "@/common/components/IconInput";
-import { mdiAccountCircleOutline, mdiKeyOutline } from "@mdi/js";
 import { useState } from "react";
-import Button from "@/common/components/Button";
-import { putRequest } from "@/common/utils/RequestUtil.js";
 import { useTranslation } from "react-i18next";
+import { mdiAccountCircleOutline, mdiKeyOutline } from "@mdi/js";
+import { DialogProvider, DialogFrame } from "@/common/components/Dialog";
+import FormField from "@/common/components/FormField";
+import IconInput from "@/common/components/IconInput";
+import { putRequest } from "@/common/utils/RequestUtil.js";
 
-export const CreateUserDialog = ({open, onClose, loadUsers}) => {
+const EMPTY = { firstName: "", lastName: "", username: "", password: "" };
+
+export const CreateUserDialog = ({ open, onClose, loadUsers }) => {
     const { t } = useTranslation();
-    const [firstName, setFirstName] = useState("");
-    const [lastName, setLastName] = useState("");
-
-    const [username, setUsername] = useState("");
-    const [password, setPassword] = useState("");
-
+    const [form, setForm] = useState(EMPTY);
     const [error, setError] = useState("");
-
-    const submit = async (event) => {
-        event.preventDefault();
-
-        try {
-            await putRequest("users", { firstName, lastName, username, password });
-
-            loadUsers();
-
-            onClose();
-        } catch (error) {
-            setError(error.message || t("settings.userDialog.errorOccurred"));
-        }
-    }
-
-    const onEnter = async (event) => {
-        if (event.key === "Enter") {
-            await submit(event);
-        }
-    }
 
     const [wasOpen, setWasOpen] = useState(open);
     if (open !== wasOpen) {
         setWasOpen(open);
-        if (!open) {
-            setFirstName("");
-            setLastName("");
-            setUsername("");
-            setPassword("");
-            setError("");
-        }
+        setForm(EMPTY);
+        setError("");
     }
 
-    const edit = (setValue) => (value) => {
-        setError("");
-        setValue(value);
-    };
+    const submit = () => putRequest("users", form).then(() => {
+        loadUsers();
+        onClose();
+    }).catch(requestError => setError(requestError.message || t("common.errors.generalError")));
 
-    const isDirty = firstName !== '' || lastName !== '' || username !== '' || password !== '';
+    const field = (key, props) => <FormField label={t(`common.labels.${key}`)} htmlFor={`user-${key}`} hint={key === "password" ? t("common.hints.password", { count: 12 }) : undefined}>
+        <IconInput id={`user-${key}`} value={form[key]} setValue={value => { setError(""); setForm(prev => ({ ...prev, [key]: value })); }} {...props} />
+    </FormField>;
 
-    return (
-        <DialogProvider open={open} onClose={onClose} isDirty={isDirty}>
-            <div className="user-creation-dialog" onKeyDown={onEnter}>
-                <h2>{t("settings.userDialog.title")}</h2>
-                {error && <div className="error">{error}</div>}
-                <div className="register-name-row">
-                    <div className="form-group">
-                        <label htmlFor="firstName">{t("settings.userDialog.firstName")}</label>
-                        <Input type="text" id="firstName" required icon={mdiAccountCircleOutline}
-                               placeholder={t("settings.userDialog.firstNamePlaceholder")} autoComplete="given-name"
-                               value={firstName} setValue={edit(setFirstName)} />
-                    </div>
-                    <div className="form-group">
-                        <label htmlFor="lastName">{t("settings.userDialog.lastName")}</label>
-                        <Input type="text" id="lastName" required icon={mdiAccountCircleOutline}
-                               placeholder={t("settings.userDialog.lastNamePlaceholder")} autoComplete="family-name"
-                               value={lastName} setValue={edit(setLastName)} />
-                    </div>
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="username">{t("settings.userDialog.username")}</label>
-                    <Input type="text" id="username" required icon={mdiAccountCircleOutline}
-                           placeholder={t("settings.userDialog.usernamePlaceholder")} autoComplete="username"
-                           value={username} setValue={edit(setUsername)} />
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="password">{t("settings.userDialog.password")}</label>
-                    <Input type="password" id="password" required icon={mdiKeyOutline}
-                           placeholder={t("settings.userDialog.passwordPlaceholder")} autoComplete="new-password"
-                           aria-describedby="password-hint" value={password} setValue={edit(setPassword)} />
-                    <p className="form-hint" id="password-hint">{t("common.hints.password", { count: 12 })}</p>
-                </div>
-
-                <div className="btn-area">
-                    <Button text={t("settings.userDialog.create")} onClick={submit} />
-                </div>
+    return <DialogProvider open={open} onClose={onClose} isDirty={Object.values(form).some(Boolean)}>
+        <DialogFrame title={t("settings.users.createNewUser")} submitText={t("settings.users.createNewUser")} error={error} onCancel={onClose} onSubmit={submit}>
+            <div className="form-columns">
+                {field("firstName")}
+                {field("lastName")}
             </div>
-        </DialogProvider>
-    )
+            {field("username", { icon: mdiAccountCircleOutline, autoComplete: "off" })}
+            {field("password", { icon: mdiKeyOutline, type: "password", autoComplete: "new-password", "aria-describedby": "user-password-hint" })}
+        </DialogFrame>
+    </DialogProvider>;
 };

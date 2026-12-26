@@ -1,114 +1,35 @@
-import { DialogProvider } from "@/common/components/Dialog";
-import Button from "@/common/components/Button";
-import { mdiTable, mdiClose, mdiContentCopy, mdiFileExport } from "@mdi/js";
-import Icon from "@mdi/react";
-import "./TableDialog.sass";
 import { useTranslation } from "react-i18next";
+import { DialogProvider, DialogFrame } from "@/common/components/Dialog";
+import Button from "@/common/components/Button";
 import { useCopyToClipboard } from "@/common/hooks/useCopyToClipboard.js";
 
-const TableDialog = ({ open, onClose, tableData }) => {
-    const { t } = useTranslation();
-    const copyToClipboard = useCopyToClipboard();
+const splitRow = row => row.split(",").map(cell => cell.trim());
 
-    if (!tableData) return null;
-
-    const parseDataToTable = (data) => {
-        if (!data || data.length === 0) return { headers: [], rows: [] };
-
-        const headers = data[0].split(",").map(h => h.trim());
-        const rows = [];
-
-        for (let i = 1; i < data.length; i++) {
-            const rowData = data[i].split(",").map(cell => cell.trim());
-            while (rowData.length < headers.length) rowData.push("");
-
-            if (rowData.length > 0) rows.push(rowData.slice(0, headers.length));
-        }
-
-        return { headers, rows };
-    };
-
-    const { headers, rows } = parseDataToTable(tableData.data || []);
-
-    const copyTableAsCSV = () => {
-        const csvContent = [headers.join(","), ...rows.map(row => row.join(","))].join("\n");
-        copyToClipboard(csvContent);
-    };
-
-    const copyTableAsText = () => {
-        const maxWidths = headers.map((header, index) => {
-            const headerWidth = header.length;
-            const columnWidth = Math.max(...rows.map(row => (row[index] || "").length));
-            return Math.max(headerWidth, columnWidth);
-        });
-
-        const createRow = (data) => {
-            return "| " + data.map((cell, index) => {
-                const width = maxWidths[index];
-                return (cell || "").padEnd(width);
-            }).join(" | ") + " |";
-        };
-
-        const separator = "|" + maxWidths.map(width => "-".repeat(width + 2)).join("|") + "|";
-
-        const textContent = [createRow(headers), separator, ...rows.map(createRow)].join("\n");
-
-        copyToClipboard(textContent);
-    };
-
-    return (
-        <DialogProvider open={open} onClose={onClose} maxWidth="800px">
-            <div className="table-dialog">
-                <div className="dialog-title">
-                    <Icon path={mdiTable} />
-                    <h2>{tableData.title}</h2>
-                </div>
-
-                <div className="table-content">
-                    {headers.length > 0 && rows.length > 0 ? (
-                        <div className="table-container">
-                            <table className="infra-w-table">
-                                <thead>
-                                <tr>
-                                    {headers.map((header, index) => (
-                                        <th key={index}>{header}</th>
-                                    ))}
-                                </tr>
-                                </thead>
-                                <tbody>
-                                {rows.map((row, rowIndex) => (
-                                    <tr key={rowIndex}>
-                                        {headers.map((_, cellIndex) => (
-                                            <td key={cellIndex}>
-                                                {row[cellIndex] || ""}
-                                            </td>
-                                        ))}
-                                    </tr>
-                                ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    ) : (
-                        <div className="no-data">
-                            <p>{t("servers.scriptDialogs.noTable")}</p>
-                        </div>
-                    )}
-                </div>
-
-                <div className="dialog-actions">
-                    {headers.length > 0 && rows.length > 0 && (
-                        <>
-                            <Button onClick={copyTableAsText} text={t("servers.scriptDialogs.copyAsText")} icon={mdiContentCopy}
-                                    type="secondary" />
-                            <Button onClick={copyTableAsCSV} text={t("servers.scriptDialogs.copyAsCsv")} icon={mdiFileExport}
-                                    type="secondary" />
-                        </>
-                    )}
-                    <Button onClick={onClose} text={t("common.actions.close")} icon={mdiClose} />
-                </div>
-            </div>
-        </DialogProvider>
-    );
+const asText = (rows) => {
+    const widths = rows[0].map((_, column) => Math.max(...rows.map(row => (row[column] || "").length)));
+    const line = row => `| ${widths.map((width, column) => (row[column] || "").padEnd(width)).join(" | ")} |`;
+    return [line(rows[0]), `|${widths.map(width => "-".repeat(width + 2)).join("|")}|`, ...rows.slice(1).map(line)].join("\n");
 };
 
-export default TableDialog;
+export const TableDialog = ({ open, onClose, tableData }) => {
+    const { t } = useTranslation();
+    const copyToClipboard = useCopyToClipboard();
+    if (!tableData) return null;
+
+    const [headers = [], ...rows] = (tableData.data || []).map(splitRow);
+    const copyButtons = <>
+        <Button type="secondary" text={t("servers.scriptDialogs.copyAsText")} onClick={() => copyToClipboard(asText([headers, ...rows]))} />
+        <Button type="secondary" text={t("servers.scriptDialogs.copyAsCsv")} onClick={() => copyToClipboard([headers, ...rows].map(row => row.join(",")).join("\n"))} />
+    </>;
+
+    return <DialogProvider open={open} onClose={onClose}>
+        <DialogFrame size="full" title={tableData.title} onCancel={onClose} extra={rows.length > 0 && copyButtons}>
+            {rows.length === 0 ? <p>{t("servers.scriptDialogs.noTable")}</p> : <div className="script-table">
+                <table>
+                    <thead><tr>{headers.map((header, column) => <th key={column}>{header}</th>)}</tr></thead>
+                    <tbody>{rows.map((row, index) => <tr key={index}>{headers.map((_, column) => <td key={column}>{row[column]}</td>)}</tr>)}</tbody>
+                </table>
+            </div>}
+        </DialogFrame>
+    </DialogProvider>;
+};

@@ -1,7 +1,5 @@
-import { useMemo } from "react";
-import Icon from "@mdi/react";
-import { mdiChevronLeft, mdiChevronRight, mdiInformationOutline } from "@mdi/js";
 import Button from "@/common/components/Button";
+import ListEmpty from "@/common/components/ListEmpty";
 import { useTranslation } from "react-i18next";
 import "./styles.sass";
 
@@ -14,30 +12,16 @@ export const PaginatedTable = ({
                                    onRowClick,
                                    getRowKey = (item, index) => item.id ?? index,
                                    loading = false,
-                                   emptyState = {},
+                                   emptyState,
                                    className = "",
                                    columnTemplate,
                                }) => {
     const { t } = useTranslation();
 
-    const totalPages = useMemo(() =>
-            Math.ceil(pagination.total / pagination.itemsPerPage),
-        [pagination.total, pagination.itemsPerPage],
-    );
-
+    const totalPages = Math.ceil(pagination.total / pagination.itemsPerPage);
     const gridStyle = { "--table-columns": columnTemplate || `repeat(${columns.length}, minmax(0, 1fr))` };
 
-    if (data.length === 0 && !loading) {
-        return (
-            <div className={`paginated-table-container ${className}`}>
-                <div className="no-data">
-                    <Icon path={emptyState.icon || mdiInformationOutline} />
-                    <h3>{emptyState.title || t("common.table.noData.title")}</h3>
-                    <p>{emptyState.subtitle || t("common.table.noData.subtitle")}</p>
-                </div>
-            </div>
-        );
-    }
+    if (data.length === 0 && !loading) return <ListEmpty {...emptyState} />;
 
     return (
         <div className={`paginated-table-container ${className}`} style={gridStyle}>
@@ -48,7 +32,8 @@ export const PaginatedTable = ({
                     ))}
                 </div>
 
-                <div className="table-body">
+                <div className="table-body" aria-busy={loading}>
+                    {loading && data.length === 0 && <p className="table-loading" role="status">{t("common.loading")}</p>}
                     {data.map((item, index) => {
                         const key = getRowKey(item, index);
 
@@ -77,7 +62,7 @@ export const PaginatedTable = ({
                 </div>
             </div>
 
-            {data.length > 0 && (
+            {totalPages > 1 && (
                 <div className="pagination">
                     <div className="pagination-info">
                         {t("common.table.pagination.showing", {
@@ -90,7 +75,6 @@ export const PaginatedTable = ({
                     <div className="pagination-controls">
                         <Button
                             text={t("common.table.pagination.previous")}
-                            icon={mdiChevronLeft}
                             onClick={() => onPageChange(pagination.currentPage - 1)}
                             disabled={pagination.currentPage <= 1}
                             type="secondary"
@@ -105,7 +89,6 @@ export const PaginatedTable = ({
 
                         <Button
                             text={t("common.table.pagination.next")}
-                            icon={mdiChevronRight}
                             onClick={() => onPageChange(pagination.currentPage + 1)}
                             disabled={pagination.currentPage >= totalPages}
                             type="secondary"

@@ -36,7 +36,7 @@ NetBox and Proxmox integration, and a complete audit trail.
   </tr>
   <tr>
     <td><img src="docs/assets/screenshots/audit-replay-dark.png" alt="Replay of a recorded SSH session in the audit log"></td>
-    <td><img src="docs/assets/screenshots/settings-ldap-dark.png" alt="Adding an LDAP provider from the FreeIPA preset"></td>
+    <td><img src="docs/assets/screenshots/settings-ldap-dark.png" alt="Adding LDAP with the FreeIPA template"></td>
   </tr>
 </table>
 

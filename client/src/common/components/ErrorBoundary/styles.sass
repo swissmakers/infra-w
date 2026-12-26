@@ -34,22 +34,22 @@
 
 .error-boundary h1
     margin: 0 0 0.75rem
-    font-size: 1rem
+    font-size: 16px
     font-weight: 700
     color: colors.$white
 
     @media (max-width: 480px)
-        font-size: 1rem
+        font-size: 16px
 
 .error-boundary-description
     margin: 0 0 1.5rem
-    font-size: 0.95rem
+    font-size: 14px
     font-weight: 400
     color: colors.$subtext
     line-height: 1.6
 
     @media (max-width: 480px)
-        font-size: 0.875rem
+        font-size: 14px
 
 .error-boundary-details
     width: 100%
@@ -57,7 +57,7 @@
     padding: 1rem
     background: colors.$lighter-background
     border: 1px solid colors.$dark-gray
-    border-radius: 0.5rem
+    border-radius: 3px
 
 .error-boundary-message
     display: flex
@@ -73,8 +73,8 @@
         margin-top: 0.125rem
 
     span
-        font-size: 0.875rem
-        font-family: "Fira Code", monospace
+        font-size: 14px
+        font-family: var(--font-code)
         color: colors.$subtext
         word-break: break-word
         line-height: 1.5
@@ -95,11 +95,11 @@
     justify-content: center
     gap: 0.5rem
     padding: 0.75rem 1.25rem
-    border-radius: 0.5rem
+    border-radius: 3px
     border: 1px solid colors.$dark-gray
     cursor: pointer
     transition: all 0.2s ease
-    font-size: 0.9rem
+    font-size: 14px
     font-weight: 500
     font-family: inherit
 

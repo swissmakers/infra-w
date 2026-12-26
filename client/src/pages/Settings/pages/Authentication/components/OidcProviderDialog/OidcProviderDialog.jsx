@@ -1,26 +1,14 @@
-import { DialogProvider } from "@/common/components/Dialog";
-import "./styles.sass";
 import { useState } from "react";
+import { missingFields } from "@/common/utils/missingFields.js";
 import { useTranslation } from "react-i18next";
-import Input from "@/common/components/IconInput";
-import {
-    mdiAccountMultiple,
-    mdiChevronDown,
-    mdiChevronRight,
-    mdiDomain,
-    mdiFormTextbox,
-    mdiKey,
-    mdiKeyChain,
-    mdiLink,
-    mdiAccountGroup,
-    mdiClose,
-    mdiPlus,
-} from "@mdi/js";
-import SelectBox from "@/common/components/SelectBox";
+import { mdiClose, mdiPlus } from "@mdi/js";
+import { DialogProvider, DialogFrame, DialogRow } from "@/common/components/Dialog";
 import Button from "@/common/components/Button";
-import Icon from "@mdi/react";
+import IconInput from "@/common/components/IconInput";
+import SelectBox from "@/common/components/SelectBox";
 import { patchRequest, putRequest } from "@/common/utils/RequestUtil.js";
-import { useToast, useOrganizations } from "@/common/contexts";
+import { useOrganizations } from "@/common/contexts";
+import "./styles.sass";
 
 // the server never returns the secret, this placeholder keeps the stored one
 const SECRET_UNCHANGED = "********";
@@ -37,106 +25,89 @@ const toForm = (provider) => provider ? {
     groupsClaim: "groups", adminGroupsText: "", organizationGroups: [],
 };
 
-const MAIN_FIELDS = [
-    ["name", "displayName", mdiFormTextbox], ["issuer", "issuerUrl", mdiDomain, "url"], ["clientId", "clientId", mdiKey],
-    ["clientSecret", "clientSecret", mdiKeyChain, "password"], ["redirectUri", "redirectUri", mdiLink, "url"], ["scope", "scope", mdiAccountMultiple],
-];
-const ADVANCED_FIELDS = [
-    ["usernameAttribute", "usernameAttribute", mdiAccountMultiple], ["firstNameAttribute", "firstNameAttribute", mdiFormTextbox],
-    ["lastNameAttribute", "lastNameAttribute", mdiFormTextbox],
-];
-
 export const OidcProviderDialog = ({ open, onClose, provider, onSave }) => {
     const { t } = useTranslation();
-    const { showError } = useToast();
     const { organizations } = useOrganizations();
-    const T = (key) => t(`settings.authentication.providerDialog.${key}`);
     const [form, setForm] = useState(() => toForm(provider));
-    const [showAdvanced, setShowAdvanced] = useState(false);
-    const [formSource, setFormSource] = useState({ provider, open });
+    const [page, setPage] = useState("provider");
+    const [error, setError] = useState("");
+    const [saving, setSaving] = useState(false);
+    const text = (key) => t(`settings.authentication.providerDialog.${key}`);
 
+    const [formSource, setFormSource] = useState({ provider, open });
     if (formSource.provider !== provider || formSource.open !== open) {
         setFormSource({ provider, open });
         setForm(toForm(provider));
-        setShowAdvanced(false);
+        setPage("provider");
+        setError("");
     }
 
-    const setMapping = (index, changes) => setForm(prev => ({ ...prev,
-        organizationGroups: prev.organizationGroups.map((mapping, position) => position === index ? { ...mapping, ...changes } : mapping) }));
+    const set = (key, value) => { setError(""); setForm(prev => ({ ...prev, [key]: value })); };
+    const setMapping = (index, changes) => set("organizationGroups", form.organizationGroups.map((mapping, position) => position === index ? { ...mapping, ...changes } : mapping));
 
     const handleSubmit = async () => {
+        const names = missingFields(["name", "issuer", "clientId", "redirectUri", "scope"].map(key => [text(`fields.${key}`), form[key]]));
+        if (names) return setError(t("common.missing", { names }));
         const { clientSecret, adminGroupsText, organizationGroups, ...fields } = form;
         const data = { ...fields, adminGroups: adminGroupsText.split("\n").map(group => group.trim()).filter(Boolean),
             organizationGroups: organizationGroups.filter(mapping => mapping.group.trim() && mapping.organizationId)
                 .map(mapping => ({ group: mapping.group.trim(), organizationId: mapping.organizationId })) };
         if (clientSecret && clientSecret !== SECRET_UNCHANGED) data.clientSecret = clientSecret;
+        setSaving(true);
         try {
             if (provider) await patchRequest(`auth/providers/admin/oidc/${provider.id}`, data);
             else await putRequest("auth/providers/admin/oidc", { ...data, enabled: true });
             onSave();
             onClose();
-        } catch (error) {
-            showError(error, T("messages.saveFailed"));
+        } catch (requestError) {
+            setError(requestError.message || text("saveFailed"));
+        } finally {
+            setSaving(false);
         }
     };
 
-    const renderField = ([key, labelKey, icon, type = "text"]) => {
-        const placeholder = key === "clientSecret" && provider ? T("fields.clientSecretPlaceholderEdit") : T(`fields.${labelKey}Placeholder`);
-        return <div className="form-group" key={key}>
-            <label htmlFor={`oidc-${key}`}>{T(`fields.${labelKey}`)}</label>
-            <Input icon={icon} type={type} id={`oidc-${key}`} placeholder={placeholder} value={form[key]}
-                setValue={(value) => setForm(prev => ({ ...prev, [key]: value }))} />
-        </div>;
-    };
+    const field = (key, { hint, ...props } = {}) => <DialogRow key={key} label={text(`fields.${key}`)} hint={hint && text(`fields.${key}Hint`)} htmlFor={`oidc-${key}`}>
+        <IconInput id={`oidc-${key}`} value={form[key]} setValue={value => set(key, value)} {...props} />
+    </DialogRow>;
 
-    return (
-        <DialogProvider open={open} onClose={onClose} isDirty={() => JSON.stringify(form) !== JSON.stringify(toForm(provider))}>
-            <div className="provider-dialog">
-                <h2>{provider ? T("editTitle") : T("createTitle")}</h2>
+    const pages = ["provider", "users", "groups"].map(key => ({ key, label: text(`pages.${key}`) }));
 
-                {MAIN_FIELDS.map(renderField)}
-
-                <div className="advanced-settings">
-                    <button type="button" className="advanced-toggle" aria-expanded={showAdvanced} onClick={() => setShowAdvanced(!showAdvanced)}>
-                        <Icon path={showAdvanced ? mdiChevronDown : mdiChevronRight} size={0.7} />
-                        {showAdvanced ? T("advanced.hide") : T("advanced.show")}
-                    </button>
-
-                    {showAdvanced && <div className="advanced-form">
-                        {ADVANCED_FIELDS.map(renderField)}
-                        <div className="oidc-groups">
-                            <h3>{T("groups.title")}</h3>
-                            <p>{T("groups.description")}</p>
-                        </div>
-                        {renderField(["groupsClaim", "groupsClaim", mdiAccountGroup])}
-                        <div className="form-group">
-                            <label htmlFor="oidc-adminGroups">{T("fields.adminGroups")}</label>
-                            <textarea id="oidc-adminGroups" className="oidc-textarea" rows={3} value={form.adminGroupsText}
-                                placeholder={T("fields.adminGroupsPlaceholder")}
-                                onChange={event => setForm(prev => ({ ...prev, adminGroupsText: event.target.value }))} />
-                        </div>
-                        <div className="form-group" role="group" aria-label={T("fields.organizationGroups")}>
-                            <span className="oidc-label">{T("fields.organizationGroups")}</span>
-                            {form.organizationGroups.map((mapping, index) => <div className="oidc-mapping" key={index}>
-                                <Input icon={mdiAccountGroup} value={mapping.group} placeholder={T("fields.mappingGroup")} aria-label={T("fields.mappingGroup")}
-                                    setValue={group => setMapping(index, { group })} />
-                                <SelectBox id={`oidc-mapping-${index}`} selected={mapping.organizationId}
-                                    options={organizations.map(org => ({ value: org.id, label: org.name }))}
-                                    setSelected={organizationId => setMapping(index, { organizationId })} />
-                                <Button icon={mdiClose} title={T("fields.removeMapping")} aria-label={T("fields.removeMapping")}
-                                    onClick={() => setForm(prev => ({ ...prev, organizationGroups: prev.organizationGroups.filter((_, position) => position !== index) }))} />
-                            </div>)}
-                            <Button type="secondary" icon={mdiPlus} text={T("fields.addMapping")} disabled={!organizations.length}
-                                onClick={() => setForm(prev => ({ ...prev, organizationGroups: [...prev.organizationGroups, { group: "", organizationId: organizations[0]?.id }] }))} />
-                        </div>
-                    </div>}
-                </div>
-
-                <div className="button-row">
-                    <Button type="secondary" text={t("common.actions.cancel")} onClick={onClose} />
-                    <Button text={provider ? T("actions.saveChanges") : T("actions.addProvider")} onClick={handleSubmit} />
-                </div>
-            </div>
-        </DialogProvider>
-    );
+    return <DialogProvider open={open} onClose={onClose} isDirty={() => JSON.stringify(form) !== JSON.stringify(toForm(provider))}>
+        <DialogFrame title={provider ? t("common.editName", { name: provider.name }) : text("add")} pages={pages} page={page} onPage={setPage}
+            error={error} submitText={provider ? t("common.actions.save") : text("add")} busy={saving} onCancel={onClose} onSubmit={handleSubmit}>
+            {page === "provider" && <>
+                {field("name", { hint: true })}
+                {field("issuer", { type: "url", placeholder: "https://auth.example.com" })}
+                {field("clientId", { autoComplete: "off" })}
+                {field("clientSecret", { type: "password", autoComplete: "new-password" })}
+                {field("redirectUri", { hint: true, type: "url" })}
+                {field("scope")}
+            </>}
+            {page === "users" && <>
+                <p>{text("usersDescription")}</p>
+                {["usernameAttribute", "firstNameAttribute", "lastNameAttribute"].map(key => field(key))}
+            </>}
+            {page === "groups" && <>
+                <p>{text("groupsDescription")}</p>
+                {field("groupsClaim", { hint: true })}
+                <DialogRow layout="wide" label={text("fields.adminGroups")} hint={text("fields.adminGroupsHint")} htmlFor="oidc-admin-groups">
+                    <textarea id="oidc-admin-groups" rows={3} value={form.adminGroupsText} onChange={event => set("adminGroupsText", event.target.value)} />
+                </DialogRow>
+                <DialogRow layout="wide" label={text("fields.organizationGroups")} hint={text("fields.organizationGroupsHint")}>
+                    <div className="oidc-mappings">
+                        {form.organizationGroups.map((mapping, index) => <div className="oidc-mapping" key={index}>
+                            <IconInput value={mapping.group} placeholder={text("fields.mappingGroup")} aria-label={text("fields.mappingGroup")}
+                                setValue={group => setMapping(index, { group })} />
+                            <SelectBox id={`oidc-mapping-${index}`} selected={mapping.organizationId} options={organizations.map(org => ({ value: org.id, label: org.name }))}
+                                setSelected={organizationId => setMapping(index, { organizationId })} />
+                            <Button icon={mdiClose} title={text("fields.removeMapping")} aria-label={text("fields.removeMapping")}
+                                onClick={() => set("organizationGroups", form.organizationGroups.filter((_, position) => position !== index))} />
+                        </div>)}
+                        <Button type="secondary" icon={mdiPlus} text={text("fields.addMapping")} disabled={!organizations.length}
+                            onClick={() => set("organizationGroups", [...form.organizationGroups, { group: "", organizationId: organizations[0]?.id }])} />
+                    </div>
+                </DialogRow>
+            </>}
+        </DialogFrame>
+    </DialogProvider>;
 };

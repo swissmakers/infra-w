@@ -30,9 +30,8 @@ export const SelectBox = ({ options, selected, setSelected, id, disabled = false
     const optionRefs = useRef([]);
 
     const selectedArray = multiple ? (Array.isArray(selected) ? selected : []) : null;
-    const findSelected = (val) => options.findIndex((o) => o.value === val);
     const filteredOptions = searchable && searchTerm ? options.filter(o => o.label.toLowerCase().includes(searchTerm.toLowerCase())) : options;
-    const selectedOption = !multiple && selected && findSelected(selected) !== -1 ? options[findSelected(selected)] : (!multiple && options.length > 0 ? options[0] : null);
+    const selectedOption = multiple ? null : options.find(option => option.value === selected) ?? options[0] ?? null;
     const hasIconProperty = selectedOption?.icon;
 
     const handleOptionClick = (option) => {
@@ -49,7 +48,7 @@ export const SelectBox = ({ options, selected, setSelected, id, disabled = false
 
     const removeChip = (value, e) => { e.stopPropagation(); multiple && setSelected(selectedArray.filter(v => v !== value)); };
     const clearAll = (e) => { e.stopPropagation(); multiple && setSelected([]); };
-    const isOptionSelected = (val) => multiple ? selectedArray.includes(val) : selected && findSelected(selected) !== -1 && options[findSelected(selected)].value === val;
+    const isOptionSelected = (val) => multiple ? selectedArray.includes(val) : selectedOption?.value === val;
 
     if (isOpen !== prevIsOpen || selected !== prevSelected || searchable !== prevSearchable) {
         setPrevIsOpen(isOpen);
@@ -61,8 +60,7 @@ export const SelectBox = ({ options, selected, setSelected, id, disabled = false
             setHighlightedIndex(-1);
         }
         if (isOpen && !searchable && !multiple) {
-            const idx = findSelected(selected);
-            setHighlightedIndex(idx !== -1 ? idx : 0);
+            setHighlightedIndex(Math.max(0, options.indexOf(selectedOption)));
         }
     }
 
@@ -112,8 +110,9 @@ export const SelectBox = ({ options, selected, setSelected, id, disabled = false
         }
     }, [isOpen]);
 
+    // an empty value that is itself an option ("Automatic") is a choice, not a missing one
     const selectFirstOption = useEffectEvent(() => {
-        if (options.length > 0) setSelected(options[0].value);
+        if (options.length > 0 && !options.some(option => option.value === selected)) setSelected(options[0].value);
     });
 
     useEffect(() => {

@@ -33,6 +33,15 @@ export const findEntry = (entries, id) => {
     return null;
 };
 
+export const findFolder = (entries, id) => {
+    for (const entry of entries || []) {
+        if (entry.type === "folder" && entry.id === Number(id)) return entry;
+        const found = findFolder(entry.entries, id);
+        if (found) return found;
+    }
+    return null;
+};
+
 const searchableText = (entry, path) => [
     entry.name, entry.ip, entry.config?.ip, entry.protocol, entry.config?.protocol, entry.osName,
     ...(entry.tags || []).map(tag => tag.name), ...path.map(group => group.name),

@@ -5,7 +5,7 @@ import { mdiPlay, mdiPause, mdiRewind, mdiFastForward, mdiLoading, mdiAlertCircl
 import Guacamole from "guacamole-common-js";
 import * as AsciinemaPlayer from "asciinema-player";
 import "asciinema-player/dist/bundle/asciinema-player.css";
-import { DialogProvider } from "@/common/components/Dialog/Dialog.jsx";
+import { DialogProvider, DialogFrame } from "@/common/components/Dialog";
 import { getRawRequest } from "@/common/utils/RequestUtil.js";
 import "./styles.sass";
 
@@ -123,12 +123,14 @@ const RecordingPlayerContent = ({ auditLogId, recordingType }) => {
                     cleanup = { clear: () => window.removeEventListener("resize", scaleDisplay) };
                 } else {
                     const data = await response.text();
+                    // the player measures the font once when it starts
+                    await document.fonts.load(`16px ${PLAYER_FONT}`);
                     if (cancelled) return;
 
                     const terminalPlayer = AsciinemaPlayer.create(
                         { data },
                         container,
-                        { fit: false, autoPlay: false, preload: true, idleTimeLimit: 2, theme: "monokai", terminalFontFamily: "'Fira Code', monospace" }
+                        { fit: false, autoPlay: false, preload: true, idleTimeLimit: 2, theme: "monokai", terminalFontFamily: PLAYER_FONT }
                     );
                     playerRef.current = terminalPlayer;
 
@@ -229,7 +231,6 @@ const RecordingPlayerContent = ({ auditLogId, recordingType }) => {
 
     return (
         <div className={`recording-player-content ${state.fullscreen ? "fullscreen" : ""}`} ref={playerContentRef}>
-            <h2>{t("audit.player.title")}</h2>
             <div className="recording-display-area">
                 {state.loading && <div className="loading-state"><Icon path={mdiLoading} spin size={2} /><span>{t("audit.player.loading")}</span></div>}
                 {state.error && <div className="error-state"><Icon path={mdiAlertCircleOutline} size={2} /><span>{state.error === true ? t("audit.player.failed") : state.error}</span></div>}
@@ -238,9 +239,9 @@ const RecordingPlayerContent = ({ auditLogId, recordingType }) => {
             {!state.loading && !state.error && (
                 <div className="recording-controls">
                     <div className="controls-left">
-                        <button className="control-btn" aria-label={t("audit.player.back")} onClick={() => handleSkip(-10000)}><Icon path={mdiRewind} size={0.9} /></button>
-                        <button className="control-btn play-btn" aria-label={t(state.playing ? "audit.player.pause" : "audit.player.play")} onClick={handlePlayPause}><Icon path={state.playing ? mdiPause : mdiPlay} size={1.2} /></button>
-                        <button className="control-btn" aria-label={t("audit.player.forward")} onClick={() => handleSkip(10000)}><Icon path={mdiFastForward} size={0.9} /></button>
+                        <button type="button" className="control-btn" aria-label={t("audit.player.back")} onClick={() => handleSkip(-10000)}><Icon path={mdiRewind} size={0.9} /></button>
+                        <button type="button" className="control-btn play-btn" aria-label={t(state.playing ? "audit.player.pause" : "audit.player.play")} onClick={handlePlayPause}><Icon path={state.playing ? mdiPause : mdiPlay} size={1.2} /></button>
+                        <button type="button" className="control-btn" aria-label={t("audit.player.forward")} onClick={() => handleSkip(10000)}><Icon path={mdiFastForward} size={0.9} /></button>
                     </div>
                     <div className="controls-center">
                         <span className="time-display">{formatTime(state.position)}</span>
@@ -250,7 +251,7 @@ const RecordingPlayerContent = ({ auditLogId, recordingType }) => {
                         <span className="time-display">{formatTime(state.duration)}</span>
                     </div>
                     <div className="controls-right">
-                        <button className="control-btn" aria-label={t(state.fullscreen ? "audit.player.exitFullscreen" : "audit.player.enterFullscreen")} onClick={handleFullscreen}>
+                        <button type="button" className="control-btn" aria-label={t(state.fullscreen ? "audit.player.exitFullscreen" : "audit.player.enterFullscreen")} onClick={handleFullscreen}>
                             <Icon path={state.fullscreen ? mdiFullscreenExit : mdiFullscreen} size={0.9} />
                         </button>
                     </div>
@@ -260,8 +261,13 @@ const RecordingPlayerContent = ({ auditLogId, recordingType }) => {
     );
 };
 
-export const RecordingPlayer = ({ auditLogId, recordingType, onClose }) => (
-    <DialogProvider open={true} onClose={onClose}>
-        <RecordingPlayerContent auditLogId={auditLogId} recordingType={recordingType} />
-    </DialogProvider>
-);
+const PLAYER_FONT = "'IBM Plex Mono', monospace";
+
+export const RecordingPlayer = ({ auditLogId, recordingType, onClose }) => {
+    const { t } = useTranslation();
+    return <DialogProvider open onClose={onClose}>
+        <DialogFrame size="full" title={t("audit.player.title")}>
+            <RecordingPlayerContent auditLogId={auditLogId} recordingType={recordingType} />
+        </DialogFrame>
+    </DialogProvider>;
+};

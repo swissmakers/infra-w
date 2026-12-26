@@ -1,7 +1,7 @@
 import { mdiServerOutline, mdiCodeBraces, mdiShieldCheckOutline, mdiAccountCircleOutline, mdiAccountGroup, mdiClockStarFourPointsOutline, mdiShieldAccountOutline, mdiDomain, mdiKeyVariant, mdiConsole, mdiKeyboardOutline, mdiChartLine, mdiHarddisk, mdiFolderOutline, mdiLanConnect, mdiTuneVariant, mdiShieldKeyOutline, mdiApi, mdiBellOutline, mdiShieldLockOutline } from "@mdi/js";
 
 export const getSidebarNavigation = (t, isAdmin = false) => [
-    { title: t("enterprise.workspace"), key: "servers", path: "/servers", icon: mdiServerOutline, toggleEvent: "toggleServerList" },
+    { title: t("common.sidebar.workspace"), key: "servers", path: "/servers", icon: mdiServerOutline, toggleEvent: "toggleServerList" },
     { title: t('common.sidebar.snippets'), key: "snippets", path: "/snippets", icon: mdiCodeBraces },
     ...(isAdmin ? [{ title: t('common.sidebar.audit'), key: "audit", path: "/audit", icon: mdiShieldCheckOutline }] : []),
 ];

@@ -7,6 +7,7 @@ import FloatingWindow from "@/common/components/FloatingWindow";
 import Editor from "@monaco-editor/react";
 import { mdiContentSave, mdiTextBox } from "@mdi/js";
 import "./styles.sass";
+import { EDITOR_OPTIONS } from "@/common/monaco/editorOptions.js";
 import "@/common/monaco/setup.js";
 import { usePreferences, useToast } from "@/common/contexts";
 
@@ -134,29 +135,20 @@ export const FileEditorWindow = ({ file, session, onClose, zIndex, cascade, onAc
     return (
         <FloatingWindow className="file-editor-window" icon={mdiTextBox} title={file.split("/").pop()}
             zIndex={zIndex} cascade={cascade} onActivate={onActivate} onClose={closeFile}
-            status={fileContentChanged && <span className="modified-indicator">{t("servers.fileManager.fileEditor.unsaved")}</span>}
+            status={fileContentChanged && <span className="modified-indicator">{t("common.unsavedChanges")}</span>}
             actions={<Button icon={mdiContentSave} onClick={saveFile} disabled={!fileContentChanged} busy={saving}
-                title={t("common.save")} aria-label={t("common.save")} />}>
-            <ActionConfirmDialog text={t("servers.fileManager.fileEditor.unsavedChanges")} onConfirm={onClose}
-                open={unsavedChangesDialog} setOpen={setUnsavedChangesDialog} zIndex={zIndex + 100} />
+                title={t("common.actions.save")} aria-label={t("common.actions.save")} />}>
+            <ActionConfirmDialog open={unsavedChangesDialog} setOpen={setUnsavedChangesDialog} onConfirm={onClose} danger zIndex={zIndex + 100}
+                title={t("common.unsaved.title")} text={t("common.unsaved.text")} action={t("common.unsaved.close")} />
             {isLoading ? (
-                <div className="file-editor-loading" role="status">{t("servers.fileManager.fileEditor.loading")}</div>
+                <div className="file-editor-loading" role="status">{t("common.loading")}</div>
             ) : (
                 <Editor
                     value={fileContent}
                     onChange={updateContent}
                     language={getMonacoLanguage(file)}
                     theme={theme === "dark" || theme === "oled" ? "vs-dark" : "vs-light"}
-                    options={{
-                        minimap: { enabled: false },
-                        fontSize: 14,
-                        lineNumbers: "on",
-                        scrollBeyondLastLine: false,
-                        automaticLayout: true,
-                        wordWrap: "off",
-                        tabSize: 4,
-                        insertSpaces: true,
-                    }}
+                    options={EDITOR_OPTIONS}
                 />
             )}
         </FloatingWindow>

@@ -2,80 +2,69 @@
   "common": {
     "error": "Error",
     "success": "Success",
-    "loading": "Loading...",
-    "saving": "Saving...",
-    "close": "Close",
-    "save": "Save",
-    "download": "Download",
+    "loading": "Loading…",
     "maximize": "Maximize",
-    "restore": "Restore",
+    "restore": "Make smaller",
     "branding": {
       "by": "by"
     },
     "actions": {
       "cancel": "Cancel",
-      "confirm": "Confirm",
-      "login": "Login",
-      "register": "Register",
+      "login": "Sign in",
       "save": "Save",
       "download": "Download",
       "close": "Close",
       "restore": "Restore",
       "back": "Back",
       "delete": "Delete",
-      "done": "Done"
+      "done": "Done",
+      "edit": "Edit",
+      "rename": "Rename",
+      "retry": "Try again",
+      "testConnection": "Test connection",
+      "copy": "Copy",
+      "continue": "Continue",
+      "createAccount": "Create account",
+      "discard": "Discard",
+      "remove": "Remove"
     },
     "iconChooser": {
-      "searchIcons": "Search icons...",
-      "searchResults": "Search results",
-      "popularIcons": "Popular icons",
-      "noResults": "No icons found"
+      "searchIcons": "Search icons…",
+      "searchResults": "Found",
+      "popularIcons": "Common icons",
+      "noResults": "No icon found",
+      "title": "Choose an icon"
     },
     "labels": {
       "username": "Username",
       "password": "Password",
       "firstName": "First name",
       "lastName": "Last name",
-      "twoFACode": "2FA code"
-    },
-    "placeholders": {
-      "username": "Username",
-      "password": "Password",
-      "firstName": "First name",
-      "lastName": "Last name",
-      "code": "Code"
-    },
-    "confirmDialog": {
-      "title": "Are you sure?",
-      "defaultText": "This action cannot be undone.",
-      "unsavedChangesTitle": "Unsaved changes",
-      "unsavedChangesText": "You have unsaved changes. Are you sure you want to close?",
-      "keepEditing": "Keep editing",
-      "closeWithoutSaving": "Close without saving"
+      "name": "Name",
+      "port": "Port",
+      "description": "Description",
+      "twoFactorCode": "Code from your app"
     },
     "loginDialog": {
       "title": "INFRA-W",
-      "registrationTitle": "Registration",
-      "ssoOrContinueWith": "or continue with",
-      "noAuthMethodsAvailable": "No authentication methods available.",
+      "registrationTitle": "Create your account",
+      "noAuthMethodsAvailable": "No way to sign in is turned on. Ask your administrator.",
       "signInWithPasskey": "Sign in with passkey",
-      "authenticating": "Authenticating..."
+      "registrationText": "The first account is the administrator of this INFRA-W.",
+      "or": "or",
+      "codeHint": "The six digits your authenticator app shows for INFRA-W."
     },
     "selectBox": {
-      "defaultOption": "Select an option...",
-      "search": "Search...",
-      "noResults": "No results found"
+      "defaultOption": "Choose…",
+      "search": "Search…",
+      "noResults": "Nothing found"
     },
     "userSearch": {
-      "placeholder": "Search for a user..."
+      "placeholder": "Search users…"
     },
     "table": {
-      "noData": {
-        "title": "No data found",
-        "subtitle": "There are no items to display."
-      },
       "pagination": {
-        "showing": "Showing {{start}} to {{end}} of {{total}}",
+        "showing": "{{start}}–{{end}} of {{total}}",
         "previous": "Previous",
         "next": "Next",
         "pageInfo": "Page {{current}} of {{total}}"
@@ -86,36 +75,36 @@
       "snippets": "Snippets",
       "audit": "Audit",
       "account": "Account",
-      "logout": "Logout",
-      "logoutConfirmText": "This will log you out of the {{username}} account. Are you sure?"
+      "logout": "Sign out",
+      "workspace": "Workspace"
     },
     "quickAction": {
-      "placeholder": "Search servers, snippets, or navigate...",
-      "noResults": "No results found",
+      "placeholder": "Search servers, snippets and pages…",
+      "noResults": "Nothing found",
       "navigation": "Navigation",
       "settings": "Settings",
-      "navigate": "Navigate",
-      "select": "Select",
+      "navigate": "Move",
+      "select": "Open",
       "close": "Close",
       "types": {
         "server": "Server",
         "snippet": "Snippet",
-        "navigation": "Go to",
+        "navigation": "Page",
         "settings": "Settings"
       }
     },
     "errors": {
-      "loadingAuthProviders": "Error loading authentication providers: {{error}}",
+      "loadingAuthProviders": "The ways to sign in could not be loaded. Reload the page.",
       "webSocketConnection": {
-        "title": "WebSocket connection failed",
-        "message": "Connections are unavailable. This may be due to WebSocket not being enabled in your reverse proxy or network restrictions."
+        "title": "No live connection",
+        "message": "Terminals and live updates do not work. Often a reverse proxy in front of INFRA-W does not pass on WebSocket connections."
       },
-      "generalError": "An error occurred",
-      "invalidCredentials": "Invalid username or password",
-      "invalidTwoFactor": "Invalid two-factor code",
-      "internalAuthDisabled": "Internal authentication is disabled",
-      "ssoLoginFailed": "Failed to initiate SSO login",
-      "passkeyLoginFailed": "Passkey authentication failed",
+      "generalError": "That did not work. Try again.",
+      "invalidCredentials": "The username or the password is wrong.",
+      "invalidTwoFactor": "The code is wrong or has expired.",
+      "internalAuthDisabled": "Signing in with a password is turned off.",
+      "ssoLoginFailed": "This sign-in service could not be reached.",
+      "passkeyLoginFailed": "Signing in with the passkey did not work.",
       "accountLocked": "This account is locked. Ask an administrator to unlock it."
     },
     "passkeyErrors": {
@@ -155,64 +144,88 @@
       "tooShort": "At least {{count}} characters.",
       "mismatch": "The passphrases do not match.",
       "keepSafe": "Keep it in your password manager.",
-      "wrongPassphrase": "The passphrase is not correct.",
+      "wrongPassphrase": "The passphrase is wrong.",
       "wrongPasskey": "This passkey does not unlock the vault.",
       "unlockWithPasskey": "Unlock with passkey"
-    },
-    "messages": {
-      "invitationAccepted": "Invitation accepted",
-      "invitationDeclined": "Invitation declined",
-      "invitationError": "Failed to process invitation",
-      "organizationDeleted": "Organization deleted successfully",
-      "organizationDeleteError": "Failed to delete organization",
-      "leftOrganization": "You have left the organization",
-      "leaveOrganizationError": "Failed to leave organization"
     },
     "warning": "Warning",
     "info": "Info",
     "notifications": "Notifications",
     "errorPage": {
       "notFoundTitle": "Page not found",
-      "notFoundText": "The page you are looking for does not exist or has been moved.",
+      "notFoundText": "This page does not exist or has moved.",
       "errorTitle": "Something went wrong",
-      "errorText": "An unexpected error occurred. Refresh the page or go back to the workspace.",
-      "refresh": "Refresh page",
+      "errorText": "Reload the page or go back to the workspace.",
+      "refresh": "Reload page",
       "home": "Go to workspace",
       "copyError": "Copy error",
       "copied": "Copied"
     },
     "requestErrors": {
-      "network": "Network error",
-      "cancelled": "Upload cancelled",
-      "timeout": "Upload timed out",
-      "status": "Request failed (HTTP {{status}})"
+      "status": "The server answered with an error (HTTP {{status}})."
     },
     "hints": {
-      "password": "At least {{count}} characters."
+      "password": "At least {{count}} characters.",
+      "keepStored": "Leave empty to keep the stored one"
     },
     "impersonation": {
-      "banner": "You are working as {{user}} on behalf of {{admin}}.",
+      "banner": "You are working as {{user}}, signed in by {{admin}}.",
       "return": "Return to my account"
     },
-    "copied": "Copied to clipboard",
-    "copyFailed": "Could not copy to the clipboard"
+    "copied": "Copied.",
+    "copyFailed": "Copying did not work.",
+    "credentials": {
+      "types": {
+        "password": "Password",
+        "ssh": "SSH key",
+        "passbolt": "Password from Passbolt"
+      },
+      "authentication": "Sign in with",
+      "sshKey": "Private key file",
+      "passphrase": "Passphrase of the key"
+    },
+    "search": "Search…",
+    "unsavedChanges": "Unsaved changes",
+    "unsaved": {
+      "title": "Close without saving?",
+      "text": "Your changes are lost.",
+      "keepEditing": "Keep editing",
+      "close": "Close without saving"
+    },
+    "moreActions": "More actions for {{name}}",
+    "editName": "Edit {{name}}",
+    "deleteName": "Delete {{name}}?",
+    "addName": "Add {{name}}",
+    "turnOnName": "Turn {{name}} on or off",
+    "cannotBeUndone": "This cannot be undone.",
+    "saveFirst": "Save your changes first.",
+    "signOut": {
+      "title": "Sign out?",
+      "text": "Open terminals are closed, unless you are still signed in on another device."
+    },
+    "units": {
+      "minutes": "minutes",
+      "hours": "hours",
+      "days": "days"
+    },
+    "dialog": "Dialog",
+    "closeDialog": "Close dialog",
+    "missing": "Still missing: {{names}}",
+    "yes": "Yes",
+    "no": "No"
   },
   "audit": {
     "page": {
       "title": "Audit log",
-      "subtitle": "Track and monitor all activities across your infrastructure"
-    },
-    "errors": {
-      "failedToLoadData": "Failed to load audit data",
-      "failedToLoadLogs": "Failed to load audit logs"
+      "subtitle": "Who did what, and when."
     },
     "filters": {
       "organization": "Organization",
       "action": "Action",
       "actor": "Actor",
-      "startDate": "Start date",
-      "endDate": "End date",
-      "clearAll": "Clear all",
+      "startDate": "From",
+      "endDate": "To",
+      "clearAll": "Clear filters",
       "options": {
         "allActions": "All actions",
         "allOrganizations": "All",
@@ -224,16 +237,12 @@
     },
     "table": {
       "headers": {
-        "timestamp": "Timestamp",
+        "timestamp": "Time",
         "action": "Action",
         "actor": "Actor",
         "resource": "Resource",
         "organization": "Organization",
         "details": "Details"
-      },
-      "noLogs": {
-        "title": "No audit logs found",
-        "subtitle": "Try adjusting your filters or check back later."
       },
       "expandedDetails": {
         "connectionReason": "Connection reason",
@@ -245,14 +254,17 @@
         "user": "User #{{id}}",
         "organization": "Org #{{id}}"
       },
-      "replayRecording": "Replay session recording"
+      "replayRecording": "Open recording",
+      "empty": "Nothing recorded yet",
+      "emptyFiltered": "Nothing matches these filters",
+      "emptyHint": "Connections, changes and sign-ins appear here."
     },
     "categories": {
       "connections": "Server connections",
       "files": "File operations",
       "servers": "Server management",
       "identities": "Identity management",
-      "passwords": "Password paste",
+      "passwords": "Pasted passwords",
       "folders": "Folder management",
       "scripts": "Script execution",
       "signIn": "Sign-in",
@@ -272,7 +284,7 @@
         "share_start": "Session shared",
         "share_stop": "Sharing stopped",
         "share_update": "Share permissions changed",
-        "power": "VM power action",
+        "power": "Virtual machine started or stopped",
         "wake": "Wake-on-LAN sent"
       },
       "file": {
@@ -356,19 +368,19 @@
         "forget": "Host key forgotten"
       },
       "integration": {
-        "removals_apply": "Held integration removals applied"
+        "removals_apply": "Servers waiting for removal removed"
       }
     },
     "player": {
       "title": "Session recording",
-      "loading": "Loading recording...",
+      "loading": "Loading the recording…",
       "failed": "The recording could not be played.",
       "play": "Play recording",
       "pause": "Pause recording",
       "back": "Back 10 seconds",
       "forward": "Forward 10 seconds",
-      "enterFullscreen": "Enter fullscreen",
-      "exitFullscreen": "Exit fullscreen"
+      "enterFullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen"
     },
     "detailKeys": {
       "name": "Name",
@@ -395,7 +407,7 @@
       "macAddress": "MAC address",
       "writable": "Viewers can type",
       "left": "Left the organization",
-      "endedImpersonation": "Ended \"Login as\"",
+      "endedImpersonation": "Ended “Sign in as”",
       "sessionDuration": "Session duration",
       "recordingType": "Recording type",
       "hasRecording": "Recorded",
@@ -445,75 +457,49 @@
       "years_one": "{{count}} year",
       "years_other": "{{count}} years",
       "saved": "Audit entries are kept for: {{period}}.",
-      "confirm": "Keep audit entries for {{period}}? Older entries are deleted permanently now and every day from now on. Export them first if you need them."
-    }
+      "confirm": "Older entries are deleted now, and from now on every day. Export them first if you still need them.",
+      "confirmTitle": "Keep entries for {{period}}?",
+      "confirmAction": "Delete older entries"
+    },
+    "loadFailed": "The audit log could not be loaded."
   },
   "snippets": {
     "page": {
-      "title": "Snippets",
-      "subtitle": "Manage your command snippets for quick access in terminals",
-      "addSnippet": "Add snippet",
+      "subtitle": "Commands you can insert into any terminal.",
       "personal": "Personal",
-      "tabs": {
-        "snippets": "Snippets"
-      },
-      "searchPlaceholder": "Search…",
-      "noMatch": "Nothing matches the search.",
-      "searchLabel": "Search name, description or code"
+      "searchLabel": "Search name, description or code",
+      "add": "Add snippet",
+      "tab": "Snippets"
     },
     "list": {
-      "empty": "You don't have any snippets yet. Create your first one!",
-      "actions": {
-        "edit": "Edit snippet",
-        "delete": "Delete snippet"
-      },
-      "confirmDelete": "Delete the snippet \"{{name}}\"?"
+      "empty": "No snippets yet",
+      "emptyHint": "Save a command you use often and insert it into any terminal with two clicks.",
+      "noMatch": "Nothing matches the search",
+      "delete": "Delete snippet",
+      "systems_one": "{{count}} system",
+      "systems_other": "{{count}} systems"
     },
     "dialog": {
-      "title": {
-        "create": "Create snippet",
-        "edit": "Edit snippet"
-      },
-      "fields": {
-        "name": "Name",
-        "description": "Description (optional)",
-        "command": "Command",
-        "osFilter": "Compatible OS"
-      },
-      "placeholders": {
-        "name": "Snippet name",
-        "description": "What does this command?",
-        "command": "Enter your command",
-        "osFilter": "All operating systems"
-      },
-      "actions": {
-        "cancel": "Cancel",
-        "create": "Create",
-        "save": "Save"
-      }
+      "code": "Command",
+      "osFilter": "Offered on",
+      "allSystems": "All systems",
+      "required": "Enter a name and a command.",
+      "loadFailed": "The snippet could not be loaded.",
+      "saveFailed": "The snippet could not be saved."
     },
     "messages": {
-      "success": {
-        "created": "Snippet created successfully",
-        "updated": "Snippet updated successfully",
-        "deleted": "Snippet deleted successfully"
-      },
-      "errors": {
-        "required": "Name and command are required",
-        "loadFailed": "Failed to load snippet data",
-        "saveFailed": "Failed to save snippet",
-        "deleteFailed": "Failed to delete snippet",
-        "reorderFailed": "Failed to reorder snippet"
-      }
+      "added": "Snippet added.",
+      "saved": "Snippet saved.",
+      "deleted": "Snippet deleted.",
+      "deleteFailed": "The snippet could not be deleted.",
+      "reorderFailed": "The new order could not be saved."
     }
   },
   "scripts": {
     "page": {
-      "subtitle": "Manage your automation scripts for server tasks",
-      "addScript": "Add script",
-      "tabs": {
-        "scripts": "Scripts"
-      }
+      "subtitle": "Scripts that INFRA-W runs on a server and guides you through.",
+      "add": "Add script",
+      "tab": "Scripts"
     },
     "execution": {
       "progressPanel": {
@@ -521,74 +507,44 @@
       },
       "status": {
         "running": "Running",
-        "completed": "Completed",
+        "completed": "Done",
         "error": "Error"
-      }
+      },
+      "preparing": "Preparing…",
+      "script": "Script"
     },
     "list": {
-      "empty": "You don't have any scripts yet. Create your first one!",
-      "actions": {
-        "edit": "Edit script",
-        "delete": "Delete script"
-      },
-      "confirmDelete": "Delete the script \"{{name}}\"?"
-    },
-    "dialog": {
-      "title": {
-        "create": "Create script",
-        "edit": "Edit script"
-      },
-      "scriptDetails": "Script details",
-      "scriptContent": "Script content",
-      "helpTip": "Use @INFRA-W: directives for interactive features",
-      "fields": {
-        "name": "Name",
-        "description": "Description",
-        "osFilter": "Compatible OS"
-      },
-      "placeholders": {
-        "name": "Script name",
-        "description": "What does this script do?",
-        "osFilter": "All operating systems"
-      },
-      "actions": {
-        "cancel": "Cancel",
-        "create": "Create",
-        "update": "Update",
-        "creating": "Creating...",
-        "updating": "Updating..."
-      },
-      "errors": {
-        "nameRequired": "Script name is required",
-        "descriptionRequired": "Script description is required",
-        "contentRequired": "Script content is required",
-        "createFailed": "Failed to create script",
-        "updateFailed": "Failed to update script"
-      }
-    },
-    "messages": {
-      "success": {
-        "created": "Script created successfully",
-        "updated": "Script updated successfully",
-        "deleted": "Script deleted successfully"
-      },
-      "errors": {
-        "loadFailed": "Failed to load script data",
-        "deleteFailed": "Failed to delete script",
-        "reorderFailed": "Failed to reorder script"
-      }
+      "empty": "No scripts yet",
+      "emptyHint": "A script runs step by step on a server and can ask you questions on the way.",
+      "delete": "Delete script"
     },
     "menu": {
-      "searchPlaceholder": "Search scripts...",
-      "noScripts": "No scripts available. Create some in the Scripts section.",
-      "noMatch": "No scripts match your search.",
-      "selectIdentity": "Select identity"
+      "searchPlaceholder": "Search scripts…",
+      "noScripts": "No scripts for this server yet. Add one under Snippets.",
+      "noMatch": "Nothing matches the search.",
+      "selectIdentity": "Choose an identity"
     },
     "run": {
-      "title": "Run on a host",
-      "titleFor": "Run {{name}} on a host",
-      "searchPlaceholder": "Search hosts…",
-      "noHosts": "No host fits this script. Scripts run on SSH hosts with an identity, in the script's organization and with a matching operating system."
+      "title": "Run on a server",
+      "titleFor": "Run {{name}} on a server",
+      "searchPlaceholder": "Search servers…",
+      "noHosts": "No server fits this script. It needs SSH, an identity, the same organization and a matching operating system.",
+      "action": "Run"
+    },
+    "dialog": {
+      "code": "Script",
+      "codeHint": "Lines that start with @INFRA-W: show progress or ask for input while the script runs.",
+      "osFilter": "Runs on",
+      "allSystems": "All systems",
+      "required": "Enter a name and a script.",
+      "loadFailed": "The script could not be loaded.",
+      "saveFailed": "The script could not be saved."
+    },
+    "messages": {
+      "added": "Script added.",
+      "saved": "Script saved.",
+      "deleted": "Script deleted.",
+      "deleteFailed": "The script could not be deleted."
     }
   },
   "settings": {
@@ -599,100 +555,90 @@
       "keymaps": "Keyboard shortcuts",
       "identities": "Identities",
       "vault": "Credential vault",
-      "sessions": "Sign-in devices",
+      "sessions": "Signed-in devices",
       "organizations": "Organizations",
       "users": "Users",
       "authentication": "Authentication",
       "integrations": "Integrations",
       "monitoring": "Status checks",
       "backup": "Backup",
-      "preferences": "Preferences",
+      "preferences": "General",
       "hostKeys": "Host keys",
       "apiTokens": "API tokens",
       "notifications": "Notifications"
     },
     "account": {
-      "accountName": "Account name",
       "firstName": "First name",
       "lastName": "Last name",
       "twoFactor": "Two-factor authentication",
-      "twoFactorActive": "Active",
-      "twoFactorInactive": "Inactive",
-      "twoFactorDescription": "Add an extra layer of security to your account by enabling two-factor authentication.",
-      "enable2FA": "Enable 2FA",
-      "disable2FA": "Disable 2FA",
-      "changePassword": "Change password",
-      "changePasswordDescription": "Choose a new and secure password for your account here.",
-      "changePasswordButton": "Change password",
       "twoFactorDialog": {
-        "title": "Enable 2FA",
-        "description": "Scan the code with your authenticator app or enter <span class=\"totp-code\">{{secret}}</span> manually.",
-        "codePlaceholder": "Enter 2FA code",
-        "enableButton": "Enable"
+        "title": "Turn on two-factor authentication",
+        "description": "Scan the code with an authenticator app, or type in the key. Then enter the six digits the app shows.",
+        "code": "Code from the app",
+        "loadFailed": "The code could not be loaded.",
+        "serverTime": "The clock of the server shows {{time}}. If your phone shows another time, the codes do not match."
       },
       "passkeys": {
         "sectionTitle": "Passkeys",
-        "sectionDescription": "Use passkeys for faster, more secure sign-in without passwords.",
+        "sectionDescription": "Sign in with your fingerprint, face or a security key instead of the password.",
         "addButton": "Add passkey",
-        "addDialogTitle": "Add passkey",
-        "addDialogDescription": "Give your passkey a name to help you identify it later.",
-        "namePlaceholder": "Passkey name",
+        "addDialogDescription": "The name tells you later which device it is. Then your browser asks for your fingerprint, face or PIN.",
         "defaultName": "My passkey",
-        "confirmDelete": "Are you sure you want to delete this passkey?",
-        "createdAt": "Created {{date}}",
-        "registerError": "Failed to register passkey. Please try again.",
-        "noPasskeys": "No passkeys registered yet",
-        "rename": "Rename",
-        "delete": "Delete"
+        "name": "Name",
+        "empty": "No passkeys yet",
+        "deleteConfirm": "You can no longer sign in with it. If it unlocks your vault, it stops doing that too.",
+        "deleteAction": "Delete passkey",
+        "addedAt": "Added {{date}}",
+        "loadFailed": "The passkeys could not be loaded."
       },
-      "signInSecurity": "Sign-in security"
+      "name": "Name",
+      "changeName": "Change your name",
+      "noName": "Only the username {{username}} so far",
+      "change": "Change",
+      "password": "Password",
+      "passwordHint": "Your other devices are signed out when you change it.",
+      "twoFactorOn": "On. You sign in with your password and a code from your app.",
+      "twoFactorOff": "Off. Your password alone is enough to sign in.",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "twoFactorTurnOn": "Turn on two-factor authentication",
+      "twoFactorTurnOff": "Turn off two-factor authentication",
+      "twoFactorOffTitle": "Turn off two-factor authentication?",
+      "twoFactorOffConfirm": "Your password alone is then enough to sign in. To turn it on again you set up your app from scratch."
     },
     "passwordChange": {
       "title": "Change password",
-      "description": "Use at least 12 characters. Your other devices are signed out after the change.",
+      "description": "Your other devices are signed out afterwards.",
       "newPassword": "New password",
-      "confirmPassword": "Confirm new password",
-      "changePasswordButton": "Change password",
-      "resetDescription": "The user is signed out on all devices and signs in with the new password.",
+      "confirmPassword": "Repeat new password",
+      "resetDescription": "{{name}} is signed out on all devices and signs in with this password from now on.",
       "currentPassword": "Current password",
       "tooShort": "The new password must have at least {{count}} characters.",
       "mismatch": "The passwords do not match.",
-      "success": "Password changed. Your other devices were signed out.",
-      "resetSuccess": "Password reset. The user was signed out on all devices."
+      "success": "Password changed. Your other devices are signed out.",
+      "resetSuccess": "Password set. The user is signed out on all devices.",
+      "resetTitle": "Set a password for {{name}}",
+      "resetAction": "Set password"
     },
     "organizations": {
-      "createOrganization": "Create organization",
-      "noOrganizations": "You don't have any organizations yet.",
-      "noOrganizationsDescription": "Create one to start collaborating with your team.",
+      "createOrganization": "Add organization",
       "invite": "Invite",
       "delete": "Delete",
       "leave": "Leave",
       "members": "Members",
       "auditSettings": "Audit settings",
       "pendingInvitations": "Pending invitations",
-      "invitedBy": "Invited by: {{name}}",
-      "deleteConfirmation": "This permanently deletes the organization with its servers, folders, identities, snippets, scripts and integrations, and removes all members. This cannot be undone.",
-      "leaveConfirmation": "Are you sure you want to leave this organization?",
+      "invitedBy": "Invited by {{name}}",
       "dialog": {
-        "title": "Create organization",
         "fields": {
           "name": "Name",
-          "namePlaceholder": "Organization name",
-          "description": "Description (optional)",
-          "descriptionPlaceholder": "Brief description of your organization"
-        },
-        "actions": {
-          "cancel": "Cancel",
-          "create": "Create"
+          "description": "Description (optional)"
         },
         "messages": {
-          "nameRequired": "Organization name is required",
-          "createSuccess": "Organization created successfully",
-          "createFailed": "Failed to create organization",
-          "updateSuccess": "Organization updated.",
-          "updateFailed": "The organization could not be updated."
-        },
-        "editTitle": "Edit organization"
+          "createSuccess": "Organization added.",
+          "updateSuccess": "Organization saved.",
+          "saveFailed": "The organization could not be saved."
+        }
       },
       "roles": {
         "owner": "Owner",
@@ -700,264 +646,269 @@
         "manager": "Manager"
       },
       "invitationPending": "Invitation pending",
-      "memberRemoved": "Member removed",
-      "memberRemoveFailed": "The member could not be removed",
-      "removeMemberConfirm": "Remove {{name}} from this organization?",
+      "memberRemoved": "{{name}} removed.",
+      "memberRemoveFailed": "The member could not be removed.",
       "inviteDialog": {
-        "title": "Invite member",
-        "subtitle": "Invite a user to join {{name}}.",
+        "title": "Invite someone to {{name}}",
         "username": "Username",
-        "placeholder": "Search for a user…",
         "send": "Send invitation",
-        "sent": "Invitation sent",
-        "failed": "The invitation could not be sent",
-        "usernameRequired": "Enter a username"
+        "sent": "Invitation sent.",
+        "failed": "The invitation could not be sent.",
+        "hint": "The person needs an account on this INFRA-W and has to accept."
       },
       "audit": {
-        "save": "Save settings",
-        "saved": "Audit settings saved",
-        "saveFailed": "Audit settings could not be saved",
-        "loadFailed": "Audit settings could not be loaded",
+        "saved": "Settings saved.",
+        "saveFailed": "The settings could not be saved.",
+        "loadFailed": "The settings could not be loaded.",
         "groups": {
           "recording": {
-            "title": "Session recording",
-            "description": "Record terminal and remote desktop sessions for playback."
+            "title": "Recording",
+            "description": "Recordings are played in the audit log."
           },
           "connection": {
-            "title": "Connection requirements",
-            "description": "Control what users must provide before connecting."
+            "title": "Connecting"
           },
           "activity": {
-            "title": "Activity logging",
-            "description": "Choose which activities are written to the audit log."
+            "title": "Audit log",
+            "description": "Which activities are written to it."
           },
           "sharing": {
-            "title": "Session sharing",
-            "description": "Share links let people without an account watch a session of this organization's servers."
+            "title": "Sharing sessions",
+            "description": "With a share link, people without an account can watch a session."
           }
         },
         "enableSessionRecording": {
           "title": "Record sessions",
-          "description": "Record SSH, Telnet, RDP and VNC sessions for later playback."
+          "description": "SSH, Telnet, RDP and VNC"
         },
         "recordingRetentionDays": {
-          "title": "Recording retention (days)",
-          "description": "How long recordings are kept before automatic deletion (1-365 days)."
+          "title": "Keep recordings for",
+          "description": "Then they are deleted. 1 to 365 days."
         },
         "requireConnectionReason": {
-          "title": "Require connection reason",
-          "description": "Users must give a reason before connecting to a server."
+          "title": "Ask for a reason",
+          "description": "Members enter it before they connect. It is written to the audit log."
         },
         "allowMemberPastePassword": {
           "title": "Members may paste shared passwords",
-          "description": "\"Paste password\" in the terminal menu types the password of a shared identity into the terminal, where it can become visible. Turned off, only the owner and managers can use it."
+          "description": "“Paste password” types the password of a shared identity into the terminal, where it can become visible. When this is off, only the owner and managers can do that."
         },
         "enableFileOperationAudit": {
-          "title": "File operations",
-          "description": "Uploads, downloads, deletions and renames over SFTP."
+          "title": "Files",
+          "description": "Upload, download, delete and rename in the file manager"
         },
         "enableServerConnectionAudit": {
-          "title": "Server connections",
-          "description": "SSH, SFTP and Proxmox connections and disconnections."
+          "title": "Connections",
+          "description": "SSH, SFTP and Proxmox"
         },
         "enableIdentityManagementAudit": {
-          "title": "Identity management",
-          "description": "Creation, modification and deletion of identities."
+          "title": "Identities",
+          "description": "Add, change and delete"
         },
         "enableIdentityCredentialsAccessAudit": {
-          "title": "Password paste",
-          "description": "Use of the password paste action."
+          "title": "Pasted passwords",
+          "description": "Who used “Paste password”"
         },
         "enableServerManagementAudit": {
-          "title": "Server management",
-          "description": "Creation, modification and deletion of server configurations."
+          "title": "Servers",
+          "description": "Add, change and delete"
         },
         "enableFolderManagementAudit": {
-          "title": "Folder management",
-          "description": "Creation, modification and deletion of folders."
+          "title": "Folders",
+          "description": "Add, change and delete"
         },
         "enableScriptExecutionAudit": {
-          "title": "Script execution",
-          "description": "Execution of scripts and automation tasks."
+          "title": "Scripts",
+          "description": "Who ran which script where"
         },
         "allowSessionSharing": {
           "title": "Allow share links",
-          "description": "Members can share their sessions through a link."
+          "description": "Members can share their own sessions."
         },
         "allowWritableSharing": {
-          "title": "Allow typing through share links",
-          "description": "Viewers may be allowed to type; turned off, links are always read-only."
+          "title": "Allow typing",
+          "description": "When this is off, people with a link can only watch."
         },
         "shareMaxHours": {
-          "title": "Maximum link lifetime (hours)",
-          "description": "Links stop working after this time at the latest (1–168 hours)."
+          "title": "Links work for at most",
+          "description": "1 to 168 hours"
         }
       },
       "removeMember": "Remove member",
-      "acceptInvitation": "Accept invitation",
-      "declineInvitation": "Decline invitation",
-      "edit": "Edit organization",
+      "acceptInvitation": "Accept",
+      "declineInvitation": "Decline",
       "makeManager": "Make manager",
       "makeMember": "Make member",
-      "makeManagerFor": "Make {{name}} a manager",
-      "makeMemberFor": "Make {{name}} a member",
       "transferOwnership": "Transfer ownership",
-      "transferOwnershipTo": "Transfer the ownership to {{name}}",
-      "transferConfirm": "Make {{name}} the owner of this organization? You become a manager and can no longer delete it or change roles.",
-      "ownershipTransferred": "The ownership was transferred.",
+      "transferConfirm": "You become a manager. You can then no longer delete the organization or change roles.",
+      "ownershipTransferred": "Ownership transferred.",
       "transferFailed": "The ownership could not be transferred.",
-      "roleChanged": "The role was changed.",
+      "roleChanged": "Role changed.",
       "roleChangeFailed": "The role could not be changed.",
-      "removeMemberFor": "Remove {{name}}",
       "exportAudit": "Export audit log",
-      "exportAuditFor": "Export the audit log of {{name}}"
+      "empty": "No organizations yet",
+      "emptyHint": "An organization lets a team share servers, identities, snippets and scripts.",
+      "loadFailed": "The organizations could not be loaded.",
+      "membersLoadFailed": "The members could not be loaded.",
+      "invitationAccepted": "You are now a member.",
+      "invitationDeclined": "Invitation declined.",
+      "invitationFailed": "Your answer could not be saved.",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteConfirm": "Its servers, folders, identities, snippets, scripts and integrations are deleted, and all members lose access. This cannot be undone.",
+      "deleteAction": "Delete organization",
+      "deleted": "{{name}} deleted.",
+      "deleteFailed": "The organization could not be deleted.",
+      "leaveTitle": "Leave {{name}}?",
+      "leaveConfirm": "You lose access to its servers and identities. To come back, someone has to invite you again.",
+      "leaveAction": "Leave organization",
+      "left": "You left {{name}}.",
+      "leaveFailed": "You could not leave the organization.",
+      "transferTitle": "Make {{name}} the owner?",
+      "removeTitle": "Remove {{name}}?",
+      "removeConfirm": "{{name}} loses access to the servers and identities of this organization."
     },
     "users": {
-      "title": "{{count}} users",
-      "createNewUser": "Create new user",
-      "searchPlaceholder": "Search users...",
-      "twoFactorEnabled": "2FA enabled",
-      "twoFactorDisabled": "2FA disabled",
-      "noUsers": "No users found",
-      "noUsersDescription": "Create a new user to get started.",
-      "noSearchResults": "No users found",
-      "noSearchResultsDescription": "Try adjusting your search query.",
+      "createNewUser": "Add user",
+      "searchPlaceholder": "Search users…",
       "table": {
         "user": "User",
         "role": "Role",
-        "twoFactor": "2FA",
-        "actions": "User actions"
+        "twoFactor": "Two-factor"
       },
       "roles": {
-        "admin": "Admin",
+        "admin": "Administrator",
         "user": "User"
-      },
-      "contextMenu": {
-        "changePassword": "Change password",
-        "promoteToAdmin": "Promote to admin",
-        "demoteToUser": "Demote to user",
-        "deleteUser": "Delete user",
-        "loginAsUser": "Login as user",
-        "deleteConfirm": "This permanently deletes the user and all personal data. Organizations the user owns pass to a manager or the longest member; an organization only this user belongs to is deleted.",
-        "promoteConfirm": "This will promote the user to an admin.",
-        "demoteConfirm": "This will demote the user to a regular user.",
-        "loginAsConfirm": "Sign in as {{name}}? You work as this user until you return to your account. This is recorded in the audit log.",
-        "lockUser": "Lock account",
-        "unlockUser": "Unlock account",
-        "lockConfirm": "Lock {{name}}? The account is signed out everywhere and cannot sign in until it is unlocked. Its data is kept.",
-        "unlockConfirm": "Unlock {{name}}? The account can sign in again.",
-        "resetSecondFactor": "Reset two-factor authentication",
-        "resetSecondFactorConfirm": "Reset two-factor authentication of {{name}}? The authenticator app setup and all passkeys are removed; the user can set up new ones after signing in with the password."
       },
       "locked": "Locked",
       "passkeys_one": "{{count}} passkey",
       "passkeys_other": "{{count}} passkeys",
-      "messages": {
-        "locked": "{{name}} is locked.",
-        "unlocked": "{{name}} is unlocked.",
-        "secondFactorReset": "Two-factor authentication of {{name}} was reset."
-      },
       "sessions": {
         "title": "Signed-in devices",
-        "description": "Every browser signed in to this instance. Signing out a device ends its session; the user can sign in again unless the account is locked.",
-        "empty": "No one is signed in.",
-        "signedOut": "The device was signed out.",
-        "openedBy": "Opened by {{name}} with “Login as”",
-        "deletedAccount": "Deleted account"
+        "description": "Every browser that is signed in. A user who is signed out here can sign in again, unless the account is locked.",
+        "empty": "No one is signed in",
+        "signedOut": "Device signed out.",
+        "openedBy": "Opened by {{name}} with “Sign in as this user”",
+        "deletedAccount": "Deleted account",
+        "loadFailed": "The signed-in devices could not be loaded."
       },
       "tokens": {
         "title": "API tokens",
-        "description": "Tokens of all users. Revoking one stops it at once; locked accounts' tokens stop working too.",
-        "empty": "No one has created an API token."
+        "description": "The tokens of all users. Tokens of locked accounts do not work.",
+        "empty": "No API tokens yet",
+        "loadFailed": "The API tokens could not be loaded."
+      },
+      "count_one": "{{count}} user",
+      "count_other": "{{count}} users",
+      "loadFailed": "The users could not be loaded.",
+      "noMatch": "No users found",
+      "noMatchHint": "Try another name.",
+      "twoFactorOn": "On",
+      "twoFactorOff": "Off",
+      "actions": {
+        "setPassword": "Set password",
+        "promote": "Make administrator",
+        "demote": "Make normal user",
+        "resetTwoFactor": "Reset two-factor",
+        "lock": "Lock account",
+        "unlock": "Unlock account",
+        "signInAs": "Sign in as this user",
+        "delete": "Delete user"
+      },
+      "confirm": {
+        "promoteTitle": "Make {{name}} an administrator?",
+        "promote": "Administrators can manage all users, settings and backups.",
+        "demoteTitle": "Make {{name}} a normal user?",
+        "demote": "The account keeps its servers and identities but can no longer manage INFRA-W.",
+        "resetTwoFactorTitle": "Reset two-factor of {{name}}?",
+        "resetTwoFactor": "The authenticator app and all passkeys are removed. After signing in with the password, the user can set up new ones.",
+        "lockTitle": "Lock {{name}}?",
+        "lock": "The user is signed out everywhere and cannot sign in until you unlock the account. All data stays.",
+        "unlockTitle": "Unlock {{name}}?",
+        "unlock": "The user can sign in again.",
+        "signInAsTitle": "Sign in as {{name}}?",
+        "signInAs": "You work as this user until you return to your account. The audit log records it.",
+        "deleteTitle": "Delete {{name}}?",
+        "delete": "The account and all personal servers, identities and snippets are deleted. Organizations this user owns pass to a manager or the longest member; one without other members is deleted. This cannot be undone."
+      },
+      "messages": {
+        "promote": "{{name}} is now an administrator.",
+        "demote": "{{name}} is now a normal user.",
+        "resetTwoFactor": "Two-factor of {{name}} was reset.",
+        "lock": "{{name}} is locked.",
+        "unlock": "{{name}} is unlocked.",
+        "delete": "{{name}} was deleted."
       }
     },
-    "userDialog": {
-      "title": "Create new user",
-      "firstName": "First name",
-      "lastName": "Last name",
-      "username": "Username",
-      "password": "Password",
-      "firstNamePlaceholder": "First name",
-      "lastNamePlaceholder": "Last name",
-      "usernamePlaceholder": "Username",
-      "passwordPlaceholder": "Password",
-      "create": "Create",
-      "errorOccurred": "An error occurred"
-    },
     "sessions": {
-      "lastActivity": "Last activity: {{date}} from {{ip}}",
-      "currentSession": "Current session",
-      "logout": "Sign out",
-      "revoke": "Sign out",
+      "lastActivity": "Last active {{date}} from {{ip}}",
+      "currentSession": "This device",
       "browserOn": "{{browser}} {{version}} on {{os}} {{osVersion}}",
-      "signedIn": "Signed in: {{date}}",
+      "signedIn": "Signed in {{date}}",
       "signOutOthers": "Sign out all other devices",
       "othersSignedOut_one": "{{count}} other device signed out.",
-      "othersSignedOut_other": "{{count}} other devices signed out."
+      "othersSignedOut_other": "{{count}} other devices signed out.",
+      "signOut": "Sign out",
+      "signOutOthersTitle": "Sign out all other devices?",
+      "signOutOthersConfirm": "Only this browser stays signed in.",
+      "loadFailed": "The signed-in devices could not be loaded."
     },
     "keymaps": {
       "resetAll": "Reset all",
       "actions": {
         "search": {
-          "title": "Search",
-          "description": "Open the search input"
+          "title": "Search servers",
+          "description": "Jumps to the search above the server list"
         },
         "quickaction": {
-          "title": "Quick action",
-          "description": "Open the quick action menu"
+          "title": "Quick search",
+          "description": "Finds servers, snippets and pages from anywhere"
         },
         "snippets": {
           "title": "Snippets",
-          "description": "Open the snippets dialog"
+          "description": "Opens the snippets in a terminal"
         },
         "keyboardshortcuts": {
-          "title": "Keyboard shortcuts",
-          "description": "Open the keyboard shortcuts menu"
+          "title": "Send key combination",
+          "description": "For keys the browser keeps to itself, on a remote desktop"
         },
         "broadcast": {
-          "title": "Broadcast mode",
-          "description": "Toggle broadcast mode when using split view"
+          "title": "Type in all terminals",
+          "description": "In split view, sends what you type to every terminal"
         },
         "copy": {
           "title": "Copy",
-          "description": "Copy selected text to clipboard"
+          "description": "Copies the selected text in a terminal"
         },
         "fullscreen": {
           "title": "Full screen",
-          "description": "Toggle full-screen mode"
+          "description": "Shows only the session"
         }
       },
       "recorder": {
         "pressKeys": "Press keys… (Esc to cancel)",
-        "save": "Save",
-        "cancel": "Cancel",
-        "reset": "Reset"
+        "reset": "Reset shortcut: {{name}}",
+        "change": "Change shortcut: {{name}}"
       },
       "messages": {
-        "updateSuccess": "Keybind updated successfully",
-        "updateFailed": "Failed to update keybind",
-        "resetSuccess": "Keybind reset to default",
-        "resetFailed": "Failed to reset keybind",
-        "resetAllSuccess": "All keybinds reset to defaults",
-        "resetAllFailed": "Failed to reset keybinds"
+        "updateSuccess": "Shortcut changed.",
+        "updateFailed": "The shortcut could not be changed.",
+        "resetSuccess": "Shortcut reset.",
+        "resetFailed": "The shortcut could not be reset.",
+        "resetAllSuccess": "All shortcuts reset.",
+        "resetAllFailed": "The shortcuts could not be reset.",
+        "loadFailed": "The shortcuts could not be loaded."
       },
-      "enable": "Enable {{name}}"
+      "resetAllTitle": "Reset all shortcuts?",
+      "resetAllConfirm": "Every shortcut gets its original keys back."
     },
     "terminal": {
-      "title": "Terminal",
       "font": {
-        "title": "Font",
-        "description": "Customize the font family and size for your terminal.",
-        "fontFamily": "Font family",
+        "fontFamily": "Font",
         "fontSize": "Font size"
       },
       "cursor": {
-        "title": "Cursor",
-        "description": "Customize the appearance and behavior of your terminal cursor.",
-        "cursorStyle": "Cursor style",
-        "cursorBlinking": "Cursor blinking",
-        "enabled": "Enabled",
-        "disabled": "Disabled",
+        "cursorStyle": "Cursor",
+        "cursorBlinking": "Blinking cursor",
         "styles": {
           "block": "Block",
           "underline": "Underline",
@@ -965,8 +916,7 @@
         }
       },
       "theme": {
-        "title": "Theme",
-        "description": "Choose a color theme for your terminal.",
+        "title": "Colors",
         "default": "Default"
       },
       "preview": {
@@ -975,131 +925,108 @@
     },
     "fileManager": {
       "defaultView": {
-        "title": "Default view mode",
-        "description": "Choose the default layout when opening the file manager.",
-        "list": "List view",
-        "grid": "Grid view"
+        "title": "Show files as",
+        "list": "List",
+        "grid": "Grid"
       },
       "thumbnails": {
-        "title": "Image thumbnails",
-        "description": "Show image thumbnails in grid view. This uses additional bandwidth to generate previews."
+        "title": "Preview pictures",
+        "description": "Shows small pictures in the grid. The server has to load every image for that."
       },
       "hiddenFiles": {
         "title": "Hidden files",
-        "description": "Control visibility of hidden files and folders (names starting with a dot)."
+        "description": "Files and folders whose name starts with a dot"
       },
       "deleteConfirmation": {
-        "title": "Delete confirmation",
-        "description": "Require confirmation before deleting files and folders."
+        "title": "Ask before deleting",
+        "description": "When this is off, files are gone with one click."
       },
       "dragDropAction": {
-        "title": "Drag & drop action",
-        "description": "Default action when dragging files to a new location.",
+        "title": "When dragging files",
+        "description": "What happens when you drop files on another folder",
         "move": "Move",
         "copy": "Copy",
         "ask": "Ask"
       }
     },
     "authentication": {
-      "internalProviderName": "Internal authentication",
-      "addProvider": "Add provider",
+      "internalProviderName": "Username and password",
+      "addProvider": "Add OpenID",
       "addLdapProvider": "Add LDAP",
-      "system": "System",
-      "systemDescription": "Username and password authentication",
-      "deleteConfirm": "This will permanently delete this authentication provider.",
+      "system": "Built in",
+      "systemDescription": "Accounts that INFRA-W manages itself",
+      "deleteConfirm": "Users can no longer sign in this way. Their accounts and data stay.",
       "errors": {
-        "deleteProvider": "Error deleting provider",
-        "toggleProvider": "Error toggling provider"
+        "deleteProvider": "It could not be deleted.",
+        "toggleProvider": "It could not be turned on or off.",
+        "loadProviders": "The ways to sign in could not be loaded."
       },
       "providerDialog": {
-        "createTitle": "Add authentication provider",
-        "editTitle": "Edit authentication provider",
         "fields": {
-          "displayName": "Display name",
-          "displayNamePlaceholder": "e.g. Company SSO",
-          "issuerUrl": "Issuer URL",
-          "issuerUrlPlaceholder": "https://auth.company.com",
           "clientId": "Client ID",
-          "clientIdPlaceholder": "Client ID",
           "clientSecret": "Client secret",
-          "clientSecretPlaceholder": "Client secret",
-          "clientSecretPlaceholderEdit": "Leave blank to keep existing",
-          "redirectUri": "Redirect URI",
-          "redirectUriPlaceholder": "https://your-domain.com/api/oidc/callback",
+          "redirectUri": "Redirect address",
           "scope": "Scope",
-          "scopePlaceholder": "openid profile",
-          "usernameAttribute": "Username attribute",
-          "usernameAttributePlaceholder": "preferred_username",
-          "firstNameAttribute": "First name attribute",
-          "firstNameAttributePlaceholder": "given_name",
-          "lastNameAttribute": "Last name attribute",
-          "lastNameAttributePlaceholder": "family_name",
-          "groupsClaim": "Groups claim",
-          "groupsClaimPlaceholder": "groups",
-          "adminGroups": "Administrator groups (one per line)",
-          "adminGroupsPlaceholder": "infra-admins",
-          "organizationGroups": "Organizations by group",
+          "usernameAttribute": "Username",
+          "firstNameAttribute": "First name",
+          "lastNameAttribute": "Last name",
+          "groupsClaim": "Field with the groups",
+          "adminGroups": "Administrators",
+          "organizationGroups": "Organizations",
           "mappingGroup": "Group",
           "removeMapping": "Remove mapping",
-          "addMapping": "Add mapping"
+          "addMapping": "Add mapping",
+          "name": "Name",
+          "nameHint": "Shown on the button of the sign-in page",
+          "issuer": "Address (issuer)",
+          "redirectUriHint": "Enter the same address in your sign-in service.",
+          "groupsClaimHint": "Leave empty to ignore groups.",
+          "adminGroupsHint": "One group per line. Members become administrators, all others normal users. When this is empty, INFRA-W does not change roles.",
+          "organizationGroupsHint": "Members of a group join the organization. INFRA-W never removes them again."
         },
-        "advanced": {
-          "show": "Show advanced settings",
-          "hide": "Hide advanced settings"
+        "add": "Add OpenID",
+        "saveFailed": "It could not be saved.",
+        "pages": {
+          "provider": "Service",
+          "users": "Users",
+          "groups": "Groups"
         },
-        "actions": {
-          "addProvider": "Add provider",
-          "saveChanges": "Save changes"
-        },
-        "messages": {
-          "saveFailed": "Failed to save provider"
-        },
-        "groups": {
-          "title": "Group mapping",
-          "description": "Reads the user's groups from a token claim at every sign-in. Admin groups decide the role (without any, the role is not changed); organization groups add the user to organizations but never remove them. Add the scope that provides the claim (often “groups”)."
-        }
+        "usersDescription": "Which fields INFRA-W reads when it creates an account. The defaults fit most services.",
+        "groupsDescription": "INFRA-W reads the groups at every sign-in. The scope must include them, often it is called “groups”."
       },
       "ldapDialog": {
-        "createTitle": "Add LDAP provider",
-        "editTitle": "Edit LDAP provider",
         "fields": {
-          "displayName": "Display name",
-          "displayNamePlaceholder": "e.g. Company LDAP",
-          "host": "Host",
-          "hostPlaceholder": "ldap.company.com",
-          "port": "Port",
-          "bindDN": "Bind identity (DN or UPN)",
-          "bindDNPlaceholder": "cn=admin,dc=company,dc=com",
-          "bindPassword": "Bind password",
-          "bindPasswordPlaceholder": "Bind password",
-          "bindPasswordPlaceholderEdit": "Leave blank to keep existing",
-          "baseDN": "Base DN",
-          "baseDNPlaceholder": "dc=company,dc=com",
-          "userSearchFilter": "User search filter",
-          "userSearchFilterPlaceholder": "(uid={{username}}) or (sAMAccountName={{username}})",
-          "useTLS": "Use TLS/SSL",
-          "usernameAttribute": "Username attribute",
-          "usernameAttributePlaceholder": "uid",
-          "emailAttribute": "Email attribute",
-          "emailAttributePlaceholder": "mail",
-          "firstNameAttribute": "First name attribute",
-          "firstNameAttributePlaceholder": "givenName",
-          "lastNameAttribute": "Last name attribute",
-          "lastNameAttributePlaceholder": "sn",
+          "bindDN": "Read with account",
+          "bindPassword": "Password of this account",
+          "baseDN": "Search users in",
+          "userSearchFilter": "Filter",
+          "useTLS": "Encrypt the connection",
           "organizations": "Organizations",
-          "organizationsPlaceholder": "Select organizations",
-          "adminGroupDNs": "Admin group DNs",
-          "adminGroupDNsPlaceholder": "One DN per line, e.g. cn=admins,ou=groups,dc=company,dc=com",
-          "groupSearchBaseDN": "Group search base DN",
-          "groupSearchBaseDNPlaceholder": "ou=groups,dc=company,dc=com",
-          "groupSearchFilter": "Group search filter",
-          "groupSearchFilterPlaceholder": "(member={{dn}})",
-          "groupNameAttribute": "Group name attribute",
-          "groupNameAttributePlaceholder": "cn",
-          "groupMemberAttribute": "Group member attribute",
-          "groupMemberAttributePlaceholder": "member",
-          "connectionTimeoutMs": "Connection timeout (ms)",
-          "searchTimeoutMs": "Search timeout (ms)"
+          "adminGroupDNs": "Administrators",
+          "groupSearchBaseDN": "Search groups in",
+          "groupSearchFilter": "Group filter",
+          "groupNameAttribute": "Field with the group name",
+          "groupMemberAttribute": "Field with the members",
+          "connectionTimeoutMs": "Wait for the connection",
+          "searchTimeoutMs": "Wait for a search",
+          "name": "Name",
+          "nameHint": "Shown in the list of sign-in methods",
+          "server": "Server",
+          "useTLSHint": "LDAPS, normally on port 636. INFRA-W must know the certificate authority.",
+          "bindDNHint": "An account that may only read the directory",
+          "baseDNHint": "Base DN",
+          "userSearchFilterHint": "{{username}} stands for the name entered.",
+          "usernameAttr": "Username",
+          "emailAttr": "Email",
+          "firstNameAttr": "First name",
+          "lastNameAttr": "Last name",
+          "organizationsHint": "Everyone who signs in this way joins them.",
+          "noOrganization": "None",
+          "adminGroupDNsHint": "One group DN per line. Members become administrators.",
+          "groupSearchBaseDNHint": "Leave empty to use the base DN.",
+          "groupSearchFilterHint": "{{dn}} stands for the DN of the user.",
+          "connectionTimeoutMsHint": "In milliseconds",
+          "searchTimeoutMsHint": "In milliseconds"
         },
         "summary": {
           "organizations_one": "{{count}} organization linked",
@@ -1107,158 +1034,106 @@
           "adminGroups_one": "{{count}} admin group",
           "adminGroups_other": "{{count}} admin groups"
         },
-        "advanced": {
-          "show": "Show advanced settings",
-          "hide": "Hide advanced settings"
-        },
-        "actions": {
-          "addProvider": "Add provider",
-          "saveChanges": "Save changes",
-          "testConnection": "Test connection",
-          "testing": "Testing...",
-          "testUsers": "Test users",
-          "testingUsers": "Testing Users..."
-        },
-        "messages": {
-          "saveFailed": "Failed to save provider",
-          "saveFirst": "Save the provider first to test the connection",
-          "testSuccess": "Connection test successful",
-          "testFailed": "Connection test failed",
-          "testUsersSuccess": "User discovery test completed",
-          "testUsersFailed": "User discovery test failed"
-        },
-        "diagnostics": {
-          "connectionTitle": "Connection diagnostics",
-          "usersTitle": "User discovery diagnostics",
-          "host": "Host",
-          "port": "Port",
-          "tls": "TLS",
-          "baseDN": "Base DN",
-          "bindDN": "Bind DN",
-          "durationMs": "Duration (ms)",
-          "searchProbe": "Search probe",
-          "searchSampleCount": "Search sample count",
-          "rawEntries": "Raw entries",
-          "usersFound": "Users found",
-          "adminCandidates": "Admin candidates",
-          "limit": "Limit",
-          "matchedUsers": "Matched users",
-          "adminUsers": "Users marked as admin",
-          "noUsers": "No users found",
-          "noAdminUsers": "No admin candidates found",
-          "success": "Success",
-          "failed": "Failed",
-          "notRun": "Not run",
-          "enabled": "Enabled",
-          "disabled": "Disabled"
-        },
         "preset": {
-          "title": "Start with a directory preset",
-          "description": "Apply a starting configuration, then adapt the server and bind identity to your directory.",
+          "title": "Start with a template",
+          "description": "Fills in the usual values for your directory.",
+          "domain": "Domain",
+          "apply": "Fill in",
+          "invalidDomain": "Enter a domain such as corp.example.com."
+        },
+        "add": "Add LDAP",
+        "activation": "It stays off until you turn it on in the list. Test the connection first.",
+        "testUsers": "Test users",
+        "saveFailed": "It could not be saved.",
+        "pages": {
           "directory": "Directory",
-          "domain": "Directory domain",
-          "apply": "Apply defaults",
-          "help": "Both presets use LDAPS (636). Create a dedicated read-only service account, enter its password, and trust your directory CA on the INFRA-W server. Administrator groups stay empty until you assign them.",
-          "activation": "New providers are saved disabled. Test the connection, review user and administrator mappings, then enable the provider in Authentication.",
-          "invalidDomain": "Enter a directory domain such as corp.example.com."
+          "users": "Users",
+          "groups": "Groups",
+          "advanced": "Advanced",
+          "result": "Test result"
+        },
+        "result": {
+          "connectionWorks": "The connection works.",
+          "connectionFailed": "The connection does not work.",
+          "usersRead": "The users were read.",
+          "server": "Server",
+          "tls": "Encrypted",
+          "on": "Yes",
+          "off": "No",
+          "bindDN": "Account",
+          "baseDN": "Base DN",
+          "search": "Test search",
+          "searchWorks_one": "Works, {{count}} entry found",
+          "searchWorks_other": "Works, {{count}} entries found",
+          "searchFailed": "Does not work",
+          "searchNotRun": "Not run",
+          "duration": "Took",
+          "users": "Users ({{count}})",
+          "noUsers": "No users found. Check the base DN and the filter.",
+          "administrators": "Administrators ({{count}})",
+          "noAdministrators": "None of them is an administrator."
         }
       },
-      "editProvider": "Edit provider",
-      "deleteProvider": "Delete provider",
-      "enableProvider": "Enable {{name}}",
-      "providers": "Sign-in methods",
+      "deleteProvider": "Delete",
+      "providers": "Ways to sign in",
       "sessions": {
-        "title": "Sign-in sessions",
-        "description": "Users are signed out after a period without activity and after a maximum session age. Changes apply within a minute.",
-        "sessionIdleHours": "Sign out after inactivity",
-        "sessionIdleHoursDescription": "Working in a terminal, a remote desktop or the file manager counts as activity.",
-        "sessionMaxDays": "Maximum session age",
-        "sessionMaxDaysDescription": "Users sign in again after this time, even when they are active.",
-        "hours": "hours",
-        "days": "days",
-        "save": "Save",
-        "saved": "Sign-in session settings saved.",
-        "loadFailed": "Could not load the sign-in session settings.",
-        "saveFailed": "Could not save the sign-in session settings."
-      }
+        "title": "How long users stay signed in",
+        "description": "Changes take effect within a minute.",
+        "sessionIdleHours": "Sign out after a break of",
+        "sessionIdleHoursDescription": "An open terminal, remote desktop or file manager counts as activity.",
+        "sessionMaxDays": "Sign out after at most",
+        "sessionMaxDaysDescription": "Also applies to users who are active all the time.",
+        "saved": "Saved.",
+        "loadFailed": "These settings could not be loaded.",
+        "saveFailed": "These settings could not be saved."
+      },
+      "switchTitle": "Turn on {{name}}?",
+      "switchConfirm": "This turns off: {{others}}. Only one of them can be on. Make sure an administrator can sign in with {{name}}.",
+      "switchAction": "Turn on"
     },
     "monitoring": {
-      "loading": "Loading monitoring settings...",
-      "saveSettings": "Save settings",
-      "saveSuccess": "Monitoring settings saved successfully",
       "seconds": "seconds",
-      "statusChecker": {
-        "enable": {
-          "title": "Enable status checker",
-          "description": "Automatically check if servers are online or offline. When disabled, all servers will be marked as online."
-        },
-        "interval": {
-          "title": "Check interval",
-          "description": "How often to check server status (10-300 seconds)"
-        }
-      },
-      "errors": {
-        "loadSettings": "Failed to load monitoring settings",
-        "saveSettings": "Failed to save monitoring settings"
-      }
+      "enabled": "Check servers",
+      "enabledDescription": "When this is off, every server counts as online.",
+      "interval": "Every",
+      "intervalDescription": "10 to 300 seconds",
+      "saved": "Saved.",
+      "saveFailed": "These settings could not be saved.",
+      "loadFailed": "These settings could not be loaded."
     },
     "identities": {
-      "createIdentity": "Create identity",
+      "createIdentity": "Add identity",
       "personal": "Personal",
       "noUsername": "No username",
       "sshKey": "SSH key",
       "password": "Password",
       "passbolt": "Passbolt",
-      "editIdentity": "Edit identity",
       "deleteIdentity": "Delete identity",
-      "noIdentitiesDescription": "Create your first identity to get started with server connections",
-      "noSharedIdentities": "This organization has no shared identities yet. Its owner and managers can add them.",
-      "deleteConfirm": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone and will remove this identity from all servers that use it.",
-      "deleteSuccess": "Identity deleted successfully",
-      "deleteError": "Failed to delete identity",
+      "deleteConfirm": "It is removed from every server that uses it. This cannot be undone.",
+      "deleteSuccess": "Identity deleted.",
       "dialog": {
-        "createTitle": "Create new identity",
-        "editTitle": "Edit identity",
         "fields": {
-          "name": "Identity name",
-          "namePlaceholder": "Enter identity name",
-          "username": "Username",
-          "usernamePlaceholder": "Username (optional)",
-          "authType": "Authentication type",
-          "password": "Password",
-          "passwordPlaceholder": "Enter password",
-          "passwordPlaceholderEdit": "Leave blank to keep current password",
-          "sshKey": "SSH private key",
-          "passphrase": "Passphrase (optional)",
-          "passphrasePlaceholder": "Enter passphrase (optional)",
-          "passphrasePlaceholderEdit": "Leave blank to keep current passphrase",
-          "passboltEntry": "Passbolt entry",
-          "passboltEntryPlaceholder": "Address or ID of the entry in Passbolt"
-        },
-        "authTypes": {
-          "password": "Password",
-          "ssh": "SSH key",
-          "passbolt": "Password from Passbolt"
-        },
-        "actions": {
-          "cancel": "Cancel",
-          "create": "Create identity",
-          "update": "Update identity"
+          "passboltEntry": "Entry in Passbolt",
+          "passboltEntryHint": "Paste the address or ID of the entry."
         },
         "messages": {
-          "nameRequired": "Identity name is required",
-          "passwordRequired": "Password is required",
-          "sshKeyRequired": "SSH key is required",
-          "passboltEntryRequired": "Enter the address or ID of the Passbolt entry",
-          "createSuccess": "Identity created successfully",
-          "updateSuccess": "Identity updated successfully",
-          "createFailed": "Failed to create identity",
-          "updateFailed": "Failed to update identity"
+          "nameRequired": "Enter a name.",
+          "passwordRequired": "Enter a password.",
+          "sshKeyRequired": "Choose a key file.",
+          "passboltEntryRequired": "Enter the address or ID of the Passbolt entry.",
+          "createSuccess": "Identity added.",
+          "updateSuccess": "Identity saved.",
+          "usernameRequired": "Enter a username.",
+          "saveFailed": "The identity could not be saved."
         }
-      }
+      },
+      "empty": "No identities yet",
+      "emptyHint": "An identity is a user name with a password or key. You pick one when you add a server.",
+      "emptyMemberHint": "The owner and the managers of this organization can add them.",
+      "deleteFailed": "The identity could not be deleted."
     },
     "vault": {
-      "description": "The vault encrypts your personal identities with a key that INFRA-W does not keep. You unlock it once per sign-in; without that, neither an administrator nor a copy of the database can read your passwords and keys. Identities of organizations are not affected.",
+      "description": "Without your passphrase, neither an administrator nor someone with a copy of the database can read your passwords and keys. You unlock the vault once after signing in. Identities of organizations are not in it.",
       "status": "Status",
       "state": {
         "off": "Off",
@@ -1268,16 +1143,16 @@
       "setUp": "Set up vault",
       "unlock": "Unlock",
       "lock": "Lock now",
-      "offHint": "Not set up. Your personal credentials are encrypted with the server key only.",
+      "offHint": "Your personal identities are encrypted with the key of the server only.",
       "needsHttps": "The vault needs HTTPS. Open INFRA-W over its HTTPS address to set it up.",
       "passphrase": "Recovery passphrase",
-      "passphraseHint": "Unlocks the vault on any device and browser.",
+      "passphraseHint": "Unlocks the vault on every device.",
       "changePassphrase": "Change",
       "passbolt": {
         "title": "Passbolt",
-        "description": "Identities can take their password from Passbolt instead of storing it here. INFRA-W signs in to Passbolt as you, with your Passbolt key kept in this vault, and reads only the entries that identities point to.",
+        "description": "Identities can take their password from Passbolt instead of storing it here. INFRA-W reads only the entries your identities use.",
         "server": "Passbolt server",
-        "serverDescription": "Address of the Passbolt that users of this INFRA-W can link. Only administrators see this.",
+        "serverDescription": "Users of this INFRA-W can link their account there. Only administrators see this setting.",
         "fingerprint": "Server key {{fingerprint}}. Compare it with the fingerprint Passbolt shows.",
         "serverSaved": "Passbolt server saved.",
         "serverRemoved": "Passbolt server removed.",
@@ -1297,169 +1172,155 @@
           "userIdHint": "In Passbolt under Users, select yourself: the address ends with your ID.",
           "privateKey": "Private key file",
           "privateKeyHint": "In Passbolt: Profile → Keys inspector → Private.",
-          "passphrase": "Passphrase of the key",
-          "submit": "Link"
-        }
+          "passphrase": "Passphrase of the key"
+        },
+        "serverSaveFailed": "The Passbolt server could not be saved.",
+        "serverLoadFailed": "The Passbolt server could not be loaded.",
+        "unlinkTitle": "Unlink your Passbolt account?",
+        "unlinkConfirm": "Identities with a password from Passbolt stop working until you link the account again."
       },
       "passkeys": "Passkeys",
-      "passkeysDescription": "A passkey that unlocks the vault opens it with your fingerprint, also in the same step when you sign in with it.",
+      "passkeysDescription": "A passkey can unlock the vault, also in the same step in which you sign in with it.",
       "passkeyUnlocks": "Unlocks the vault",
-      "passkeySignInOnly": "Sign-in only",
+      "passkeySignInOnly": "Only for signing in",
       "usePasskey": "Use to unlock",
       "stopPasskey": "Stop unlocking",
-      "noPasskeys": "No passkeys yet. Add one under Account to unlock with your fingerprint.",
+      "noPasskeys": "No passkeys yet",
       "removeTitle": "Remove the vault",
       "disable": "Turn off vault",
-      "disableDescription": "Your personal credentials go back under the server key and a linked Passbolt account is unlinked. The vault has to be unlocked.",
+      "disableDescription": "Your identities are encrypted with the key of the server again, and Passbolt is unlinked. The vault has to be unlocked.",
       "reset": "Reset vault",
-      "resetDescription": "For a lost passphrase. The vault and the passwords and keys stored in it are deleted; your identities stay and need their secrets again.",
-      "disableConfirm": "Turn off the vault? Your personal credentials will be encrypted with the server key only.",
-      "resetConfirm": "Reset the vault? The passwords and keys of all your personal identities are deleted and cannot be restored.",
+      "resetDescription": "If you have lost the passphrase. The passwords and keys in the vault are deleted.",
+      "disableConfirm": "Your personal identities are then encrypted with the key of the server only. Your Passbolt account is unlinked.",
+      "resetConfirm": "The passwords and keys of all your personal identities are deleted. The identities stay, and you enter their passwords again. This cannot be undone.",
       "enabled": "The vault is set up and unlocked.",
-      "passphraseChanged": "The recovery passphrase was changed.",
+      "passphraseChanged": "Passphrase changed.",
       "passkeyAdded": "This passkey now unlocks the vault.",
       "passkeyRemoved": "This passkey no longer unlocks the vault.",
       "passkeyUnsupported": "This passkey cannot unlock a vault. Passkeys kept in iCloud Keychain or Google Password Manager can.",
-      "disabled": "The vault was turned off.",
-      "resetDone": "The vault was reset."
+      "disabled": "Vault turned off.",
+      "resetDone": "Vault reset.",
+      "noPasskeysHint": "Add one under Account to unlock the vault with your fingerprint.",
+      "disableTitle": "Turn off the vault?",
+      "resetTitle": "Reset the vault?"
     },
     "integrations": {
-      "empty": "No integrations configured yet.",
-      "lastSync": "Last sync",
-      "lastMessage": "Last message",
-      "confirmDelete": "Are you sure you want to delete integration \"{{name}}\"?",
-      "actions": {
-        "edit": "Edit",
-        "test": "Test",
-        "sync": "Sync now",
-        "delete": "Delete",
-        "addProxmox": "Add Proxmox",
-        "addNetbox": "Add NetBox"
-      },
-      "messages": {
-        "deleted": "Integration deleted successfully",
-        "actionSuccess": "Integration action completed successfully"
-      },
-      "errors": {
-        "loadFailed": "Failed to load integrations",
-        "actionFailed": "Integration action failed",
-        "deleteFailed": "Failed to delete integration"
-      }
+      "empty": "No integrations yet",
+      "lastSync": "Last sync {{date}}",
+      "emptyHint": "Connect NetBox or Proxmox, and their servers appear in your inventory.",
+      "loadFailed": "The integrations could not be loaded.",
+      "syncNow": "Sync now",
+      "neverSynced": "Not synced yet",
+      "syncDone": "{{name}} is up to date.",
+      "testDone": "The connection to {{name}} works.",
+      "syncFailed": "{{name}} could not be synced.",
+      "testFailed": "The connection to {{name}} does not work.",
+      "delete": "Delete integration",
+      "deleteNetboxConfirm": "Its servers stay in the inventory but are no longer updated.",
+      "deleteProxmoxConfirm": "Its servers and folders disappear from the inventory. Nothing changes on Proxmox.",
+      "deleted": "{{name}} deleted.",
+      "deleteFailed": "{{name}} could not be deleted."
     },
     "backup": {
-      "loading": "Loading storage settings...",
       "storage": {
         "title": "Storage",
-        "description": "View disk usage for your INFRA-W data.",
         "database": "Database",
         "recordings": "Recordings",
         "logs": "Logs",
         "total": "Total",
-        "browse": "Browse files"
+        "browse": "Show files: {{name}}",
+        "download": "Download {{name}}"
       },
-      "backupsSection": {
-        "title": "Backups",
-        "description": "Configure backup providers and schedule automatic backups."
-      },
-      "addProvider": "Add provider",
-      "editProvider": "Edit provider",
-      "providerName": "Provider name",
-      "providerNamePlaceholder": "My backup",
+      "addProvider": "Add backup location",
+      "providerName": "Name",
       "providerType": "Type",
       "providerTypes": {
-        "local": "Local",
+        "local": "Folder on the server",
         "smb": "SMB share",
         "webdav": "WebDAV"
       },
-      "localPath": "Backup path",
-      "localPathPlaceholder": "/path/to/backups",
+      "localPath": "Folder on the INFRA-W server",
       "smbShare": "SMB share",
-      "smbSharePlaceholder": "\\\\server\\share",
-      "smbFolder": "Folder (optional)",
-      "smbFolderPlaceholder": "backups",
-      "smbUsername": "Username",
-      "smbUsernamePlaceholder": "user",
-      "smbPassword": "Password",
-      "smbPasswordPlaceholder": "password",
       "smbDomain": "Domain (optional)",
-      "smbDomainPlaceholder": "WORKGROUP",
       "webdavUrl": "Server URL",
-      "webdavUrlPlaceholder": "https://cloud.example.com/remote.php/dav/files/user",
-      "webdavFolder": "Folder (optional)",
-      "webdavFolderPlaceholder": "backups",
-      "webdavUsername": "Username",
-      "webdavUsernamePlaceholder": "user",
-      "webdavPassword": "Password",
-      "webdavPasswordPlaceholder": "password",
-      "passwordUnchanged": "Leave empty to keep current",
       "schedule": {
         "title": "Automatic backup",
-        "disabled": "Disabled",
         "hourly": "Every hour",
         "every6h": "Every 6 hours",
         "every12h": "Every 12 hours",
         "daily": "Daily",
-        "weekly": "Weekly"
+        "weekly": "Weekly",
+        "interval": "How often",
+        "off": "Off"
       },
       "retention": {
-        "title": "Retention policy"
+        "title": "Keep",
+        "description": "Older automatic backups are deleted.",
+        "backups_one": "the last backup",
+        "backups_other": "the last {{count}} backups"
       },
-      "backups": "backups",
-      "includes": {
-        "title": "Include in backups",
-        "database": "Database",
-        "recordings": "Recordings",
-        "logs": "Logs"
-      },
-      "providers": "Providers",
-      "saveSettings": "Save settings",
-      "noProvidersDescription": "Add a backup provider to start creating backups.",
-      "backupList": "Backups - {{name}}",
-      "loadingBackups": "Loading backups...",
-      "noBackups": "No backups found",
-      "restoreConfirm": "Are you sure you want to restore \"{{name}}\"? This will overwrite your current data and restart the server.",
-      "deleteProviderConfirm": "Are you sure you want to delete \"{{name}}\"? This will not delete existing backups.",
-      "providerCreated": "Backup provider created",
-      "providerUpdated": "Backup provider updated",
-      "providerDeleted": "Backup provider deleted",
-      "backupCreated": "Backup created successfully",
-      "restoreStarted": "Restore started, server will restart",
-      "saveSuccess": "Settings saved successfully",
+      "providers": "Backup locations",
+      "backupList": "Backups in {{name}}",
+      "noBackups": "No backups here yet",
+      "restoreConfirm": "Everything that is in INFRA-W now is replaced by this backup. The server restarts and all sessions end.",
+      "deleteProviderConfirm": "INFRA-W no longer saves backups there. The backups that are already there stay.",
+      "providerCreated": "{{name}} added.",
+      "providerUpdated": "{{name}} saved.",
+      "providerDeleted": "{{name}} deleted. The backups in it are still there.",
+      "backupCreated": "Backup saved to {{name}}.",
+      "restoreStarted": "Restoring the backup. INFRA-W restarts now.",
       "errors": {
-        "loadFailed": "Failed to load backup settings",
-        "saveFailed": "Failed to save settings",
-        "deleteFailed": "Failed to delete",
-        "backupFailed": "Failed to create backup",
-        "loadBackupsFailed": "Failed to load backups",
-        "restoreFailed": "Failed to restore backup",
-        "nameRequired": "Provider name is required"
+        "loadFailed": "The backup settings could not be loaded.",
+        "saveFailed": "The backup settings could not be saved.",
+        "deleteFailed": "The backup location could not be deleted.",
+        "backupFailed": "The backup did not work.",
+        "loadBackupsFailed": "The backups could not be loaded.",
+        "restoreFailed": "The backup could not be restored.",
+        "providerSaveFailed": "The backup location could not be saved.",
+        "loadStorageFailed": "The storage use could not be loaded.",
+        "loadFilesFailed": "The files could not be loaded.",
+        "deleteFileFailed": "The file could not be deleted."
       },
-      "noFiles": "No files found",
-      "createBackup": "Create backup now",
-      "deleteProvider": "Delete provider",
-      "confirmDeleteFile": "Delete \"{{name}}\"? This cannot be undone."
+      "noFiles": "No files",
+      "deleteProvider": "Delete location",
+      "saved": "Backup settings saved.",
+      "deleteFile": "Delete file",
+      "includes": "Included",
+      "noProviders": "No backup location yet",
+      "noProvidersHint": "Backups need a folder, an SMB share or a WebDAV address to go to.",
+      "folder": "Folder (optional)",
+      "username": "Username",
+      "password": "Password",
+      "backUpNow": "Back up now",
+      "restoreTitle": "Restore the backup from {{date}}?",
+      "restoreAction": "Restore backup"
     },
     "preferences": {
       "themeLabel": "Theme",
-      "appearanceDescription": "Choose a light or dark workspace. SSH console colors are configured separately.",
-      "themeAuto": "System",
-      "themeLight": "Light",
-      "themeDark": "Dark",
-      "themeOled": "Black",
+      "appearanceDescription": "You set the colors of the terminal under Terminal.",
       "language": "Language",
-      "languageDescription": "Select your preferred language for the interface.",
       "sessionSynchronization": "Open sessions",
-      "sessionSyncAcrossDevices": "Across devices",
-      "sessionSyncSameBrowser": "Same browser",
-      "sessionSyncSameTab": "Same tab",
-      "sessionSyncAcrossDevicesDesc": "Your open sessions appear on every device you sign in to.",
-      "sessionSyncSameBrowserDesc": "Your open sessions are shared between tabs in this browser.",
-      "sessionSyncSameTabDesc": "Your open sessions stay in the current browser tab."
+      "themes": {
+        "auto": "System",
+        "light": "Light",
+        "dark": "Dark",
+        "oled": "Black"
+      },
+      "sessionSyncModes": {
+        "across_devices": "On all devices",
+        "same_browser": "In this browser",
+        "same_tab": "Only in the same tab"
+      },
+      "sessionSyncHints": {
+        "across_devices": "You see your open sessions on every device you sign in to.",
+        "same_browser": "You see your open sessions in every tab of this browser.",
+        "same_tab": "You see a session only in the tab in which you opened it."
+      }
     },
     "hostKeys": {
-      "search": "Search host, server or fingerprint",
-      "empty": "No SSH host has been connected yet.",
-      "noMatch": "Nothing matches the search.",
+      "search": "Search server or fingerprint…",
+      "empty": "No host keys yet",
+      "noMatch": "Nothing matches the search",
       "changed": "Key changed",
       "servers": "Servers: {{names}}",
       "noServers": "No server uses this address any more",
@@ -1467,17 +1328,19 @@
       "presented": "Presented on {{date}}: {{type}} {{fingerprint}}",
       "seen": "First seen {{first}}, last seen {{last}}",
       "accept": "Accept new key",
-      "acceptConfirm": "Trust the new key of {{host}}? Only accept it when you know why it changed, for example after the server was reinstalled.",
-      "accepted": "The new key of {{host}} is trusted.",
+      "acceptConfirm": "Accept it only if you know why it changed, for example because the server was reinstalled. Otherwise someone may be listening in.",
       "forget": "Forget key",
-      "forgetFor": "Forget the key of {{host}}",
-      "forgetConfirm": "Forget the key of {{host}}? The next connection trusts whatever key the host presents.",
-      "forgotten": "The key of {{host}} was forgotten."
+      "forgetConfirm": "The next connection trusts any key this server shows.",
+      "emptyHint": "The key of a server appears here after its first SSH connection.",
+      "loadFailed": "The host keys could not be loaded.",
+      "acceptTitle": "Trust the new key of {{host}}?",
+      "acceptDone": "The new key of {{host}} is trusted.",
+      "forgetTitle": "Forget the key of {{host}}?",
+      "forgetDone": "Key of {{host}} forgotten."
     },
     "apiTokens": {
       "create": "Create token",
-      "createButton": "Create",
-      "empty": "You have no API tokens.",
+      "empty": "No API tokens yet",
       "name": "Name",
       "namePlaceholder": "For example: CI inventory export",
       "access": "Access",
@@ -1490,463 +1353,284 @@
       "days_other": "{{count}} days",
       "limits": "A token acts with your rights. It cannot change passwords, second factors, sign-ins or tokens, and cannot open terminals. Send it as the header “Authorization: Bearer <token>”.",
       "createdTitle": "Copy your token now",
-      "createdHint": "This is the only time the token is shown. Store it in your password manager or the tool that uses it.",
+      "createdHint": "It is shown only this once. Store it in your password manager or in the tool that uses it.",
       "tokenValue": "API token",
       "copy": "Copy token",
       "revoke": "Revoke",
-      "revokeConfirm": "Revoke the token “{{name}}”? Tools using it stop working at once.",
-      "revoked": "The token “{{name}}” was revoked.",
+      "revokeConfirm": "Scripts and tools that use this token stop working at once.",
+      "revoked": "{{name}} no longer works.",
       "expired": "Expired",
       "details": "{{prefix}}… · created {{created}} · expires {{expires}}",
       "lastUsed": "Last used {{date}}",
-      "neverUsed": "Never used"
+      "neverUsed": "Never used",
+      "emptyHint": "A token lets a script or tool use INFRA-W with your rights.",
+      "loadFailed": "The API tokens could not be loaded.",
+      "revokeTitle": "Revoke {{name}}?"
     },
     "notifications": {
       "url": "Webhook URL",
-      "urlDescription": "Receives a JSON POST per event. The “text” field suits Slack-style receivers (Slack, Mattermost, Google Chat); ntfy, Gotify, n8n or Teams workflows can read the rest. Empty turns notifications off.",
+      "urlDescription": "Gets a JSON message for every event. Works with Slack, Mattermost, Google Chat, ntfy, Gotify, n8n and Teams workflows. Empty turns notifications off.",
       "secret": "Signing secret",
-      "secretDescription": "Optional. Each request then carries “X-INFRA-W-Signature: sha256=…”, the HMAC-SHA256 of the body, so the receiver can check it came from INFRA-W.",
-      "secretKept": "Stored – leave empty to keep",
-      "secretNone": "No secret",
+      "secretDescription": "Optional. Every message is then signed (header X-INFRA-W-Signature, HMAC-SHA256), so the receiver can check where it comes from.",
+      "secretNone": "None stored",
       "removeSecret": "Remove the stored secret",
-      "eventsTitle": "Events",
-      "eventsDescription": "Which events are sent.",
+      "eventsTitle": "Send a message when",
       "events": {
-        "backupFailed": "A scheduled backup failed",
-        "integrationSyncFailed": "An integration sync failed",
-        "integrationRemovalsHeld": "A NetBox sync held back removals for review",
-        "hostsOffline": "Hosts stopped answering (status checks)",
-        "hostsOnline": "Hosts are reachable again"
+        "backupFailed": "a scheduled backup fails",
+        "integrationSyncFailed": "an integration cannot be synced",
+        "integrationRemovalsHeld": "a NetBox sync wants to remove many servers and waits for you",
+        "hostsOffline": "servers can no longer be reached",
+        "hostsOnline": "servers can be reached again"
       },
       "sendTest": "Send test",
-      "testSent": "The webhook accepted the test notification.",
-      "testFailed": "The test notification could not be delivered.",
-      "saved": "Notification settings saved.",
-      "saveFailed": "The notification settings could not be saved."
+      "testSent": "The receiver accepted the test message.",
+      "testFailed": "The test message could not be delivered.",
+      "saved": "Saved.",
+      "saveFailed": "These settings could not be saved.",
+      "saveBeforeTest": "Save first, then test.",
+      "loadFailed": "These settings could not be loaded."
+    },
+    "groups": {
+      "account": "Your account",
+      "preferences": "Preferences",
+      "access": "Users and access",
+      "infrastructure": "Infrastructure",
+      "system": "System"
+    },
+    "unavailablePage": "Page unavailable",
+    "navigation": "Settings pages",
+    "releaseNotes": "What is new in this version",
+    "unavailablePageDescription": "It does not exist, or only administrators can open it.",
+    "descriptions": {
+      "sessions": "Every browser that is signed in with your account.",
+      "identities": "User names with a password or key, to sign in to servers.",
+      "vault": "Encrypts your personal identities with a passphrase only you know.",
+      "apiTokens": "For scripts and tools that use INFRA-W with your rights.",
+      "terminal": "How SSH and Telnet sessions look.",
+      "users": "Everyone who can sign in to this INFRA-W.",
+      "organizations": "Teams that share servers, identities, snippets and scripts.",
+      "authentication": "How users sign in, and for how long.",
+      "integrations": "Take servers over from NetBox or Proxmox and keep them up to date.",
+      "monitoring": "INFRA-W checks regularly whether your servers can be reached.",
+      "notifications": "Sends a message to a webhook when something needs attention.",
+      "hostKeys": "INFRA-W trusts a server’s key on the first connection. If the key changes, the server is blocked until you accept the new one here.",
+      "backup": "What INFRA-W stores, and where copies of it go."
     }
   },
   "share": {
     "errors": {
-      "unableToConnect": "Unable to connect",
-      "failedToJoin": "Failed to join session"
+      "unableToConnect": "This link does not work",
+      "failedToJoin": "The session has ended or the link has expired."
     },
     "sessionEnded": {
       "title": "Session ended",
-      "description": "The shared session has been closed"
+      "description": "The shared session was closed."
     },
-    "windowTitle": "{{name}} (shared) - INFRA-W"
+    "windowTitle": "{{name}} (shared) – INFRA-W"
   },
   "servers": {
     "tags": {
       "title": "Tags",
-      "createNewTag": "Create new tag",
-      "tagName": "Tag name",
-      "create": "Create",
       "filterByTags": "Filter by tags",
-      "clearAll": "Clear all",
-      "noTagsCreated": "No tags created yet",
-      "editTag": "Edit tag",
-      "deleteTag": "Delete tag"
+      "clearAll": "Clear",
+      "noTagsCreated": "No tags yet. Right-click a server to add one.",
+      "add": "Add tag"
     },
     "contextMenu": {
-      "createFolder": "Create folder",
-      "deleteFolder": "Delete folder",
-      "renameFolder": "Rename folder",
-      "new": "New",
-      "sshServer": "SSH server",
-      "telnetServer": "Telnet server",
-      "rdpServer": "RDP server",
-      "vncServer": "VNC server",
-      "import": "Import",
-      "pve": "PVE",
-      "netbox": "NetBox",
-      "sshConfig": "SSH-Config",
+      "sshConfig": "SSH config",
       "connect": "Connect",
-      "quickConnect": "Quick connect",
-      "openSFTP": "Open SFTP",
-      "runScript": "Run script",
-      "editServer": "Edit server",
+      "runScript": "Run script…",
       "editIntegration": "Edit integration",
-      "duplicateServer": "Duplicate server",
       "pasteIdentityPassword": "Paste password",
-      "deleteServer": "Delete server",
-      "wakeOnLan": "Wake-on-LAN",
-      "shutdown": "Shutdown",
-      "stop": "Stop",
+      "wakeOnLan": "Wake up",
+      "shutdown": "Shut down",
+      "stop": "Force stop",
       "start": "Start",
       "resumeSession": "Resume session",
       "newFolderName": "New folder",
-      "deleteFolderConfirm": "Delete this folder? The servers in it are deleted too. This cannot be undone.",
-      "deleteServerConfirm": "Delete {{name}}? This cannot be undone.",
-      "duplicated": "{{name}} duplicated.",
-      "unknownIdentity": "Identity {{id}}"
-    },
-    "directConnect": {
-      "identitySource": "Identity source",
-      "manual": "Manual credentials",
-      "savedIdentity": "Saved identity",
-      "identitySelection": "Select identity",
-      "identityPlaceholder": "Choose an identity",
-      "personalIdentity": "Personal",
-      "organizationIdentity": "Organization",
-      "usingIdentity": "Using identity: {{name}}",
-      "messages": {
-        "identityRequired": "Please select an identity",
-        "noIdentitiesAvailable": "No compatible identities available for this connection.",
-        "sshIdentityHint": "Tip: for SSH key logins, add your key as a Personal Identity and use Saved identity for faster, reusable access.",
-        "usernameRequired": "Enter a username",
-        "passwordRequired": "Enter a password",
-        "sshKeyRequired": "Select an SSH key"
-      }
+      "duplicated": "{{name}} was duplicated.",
+      "unknownIdentity": "Identity {{id}}",
+      "addFolder": "Add folder",
+      "addFrom": "Add from",
+      "connectAs": "Connect as…",
+      "duplicate": "Duplicate",
+      "fileManager": "File manager"
     },
     "tabs": {
       "contextMenu": {
-        "popOut": "Pop out",
-        "readOnly": "Read-only",
-        "readWrite": "Read & write",
+        "popOut": "Open in a window",
+        "readOnly": "Watch",
+        "readWrite": "Watch and type",
         "copyShareLink": "Copy share link",
-        "changePermissions": "Change permissions",
+        "changePermissions": "What viewers may do",
         "stopSharing": "Stop sharing",
-        "duplicate": "Duplicate",
-        "openFileManager": "File manager",
-        "hibernateSession": "Hibernate",
-        "closeSession": "Disconnect",
-        "shareReadOnly": "Share read-only",
-        "shareWritable": "Share with typing",
+        "shareReadOnly": "Share to watch",
+        "shareWritable": "Share to type",
         "forHours_one": "For {{count}} hour",
         "forHours_other": "For {{count}} hours",
-        "linkValidUntil": "Link valid until {{time}}"
+        "linkValidUntil": "Link works until {{time}}",
+        "pause": "Pause",
+        "disconnect": "Disconnect"
       },
-      "closeSession": "Close session",
       "splitView": {
-        "enable": "Enable split view",
-        "disable": "Disable split view"
+        "enable": "Split view",
+        "disable": "Exit split view"
       },
       "messages": {
         "sharedReadOnly": "Share link copied. Anyone with the link can watch this session until {{time}}.",
         "sharedWritable": "Share link copied. Anyone with the link can watch and type in this session until {{time}}.",
-        "nowReadOnly": "Viewers can now only watch.",
+        "nowReadOnly": "Viewers can only watch now.",
         "nowWritable": "Viewers can now type in this session.",
         "sharingStopped": "Sharing stopped. The link no longer works.",
         "linkCopied": "Share link copied."
       }
     },
     "wol": {
-      "successDescription": "Magic packet sent to {{name}}",
-      "errorDescription": "Failed to send magic packet"
+      "successDescription": "Wake-up signal sent to {{name}}. Starting can take a minute.",
+      "errorDescription": "The wake-up signal could not be sent."
     },
     "messages": {
-      "fillRequiredFields": "Please fill in all required fields",
-      "serverCreated": "Server created successfully",
-      "serverUpdated": "Server updated successfully",
-      "createFailed": "Failed to create server",
-      "updateFailed": "Failed to update server",
-      "createIdentityFailed": "Failed to create identity",
-      "updateIdentityFailed": "Failed to update identity",
-      "connectionFailed": "The connection to the server could not be established.",
-      "serverUnavailable": "This server is no longer available. Refresh the inventory and try again.",
-      "connectionFailedReason": "{{name}}: {{message}}"
+      "connectionFailed": "The connection did not work.",
+      "serverUnavailable": "This server no longer exists.",
+      "connectionFailedReason": "{{name}}: {{message}}",
+      "resumeFailed": "The session could not be resumed.",
+      "pauseFailed": "The session could not be paused.",
+      "disconnectFailed": "The session could not be closed.",
+      "duplicateFailed": "The session could not be duplicated.",
+      "sessionGone": "This session is no longer open. You can start a new one in the workspace."
     },
     "dialog": {
-      "addServer": "Add server",
-      "addProtocolServer": "Add {{protocol}} server",
-      "editServer": "Edit server",
-      "tabs": {
-        "details": "Details",
-        "identities": "Identities",
-        "settings": "Settings"
-      },
-      "actions": {
-        "save": "Save",
-        "create": "Create"
-      },
       "fields": {
         "name": "Name",
-        "icon": "Icon",
-        "serverIp": "Host",
         "port": "Port",
         "protocol": "Protocol",
-        "username": "Username",
-        "password": "Password",
-        "nodeName": "Node name",
+        "nodeName": "Proxmox node",
         "vmid": "VM ID",
-        "macAddress": "MAC address",
-        "wakeOnLanBroadcast": "Wake-on-LAN broadcast address",
-        "wakeOnLanBroadcastHint": "Empty sends to 255.255.255.255, which stays in INFRA-W's own network. For a host in another subnet, enter that subnet's broadcast address (for example 10.0.5.255); the router must forward it."
-      },
-      "placeholders": {
-        "serverName": "Server name",
-        "serverIp": "Hostname or IP",
-        "port": "Port",
-        "username": "Username",
-        "password": "Password",
-        "nodeName": "Node name",
-        "vmid": "VM ID",
-        "macAddress": "AA:BB:CC:DD:EE:FF"
-      },
-      "settings": {
-        "jumpHosts": {
-          "title": "Jump hosts",
-          "description": "Connect through intermediate servers to reach this target server",
-          "addButton": "Add jump host",
-          "removeTooltip": "Remove jump host",
-          "noServersAvailable": "No SSH servers available for jump hosts. Create SSH servers first."
-        },
-        "wakeOnLan": {
-          "title": "Enable Wake-on-LAN",
-          "description": "Allow waking this server remotely using its MAC address"
-        },
-        "keyboardLayout": {
-          "title": "Keyboard layout",
-          "description": "Select the keyboard layout to use for this connection."
-        },
-        "display": {
-          "title": "Display settings",
-          "description": "Configure color depth and resize behavior for the remote display",
-          "colorDepth": "Color depth",
-          "resizeMethod": "Resize method",
-          "colorDepths": {
-            "auto": "Automatic",
-            "8": "256 colors (8-bit)",
-            "16": "High color (16-bit)",
-            "24": "True color (24-bit)",
-            "32": "True color (32-bit)"
-          },
-          "resizeMethods": {
-            "display-update": "Display update (recommended)",
-            "reconnect": "Reconnect",
-            "none": "None"
-          }
-        },
-        "performance": {
-          "title": "Performance settings",
-          "description": "Toggle visual effects that may impact performance over slower connections",
-          "enableWallpaper": "Enable wallpaper",
-          "enableWallpaperDesc": "Show the desktop wallpaper on the remote system",
-          "enableTheming": "Enable theming",
-          "enableThemingDesc": "Use themed windows and controls on the remote system",
-          "enableFontSmoothing": "Enable font smoothing",
-          "enableFontSmoothingDesc": "Render text with smooth edges for better readability",
-          "enableFullWindowDrag": "Enable full window drag",
-          "enableFullWindowDragDesc": "Display window contents while dragging windows",
-          "enableDesktopComposition": "Enable desktop composition",
-          "enableDesktopCompositionDesc": "Enable transparent windows and visual effects",
-          "enableMenuAnimations": "Enable menu animations",
-          "enableMenuAnimationsDesc": "Enable menu open and close animations"
-        },
-        "audio": {
-          "enableAudio": "Enable audio",
-          "enableAudioDesc": "Stream audio from the remote system to your browser"
-        },
-        "terminal": {
-          "title": "Terminal compatibility",
-          "description": "Adjust key behavior for different terminal types",
-          "backspace": "Backspace",
-          "delete": "Delete",
-          "functionKeys": "Function keys"
-        },
-        "noSettings": "No additional settings available for this entry type.",
-        "certificate": {
-          "title": "Pinned certificate",
-          "placeholder": "SHA-1 or SHA-256 fingerprint",
-          "description": "Without a fingerprint the server's certificate is not checked. With one (the Windows certificate thumbprint works), only that certificate is accepted; separate several with commas."
-        }
+        "address": "Address",
+        "addressHint": "Name or IP address",
+        "portHint": "{{protocol}} normally uses {{port}}"
       },
       "identities": {
-        "organizationIdentities": "Organization identities",
-        "personalIdentities": "Personal identities",
-        "orgDescription": "Shared with all organization members. Everyone can use these identities.",
-        "personalDescription": "Only visible to you. Other organization members cannot see these.",
-        "identityName": "Identity name",
-        "username": "Username",
-        "authentication": "Authentication",
-        "passwordField": "Password",
-        "userPassword": "Password",
-        "sshKey": "SSH key",
-        "sshPrivateKey": "SSH private key",
-        "passphrase": "Passphrase (optional)",
-        "new": "New",
-        "removeIdentity": "Remove identity",
-        "unlinkIdentity": "Unlink identity",
-        "moveToOrg": "Move to organization",
-        "availableToLink": "Available to link",
-        "noOrgIdentities": "No organization identities. Create one to share with all members.",
-        "noPersonalIdentities": "No personal identities. Create one for your private use."
-      }
-    },
-    "proxmoxDialog": {
-      "title": {
-        "import": "Import Proxmox VE",
-        "edit": "Edit Proxmox VE"
+        "new": "New identity",
+        "empty": "No identity yet. INFRA-W then asks for the username and password at every connection.",
+        "usedFirst": "used first",
+        "unnamed": "Without a name",
+        "noUsername": "No username",
+        "availableTo": "Who can use it",
+        "scopes": {
+          "organization": "Everyone in the organization",
+          "personal": "Only you"
+        },
+        "share": "Share with the organization",
+        "chooseSaved": "Add a saved identity…"
       },
-      "fields": {
-        "name": "Name",
-        "serverIp": "Server-IP",
-        "port": "Port",
-        "username": "Username",
-        "password": "Password"
+      "display": {
+        "colorDepths": {
+          "8": "256 colors (8-bit)",
+          "16": "High color (16-bit)",
+          "24": "True color (24-bit)",
+          "32": "True color (32-bit)",
+          "auto": "Automatic"
+        },
+        "colorDepth": "Color depth",
+        "colorDepthHint": "Fewer colors are faster on slow connections.",
+        "resizeMethods": {
+          "display-update": "Adjust the screen",
+          "reconnect": "Connect again",
+          "none": "Do nothing"
+        },
+        "resize": "When the window changes size",
+        "keyboardLayout": "Keyboard",
+        "keyboardLayoutHint": "The same as on the remote computer",
+        "sound": "Play sound"
       },
-      "placeholders": {
-        "name": "Name",
-        "serverIp": "Server-IP",
-        "port": "Port",
-        "username": "Username (e.g. root@pam)",
-        "password": "Password"
+      "added": "{{name}} added.",
+      "saved": "{{name}} saved.",
+      "saveFailed": "The server could not be saved.",
+      "loadFailed": "The server could not be loaded.",
+      "pages": {
+        "connection": "Connection",
+        "identities": "Identities",
+        "jumpHosts": "Jump hosts",
+        "display": "Display",
+        "performance": "Performance",
+        "advanced": "Advanced"
       },
-      "actions": {
-        "import": "Import",
-        "edit": "Save"
+      "missing": {
+        "name": "Enter a name.",
+        "address": "Enter an address.",
+        "port": "Enter a port between 1 and 65535.",
+        "vmid": "Enter the VM ID."
       },
-      "messages": {
-        "created": "Proxmox integration created successfully",
-        "updated": "Proxmox integration updated successfully",
-        "createFailed": "Failed to create Proxmox integration",
-        "updateFailed": "Failed to update Proxmox integration"
-      }
-    },
-    "netboxDialog": {
-      "title": {
-        "import": "Import NetBox",
-        "edit": "Edit NetBox"
+      "jumpHosts": {
+        "description": "INFRA-W connects through these servers, from top to bottom.",
+        "noServers": "Only another SSH server can be a jump host, and there is none yet.",
+        "add": "Add jump host",
+        "remove": "Remove jump host {{number}}"
       },
-      "fields": {
-        "apiUrl": "NetBox API URL",
-        "apiToken": "API token",
-        "verifyTls": "Verify TLS certificates",
-        "syncIntervalMinutes": "Sync interval (minutes)",
-        "includeDeviceRoles": "Include device roles",
-        "excludeDeviceRoles": "Exclude device roles",
-        "includeVmRoles": "Include VM roles",
-        "excludeVmRoles": "Exclude VM roles",
-        "includeTags": "Include tags",
-        "excludeTags": "Exclude tags",
-        "defaultProtocol": "Default protocol",
-        "defaultPort": "Default port",
-        "protocolRules": "Protocol rules (top to bottom)",
-        "targetType": "Target type",
-        "conditionType": "Condition type",
-        "conditionValue": "Condition value",
-        "customFieldKey": "Custom field key",
-        "customFieldValue": "Custom field value",
-        "protocol": "Protocol",
-        "port": "Port"
+      "performance": {
+        "description": "On slow connections it helps to turn these off.",
+        "enableWallpaper": "Desktop background",
+        "enableTheming": "Windows design",
+        "enableFontSmoothing": "Smooth fonts",
+        "enableFullWindowDrag": "Show window content while moving",
+        "enableDesktopComposition": "Transparent effects",
+        "enableMenuAnimations": "Animated menus"
       },
-      "tlsEnabled": "Enabled",
-      "tlsDisabled": "Disabled",
-      "rulesHelper": "Rules are evaluated from top to bottom. Example: Condition type \"Label/Tag\", condition value \"rdp\", action protocol \"RDP\". Default protocol is used only when no rule matches.",
-      "matchTypes": {
-        "label": "Label/Tag",
-        "deviceRole": "Device role",
-        "vmRole": "VM role",
-        "platform": "Platform",
-        "nameIncludes": "Name contains",
-        "customField": "Custom field"
-      },
-      "placeholders": {
-        "apiUrl": "https://netbox.example.com",
-        "apiToken": "NetBox API token",
-        "csv": "Comma-separated values",
-        "matchValue": "e.g. rdp",
-        "customFieldKey": "Custom field key",
-        "customFieldValue": "Custom field value"
-      },
-      "actions": {
-        "addRule": "Add rule",
-        "removeRule": "Remove rule"
-      },
-      "targetTypes": {
-        "any": "Any",
-        "device": "Device",
-        "vm": "VM"
-      }
-    },
-    "integrationMessages": {
-      "loadFailed": "Failed to load integration details",
-      "syncFailed": "Integration sync failed",
-      "operationFailed": "Integration operation failed",
-      "operationSucceeded": "Integration operation succeeded",
-      "testConnection": "Test connection",
-      "syncNow": "Sync now",
-      "saveFirst": "Please save the integration first.",
-      "lastSyncAt": "Last sync: {{date}}",
-      "neverSynced": "Not synced yet",
-      "previewSync": "Preview sync",
-      "previewTitle": "Sync preview",
-      "previewSummary": "A sync would create {{create}}, update {{update}} and remove {{remove}} servers.",
-      "preview": {
-        "create": "New",
-        "remove": "No longer in NetBox"
-      },
-      "previewMore": "and {{count}} more",
-      "removalsNeedReview": "These removals are held back: a sync removes more than 5 servers (and more than 10%), or all of them, only after you apply them here.",
-      "reviewRemovals": "Review held removals",
-      "applyRemovals": "Apply {{count}} removals",
-      "applyRemovalsConfirm": "Remove {{count}} servers that are no longer in NetBox? Their sessions end and they disappear from the inventory."
-    },
-    "connectionReasonDialog": {
-      "title": "Connection reason required",
-      "reasonLabel": "Please provide a reason for connecting to <strong>{{serverName}}</strong>:",
-      "placeholder": "Enter your reason for this connection...",
-      "characterCount": "{{count}}/500",
-      "actions": {
-        "cancel": "Cancel",
-        "connect": "Connect"
+      "advanced": {
+        "wakeOnLan": "Wake-on-LAN",
+        "wakeOnLanHint": "Adds “Wake up” to the menu of this server.",
+        "macAddress": "MAC address",
+        "broadcast": "Broadcast address",
+        "broadcastHint": "Only needed if the server is in another network than INFRA-W, for example 10.0.5.255. The router has to pass the signal on.",
+        "backspaceMode": "Backspace key sends",
+        "deleteMode": "Delete key sends",
+        "functionKeyMode": "Function keys",
+        "certificate": "Trusted certificate",
+        "certificateHint": "SHA-1 or SHA-256 fingerprint, several separated by commas. Without one, INFRA-W does not check the certificate of the server."
       }
     },
     "sshConfigImport": {
-      "title": "Import SSH config",
-      "configContent": {
-        "label": "SSH config content",
-        "placeholder": "Paste your SSH config content here..."
-      },
-      "keyFiles": {
-        "label": "SSH Key Files ({{count}} found)",
-        "userLabel": "User: {{username}}",
-        "uploaded": "✓ Uploaded",
-        "uploadButton": "Upload"
-      },
-      "actions": {
-        "cancel": "Cancel",
-        "import": "Import",
-        "importing": "Importing..."
-      },
-      "messages": {
-        "noContent": "Please provide SSH config content",
-        "noFolder": "No folder selected",
-        "uploadSuccess": "Key {{name}} uploaded successfully",
-        "uploadFailed": "Failed to upload key {{name}}",
-        "importFailed": "Failed to import SSH config"
-      }
+      "title": "Add servers from an SSH config",
+      "hint": "Every Host becomes a server. Entries with a wildcard (*) are left out, and so are servers that already exist in this folder.",
+      "content": "Content of ~/.ssh/config",
+      "noHosts": "No server found in it. A server starts with a line such as “Host web-01”.",
+      "keysHint": "These servers use a key. Upload it, and it is saved as an identity.",
+      "upload": "Upload",
+      "uploadName": "Upload {{name}}",
+      "uploaded": "Uploaded",
+      "uploadFailed": "{{name}} could not be uploaded.",
+      "add_one": "Add {{count}} server",
+      "add_other": "Add {{count}} servers",
+      "addNone": "Add servers",
+      "added_one": "{{count}} server added.",
+      "added_other": "{{count}} servers added.",
+      "skipped_one": "{{count}} already exists.",
+      "skipped_other": "{{count}} already exist.",
+      "failed_one": "{{count}} could not be added.",
+      "failed_other": "{{count}} could not be added.",
+      "addFailed": "The servers could not be added."
     },
     "fileManager": {
       "createFile": {
-        "title": "Create file",
+        "title": "Add file",
         "placeholder": "File name"
       },
       "createFolder": {
-        "title": "Create folder",
+        "title": "Add folder",
         "placeholder": "Folder name"
       },
       "fileEditor": {
-        "loading": "Loading...",
-        "saveSuccess": "File saved successfully",
-        "saveFailed": "Failed to save file",
-        "unsavedChanges": "You have unsaved changes. Are you sure you want to close this file?",
-        "loadFailed": "The file could not be opened",
-        "unsaved": "Unsaved"
+        "saveSuccess": "File saved.",
+        "saveFailed": "The file could not be saved.",
+        "loadFailed": "The file could not be opened."
       },
       "contextMenu": {
-        "download": "Download",
-        "rename": "Rename",
-        "delete": "Delete",
         "copy": "Copy",
         "paste": "Paste",
-        "edit": "Edit",
         "preview": "Preview",
         "moveHere": "Move here",
         "copyHere": "Copy here",
-        "bigFileConfirm": "This file is {{size}} MB large. Are you sure you want to edit it?",
-        "deleteConfirm": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
         "selectAll": "Select all",
         "insertSnippet": "Insert snippet",
         "sendCtrlC": "Send Ctrl+C",
@@ -1959,46 +1643,38 @@
       "properties": {
         "general": "General",
         "permissions": "Permissions",
-        "checksum": "Checksum",
-        "folder": "Folder",
-        "file": "File",
-        "path": "Location",
+        "path": "Path",
         "size": "Size",
-        "calculateSize": "Calculate",
         "owner": "Owner",
         "group": "Group",
         "modified": "Modified",
         "accessed": "Accessed",
-        "calculating": "Calculating...",
         "calculate": "Calculate",
-        "byteCount": "{{value}} bytes"
-      },
-      "permissions": {
-        "owner": "Owner",
-        "group": "Group",
         "others": "Others",
         "read": "Read",
         "write": "Write",
         "execute": "Execute",
         "octal": "Octal",
-        "preview": "Preview",
-        "apply": "Apply"
+        "pages": {
+          "general": "General",
+          "permissions": "Permissions",
+          "checksums": "Checksums"
+        },
+        "bytes": "{{value}} bytes"
       },
       "filePreview": {
-        "cannotPreview": "Cannot preview file",
-        "videoNotSupported": "Your browser does not support video playback",
-        "audioNotSupported": "Your browser does not support audio playback",
+        "cannotPreview": "This file has no preview",
+        "videoNotSupported": "Your browser cannot play this video.",
+        "audioNotSupported": "Your browser cannot play this sound file.",
         "zoom": "Zoom",
         "fitToWindow": "Fit to window"
       },
       "selection": {
-        "itemsSelected": "{{count}} items selected",
-        "filesSelected": "{{count}} file(s) selected",
-        "foldersSelected": "{{count}} folder(s) selected",
         "clearSelection": "Clear selection",
-        "download": "Download",
-        "delete": "Delete",
-        "deleteConfirm": "Are you sure you want to delete {{count}} item(s)?"
+        "selected_one": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "deleteTitle_one": "Delete {{count}} item?",
+        "deleteTitle_other": "Delete {{count}} items?"
       },
       "header": {
         "name": "Name",
@@ -2010,13 +1686,13 @@
         "sortedDescending": "{{column}}, sorted descending"
       },
       "actionBar": {
-        "enterDirectory": "Enter directory path...",
-        "hiddenDirectories": "{{count}} hidden directories",
-        "switchToGrid": "Switch to grid view",
-        "switchToList": "Switch to list view",
+        "enterDirectory": "Enter a path…",
+        "hiddenDirectories": "{{count}} more folders",
+        "switchToGrid": "Show as grid",
+        "switchToList": "Show as list",
         "back": "Back",
         "forward": "Forward",
-        "up": "Parent folder",
+        "up": "Folder above",
         "upload": "Upload",
         "uploadFiles": "Upload files",
         "uploadFolder": "Upload folder"
@@ -2027,156 +1703,204 @@
       },
       "item": {
         "link": "link",
-        "actions": "Actions for {{name}}"
+        "actions": "More actions for {{name}}"
       },
       "states": {
-        "loading": "Loading files...",
-        "accessDenied": "Access denied",
+        "loading": "Loading files…",
         "emptyFolder": "This folder is empty",
         "dropFilesHint": "Drop files here to upload them",
-        "loadFailed": "The folder could not be loaded",
-        "connectionError": "The connection to the server failed",
-        "dropToUpload": "Drop files to upload"
+        "loadFailed": "This folder could not be opened",
+        "connectionError": "The connection to the server was lost.",
+        "dropToUpload": "Drop to upload"
       },
       "toast": {
-        "uploadFailed": "Upload failed: {{message}}",
+        "uploadFailed": "The upload did not work: {{message}}",
         "uploadDone_one": "{{count}} item uploaded",
         "uploadDone_other": "{{count}} items uploaded",
-        "uploadPartly": "{{uploaded}} uploaded, {{failed}} failed. {{name}}: {{message}}",
+        "uploadPartly": "{{uploaded}} uploaded, {{failed}} not. {{name}}: {{message}}",
         "uploadCancelled": "Upload cancelled. {{uploaded}} of {{total}} items were uploaded.",
         "uploadStopped": "Upload stopped after repeated errors ({{message}}). {{uploaded}} of {{total}} items were uploaded.",
-        "connectionLost": "SFTP connection lost. Please reconnect.",
-        "error": "An error occurred"
-      }
+        "connectionLost": "The connection of the file manager was lost. Open it again.",
+        "error": "That did not work."
+      },
+      "bigFile": {
+        "title": "Open {{name}} anyway?",
+        "text": "The file is {{size}} large. The editor may become slow.",
+        "open": "Open"
+      },
+      "deleteFileText": "Deleted files cannot be restored.",
+      "deleteFolderText": "Everything in the folder is deleted too and cannot be restored."
     },
     "terminalActions": {
-      "menuTitle": "Terminal actions",
-      "snippets": "Snippets",
-      "keyboardShortcuts": "Keyboard shortcuts",
-      "broadcasting": "Broadcasting",
+      "menuTitle": "More for this session",
+      "keyboardShortcuts": "Send key combination",
+      "broadcasting": "Type in all terminals",
       "fullScreen": "Full screen",
-      "exitFullScreen": "Exit full-screen mode",
-      "badgeOn": "ON"
+      "exitFullScreen": "Exit full screen",
+      "stopBroadcasting": "Stop typing in all terminals"
     },
     "snippetsMenu": {
-      "search": "Search snippets...",
-      "empty": "No snippets yet. Create them on the Snippets page.",
-      "noMatch": "No snippets match your search."
+      "search": "Search snippets…",
+      "empty": "No snippets yet. Add one on the Snippets page.",
+      "noMatch": "Nothing matches the search."
     },
     "keyboardShortcutsMenu": {
-      "search": "Search shortcuts...",
-      "noMatch": "No shortcuts match your search."
+      "search": "Search key combinations…",
+      "noMatch": "Nothing matches the search."
     },
     "scriptDialogs": {
-      "inputRequired": "Input required",
-      "selectOption": "Select an option",
-      "confirmAction": "Confirm action",
-      "enterValue": "Enter value",
-      "passwordPlaceholder": "Enter password...",
-      "valuePlaceholder": "Enter value...",
-      "yes": "Yes",
-      "no": "No",
-      "submit": "Submit",
-      "copyMessage": "Copy message",
       "copyAll": "Copy all",
       "copyValue": "Copy {{name}}",
-      "openInNewTab": "Open in new tab",
-      "noSummary": "No summary data available",
-      "noTable": "No table data available",
+      "noSummary": "The script sent an empty summary.",
+      "noTable": "The script sent an empty table.",
       "copyAsText": "Copy as text",
-      "copyAsCsv": "Copy as CSV"
+      "copyAsCsv": "Copy as CSV",
+      "stopScript": "Stop script"
     },
     "signInPrompt": {
-      "title": "Sign in to {{name}}",
-      "continue": "Continue"
+      "title": "Sign in to {{name}}"
+    },
+    "integrationDialog": {
+      "targetTypes": {
+        "any": "Devices, VMs",
+        "device": "Device",
+        "vm": "VM"
+      },
+      "matchTypes": {
+        "label": "Tag",
+        "deviceRole": "Device role",
+        "vmRole": "VM role",
+        "platform": "Platform",
+        "nameIncludes": "Name contains",
+        "customField": "Custom field"
+      },
+      "pages": {
+        "connection": "Connection",
+        "filter": "Which servers",
+        "protocols": "Protocols",
+        "sync": "Sync"
+      },
+      "address": "Address",
+      "apiToken": "API token",
+      "apiTokenHint": "A token that may only read is enough.",
+      "verifyTls": "Check the certificate",
+      "verifyTlsHint": "Turn this off only if NetBox uses a certificate that INFRA-W does not know.",
+      "syncEvery": "Sync every",
+      "filterHint": "Leave a field empty to take everything. Separate several names with commas.",
+      "deviceRoles": "Device roles",
+      "vmRoles": "Roles of virtual machines",
+      "tags": "Tags",
+      "only": "Only these",
+      "skip": "Not these",
+      "defaultProtocol": "Connect with",
+      "defaultProtocolHint": "For all servers without a rule of their own",
+      "rules": "Exceptions",
+      "rulesHint": "The first rule that fits decides.",
+      "addRule": "Add rule",
+      "removeRule": "Remove rule {{number}}",
+      "ruleValue": "Value",
+      "fieldName": "Field name",
+      "added": "{{name}} added.",
+      "saved": "{{name}} saved.",
+      "savedWithoutSync": "{{name}} is saved, but the first sync did not work: {{message}}",
+      "saveFailed": "The integration could not be saved.",
+      "loadFailed": "The integration could not be loaded.",
+      "connectionWorks": "The connection works.",
+      "connectionFailed": "The connection does not work.",
+      "lastSync": "Last sync {{date}}",
+      "neverSynced": "Not synced yet",
+      "syncNow": "Sync now",
+      "syncDone": "The inventory is up to date.",
+      "syncFailed": "The sync did not work.",
+      "preview": "Preview",
+      "previewSummary": "{{create}} new, {{update}} changed, {{remove}} removed",
+      "previewCreate": "New",
+      "previewRemove": "Removed",
+      "more": "and {{count}} more",
+      "removalsHeld": "Removals wait for you if they affect more than 5 servers and more than 10 %, or all of them.",
+      "applyRemovals_one": "Remove {{count}} server",
+      "applyRemovals_other": "Remove {{count}} servers",
+      "applyRemovalsTitle_one": "Remove {{count}} server?",
+      "applyRemovalsTitle_other": "Remove {{count}} servers?",
+      "applyRemovalsConfirm": "They are no longer in NetBox. Their sessions end, and they disappear from the inventory."
+    },
+    "delete": {
+      "server": {
+        "text": "The server disappears from the inventory. Its identities and the audit log stay. This cannot be undone.",
+        "action": "Delete server"
+      },
+      "folder": {
+        "text": "All servers and folders in it are deleted too. This cannot be undone.",
+        "action": "Delete folder"
+      },
+      "tag": {
+        "action": "Delete tag",
+        "text": "The tag disappears from every server. The servers themselves stay."
+      }
+    },
+    "directConnect": {
+      "title": "Connect to {{name}}",
+      "source": "Sign in as",
+      "sources": {
+        "saved": "Saved identity",
+        "manual": "Someone else, once"
+      },
+      "identity": "Identity",
+      "chooseIdentity": "Choose an identity…",
+      "noIdentities": "You have no identity that works with this server.",
+      "notSaved": "Used for this connection only and not saved.",
+      "missing": {
+        "identity": "Choose an identity.",
+        "username": "Enter a username.",
+        "password": "Enter a password.",
+        "sshKey": "Choose a key file."
+      }
+    },
+    "connectionReasonDialog": {
+      "reason": "Why are you connecting?",
+      "hint": "Written to the audit log. Up to {{count}} characters."
     }
-  },
-  "welcome": {
-    "recentConnections": "Recent connections"
   },
   "workspace": {
-    "title": "Infrastructure access",
-    "subtitle": "Your servers. One workspace.",
     "inventory": "Inventory",
     "addServer": "Add server",
-    "connectNetbox": "Connect NetBox",
-    "manageIntegrations": "Manage integrations",
-    "searchHosts": "Search hosts…",
+    "searchHosts": "Search servers…",
     "connectHost": "Connect to {{name}} over {{protocol}}",
     "noAddress": "No address",
-    "online": "Online",
-    "offline": "Offline",
-    "unknown": "Not checked",
-    "disabled": "Disabled",
-    "noMatches": "No matching hosts",
-    "noHosts": "Start with your infrastructure",
-    "addHostsHint": "Add a server, or connect NetBox to sync your inventory.",
-    "connectHint": "Select a host to connect. Right-click for more actions.",
-    "resumeSessions": "Resume sessions",
-    "suspended": "Suspended session",
-    "loadingHistory": "Loading recent connections…",
-    "historyError": "Recent connections could not be loaded.",
-    "retry": "Try again",
-    "noHistory": "Your recent connections will appear here after you start a session.",
-    "sessionPolicy": "Session recording",
-    "recordingPolicy": "Recording is controlled by each organization’s policy. Review access history and replay available recordings in Audit.",
-    "viewAudit": "Open audit & recordings",
-    "toggleNavigation": "Toggle inventory navigation",
+    "noMatches": "Nothing matches the search.",
+    "connectHint": "Click a server to connect. Right-click it for more.",
+    "historyError": "The recent connections could not be loaded.",
+    "noHistory": "Servers you connect to appear here.",
+    "toggleNavigation": "Show or hide the inventory",
     "navigation": "Main navigation",
-    "toggleTheme": "Switch light / dark theme",
+    "toggleTheme": "Switch between light and dark",
     "lockVault": "Lock vault",
     "unlockVault": "Unlock vault",
-    "liveInventory": "Inventory connected",
-    "reconnecting": "Inventory disconnected",
+    "reconnecting": "No live updates, reconnecting…",
     "inventoryHint": "Use + to add a server. Right-click for folders and imports.",
-    "loginSubtitle": "Sign in to your infrastructure workspace."
-  },
-  "enterprise": {
-    "workspace": "Workspace",
-    "overview": "Overview",
-    "settingsNavigation": "Settings navigation",
-    "dialog": "Dialog",
-    "closeDialog": "Close dialog",
-    "unavailablePage": "Page unavailable",
-    "unavailablePageDescription": "This settings page does not exist or requires administrator access.",
-    "groups": {
-      "account": "Your account",
-      "preferences": "Preferences",
-      "access": "Access & identity",
-      "infrastructure": "Infrastructure",
-      "system": "System"
+    "status": {
+      "online": "Online",
+      "offline": "Offline",
+      "unknown": "Not checked",
+      "disabled": "Turned off"
     },
-    "groupDescriptions": {
-      "account": "Your profile, sign-in security, credentials and browser sessions.",
-      "preferences": "How the workspace, terminal and file manager look and behave for you.",
-      "access": "Control who can sign in and which infrastructure they can access.",
-      "infrastructure": "Connect inventory sources and define the tools available to your team.",
-      "system": "Keep the service observable and your data recoverable."
+    "recentConnections": "Recent connections",
+    "serverCount_one": "{{count}} server",
+    "serverCount_other": "{{count}} servers",
+    "counts": {
+      "online_one": "{{count}} online",
+      "online_other": "{{count}} online",
+      "offline_one": "{{count}} offline",
+      "offline_other": "{{count}} offline",
+      "unknown_one": "{{count}} not checked",
+      "unknown_other": "{{count}} not checked",
+      "disabled_one": "{{count}} turned off",
+      "disabled_other": "{{count}} turned off"
     },
-    "descriptions": {
-      "overview": "Your account and preferences, plus access, infrastructure and system settings for administrators.",
-      "authentication": "Configure sign-in providers. Start quickly with FreeIPA or Microsoft Active Directory.",
-      "users": "Manage user accounts and administrative access.",
-      "organizations": "Define team membership, server access and session recording policies.",
-      "integrations": "Connect NetBox and Proxmox, then manage inventory synchronization.",
-      "monitoring": "Configure how INFRA-W checks whether your servers are online.",
-      "backup": "Configure backup destinations and recover stored data.",
-      "account": "Manage your profile and sign-in security.",
-      "identities": "Manage the credentials used to connect to infrastructure.",
-      "sessions": "Browsers and devices signed in to your account.",
-      "terminal": "Customize your SSH console: fonts, colors and cursor behavior.",
-      "fileManager": "Choose how remote files are displayed and handled.",
-      "keymaps": "Configure keyboard shortcuts for remote sessions.",
-      "preferences": "Appearance, language and how open sessions follow you.",
-      "hostKeys": "SSH host keys, trusted on first use. A host that presents a different key is blocked until you accept it here.",
-      "apiTokens": "Personal tokens for scripts and tools that use the INFRA-W API with your rights.",
-      "vault": "Protect your personal credentials with a key that only you can unlock.",
-      "notifications": "A webhook that is told about failed backups and syncs and about hosts going offline."
-    },
-    "about": {
-      "title": "About this installation",
-      "description": "The INFRA-W version running on this server.",
-      "releaseNotes": "Release notes on GitHub"
-    }
+    "pausedSessions_one": "{{count}} paused session",
+    "pausedSessions_other": "{{count}} paused sessions",
+    "allServers": "All servers",
+    "noServers": "No servers yet",
+    "noServersHint": "Add your first server. You can also import them from NetBox, Proxmox or an SSH config."
   }
 }

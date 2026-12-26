@@ -3,12 +3,15 @@ import { Terminal as Xterm } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import { getWebSocketUrl } from "@/common/utils/ConnectionUtil.js";
 import ScriptOverlay from "./components/ScriptOverlay";
-import InputDialog from "./components/InputDialog";
-import SummaryDialog from "./components/SummaryDialog";
-import TableDialog from "./components/TableDialog";
-import MessageBoxDialog from "./components/MessageBoxDialog";
+import { InputDialog } from "./components/InputDialog.jsx";
+import { SummaryDialog } from "./components/SummaryDialog.jsx";
+import { TableDialog } from "./components/TableDialog.jsx";
+import { MessageBoxDialog } from "./components/MessageBoxDialog.jsx";
+import "./components/dialogs.sass";
+import { useFontReady } from "@/common/hooks/useFontReady.js";
 import "@xterm/xterm/css/xterm.css";
-import "./styles.sass";
+import "../styles/xterm.sass";
+import { useTranslation } from "react-i18next";
 import { UserContext, usePreferences, useToast } from "@/common/contexts";
 
 const SCRIPT_MAGIC = "\x1F";
@@ -23,6 +26,7 @@ const MSG = {
 const DIALOG_TYPES = { input: "input", summary: "summary", table: "table", msgbox: "msgbox" };
 
 export const ScriptRenderer = ({ session, updateProgress, loadState, saveState }) => {
+    const { t } = useTranslation();
     const containerRef = useRef(null);
     const termRef = useRef(null);
     const wsRef = useRef(null);
@@ -33,11 +37,12 @@ export const ScriptRenderer = ({ session, updateProgress, loadState, saveState }
     const { sendToast } = useToast();
     const { sessionToken } = useContext(UserContext);
     const { theme, getCurrentTheme, selectedFont, fontSize, cursorStyle, cursorBlink, selectedTheme } = usePreferences();
+    const fontReady = useFontReady(selectedFont);
 
     const [state, setState] = useState(() => {
         const savedState = loadState?.();
         return {
-            steps: savedState?.steps || ["Initializing..."],
+            steps: savedState?.steps || [t("scripts.execution.preparing")],
             currentStep: savedState?.currentStep || 1,
             failedStep: savedState?.failedStep || null,
             isCompleted: savedState?.isCompleted || false,
@@ -185,7 +190,7 @@ export const ScriptRenderer = ({ session, updateProgress, loadState, saveState }
     const initialTerminalContentRef = useRef(state.terminalContent);
 
     useEffect(() => {
-        if (!sessionToken || !containerRef.current) return;
+        if (!sessionToken || !fontReady || !containerRef.current) return;
 
         let isCleaningUp = false;
 
@@ -279,7 +284,7 @@ export const ScriptRenderer = ({ session, updateProgress, loadState, saveState }
             wsRef.current = null;
             fitAddonRef.current = null;
         };
-    }, [sessionToken, selectedFont, fontSize, cursorStyle, cursorBlink, selectedTheme, session.id, getCurrentTheme, theme]);
+    }, [sessionToken, selectedFont, fontReady, fontSize, cursorStyle, cursorBlink, selectedTheme, session.id, getCurrentTheme, theme]);
 
     const sendInput = useCallback((value) => {
         if (dialogs.inputPrompt) {
@@ -311,10 +316,10 @@ export const ScriptRenderer = ({ session, updateProgress, loadState, saveState }
     }, [state]);
 
     return (
-        <div className="script-renderer">
-            <div ref={containerRef} className="script-terminal" />
+        <div className="xterm-container">
+            <div ref={containerRef} className="xterm-wrapper" style={{ backgroundColor: getCurrentTheme().background }} />
             <ScriptOverlay
-                scriptName={state.scriptName || session.scriptName || "Script"}
+                scriptName={state.scriptName || session.scriptName || t("scripts.execution.script")}
                 steps={state.steps}
                 failedStep={state.failedStep}
                 isCompleted={state.isCompleted}

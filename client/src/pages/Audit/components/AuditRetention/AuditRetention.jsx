@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import SelectBox from "@/common/components/SelectBox";
-import { ActionConfirmDialog } from "@/common/components/ActionConfirmDialog/ActionConfirmDialog.jsx";
+import ActionConfirmDialog from "@/common/components/ActionConfirmDialog";
 import { getRequest, patchRequest } from "@/common/utils/RequestUtil.js";
 import { useToast } from "@/common/contexts";
 import "./styles.sass";
@@ -37,6 +37,6 @@ export const AuditRetention = () => {
         <label htmlFor="audit-retention">{t("audit.retention.label")}</label>
         <SelectBox id="audit-retention" options={options} selected={retention} setSelected={choose} />
         <ActionConfirmDialog open={pending !== null} setOpen={open => !open && setPending(null)} onConfirm={() => save(pending)}
-            text={pending && t("audit.retention.confirm", { period: periodLabel(pending) })} />
+            danger title={pending && t("audit.retention.confirmTitle", { period: periodLabel(pending) })} text={t("audit.retention.confirm")} action={t("audit.retention.confirmAction")} />
     </div>;
 };

@@ -1,174 +1,116 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { deleteRequest, getRequest, patchRequest } from "@/common/utils/RequestUtil.js";
+import { mdiDeleteOutline, mdiLockOutline, mdiPencilOutline, mdiPlus, mdiServerOutline } from "@mdi/js";
+import ActionConfirmDialog from "@/common/components/ActionConfirmDialog";
 import Button from "@/common/components/Button";
+import LoadFailed from "@/common/components/LoadFailed";
+import NumberInput from "@/common/components/NumberInput";
+import RowMenu from "@/common/components/RowMenu";
+import SaveBar from "@/common/components/SaveBar";
 import ToggleSwitch from "@/common/components/ToggleSwitch";
+import { useSettingsForm } from "@/common/hooks/useSettingsForm.js";
 import { getProviderIcon } from "@/common/utils/iconUtils";
-import { mdiPencil, mdiPlus, mdiTrashCan, mdiLock, mdiServer } from "@mdi/js";
-import OidcProviderDialog from "./components/OidcProviderDialog";
-import LDAPProviderDialog from "./components/LDAPProviderDialog";
-import { ActionConfirmDialog } from "@/common/components/ActionConfirmDialog/ActionConfirmDialog.jsx";
+import { deleteRequest, getRequest, patchRequest } from "@/common/utils/RequestUtil.js";
 import { SettingsSection, SettingsListItem, SettingsRow } from "@/pages/Settings/components/SettingsLayout.jsx";
 import { useToast } from "@/common/contexts";
-
-const SESSION_LIMITS = { sessionIdleHours: [1, 720], sessionMaxDays: [1, 365] };
+import LDAPProviderDialog from "./components/LDAPProviderDialog";
+import OidcProviderDialog from "./components/OidcProviderDialog";
 
 const SessionLifetime = () => {
     const { t } = useTranslation();
-    const { sendToast, showError } = useToast();
-    const [values, setValues] = useState(null);
-    const [saving, setSaving] = useState(false);
+    const text = key => t(`settings.authentication.sessions.${key}`);
+    const form = useSettingsForm("settings", { fields: ["sessionIdleHours", "sessionMaxDays"], saved: text("saved"), saveFailed: text("saveFailed") });
 
-    useEffect(() => {
-        getRequest("settings").then(({ sessionIdleHours, sessionMaxDays }) => setValues({ sessionIdleHours, sessionMaxDays }))
-            .catch(error => showError(error, t("settings.authentication.sessions.loadFailed")));
-    }, [showError, t]);
+    const field = (key, unit, max) => <SettingsRow title={text(key)} description={text(`${key}Description`)} htmlFor={key}>
+        <NumberInput id={key} min={1} max={max} value={form.values[key]} onChange={value => form.set(key, value)} />
+        <span className="settings-unit">{t(`common.units.${unit}`)}</span>
+    </SettingsRow>;
 
-    const save = async () => {
-        setSaving(true);
-        try {
-            await patchRequest("settings", values);
-            sendToast("Success", t("settings.authentication.sessions.saved"));
-        } catch (error) {
-            showError(error, t("settings.authentication.sessions.saveFailed"));
-        } finally {
-            setSaving(false);
-        }
-    };
-
-    const field = (key, unit) => {
-        const [min, max] = SESSION_LIMITS[key];
-        return <SettingsRow title={t(`settings.authentication.sessions.${key}`)}
-            description={t(`settings.authentication.sessions.${key}Description`)} htmlFor={key}>
-            <input id={key} className="settings-number-input" type="number" min={min} max={max} value={values[key]}
-                onChange={event => setValues(prev => ({ ...prev, [key]: Math.max(min, Math.min(max, parseInt(event.target.value, 10) || min)) }))} />
-            <span className="settings-unit">{t(`settings.authentication.sessions.${unit}`)}</span>
-        </SettingsRow>;
-    };
-
-    return <SettingsSection title={t("settings.authentication.sessions.title")} description={t("settings.authentication.sessions.description")}
-        actions={<Button text={t("settings.authentication.sessions.save")} onClick={save} disabled={saving || !values} />}>
-        {values ? <>{field("sessionIdleHours", "hours")}{field("sessionMaxDays", "days")}</>
-            : <p className="settings-empty" role="status">{t("common.loading")}</p>}
+    return <SettingsSection title={text("title")} description={text("description")}>
+        {form.failed ? <LoadFailed text={text("loadFailed")} onRetry={form.load} />
+            : form.values ? <>
+                {field("sessionIdleHours", "hours", 720)}
+                {field("sessionMaxDays", "days", 365)}
+                <SaveBar form={form} />
+            </> : <p className="settings-empty" role="status">{t("common.loading")}</p>}
     </SettingsSection>;
 };
 
 export const Authentication = () => {
     const { t } = useTranslation();
     const { showError } = useToast();
-    const [providers, setProviders] = useState([]);
-    const [ldapProviders, setLdapProviders] = useState([]);
-    const [createDialogOpen, setCreateDialogOpen] = useState(false);
-    const [ldapDialogOpen, setLdapDialogOpen] = useState(false);
-    const [editProvider, setEditProvider] = useState(null);
-    const [editLdapProvider, setEditLdapProvider] = useState(null);
-    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-    const [selectedProviderId, setSelectedProviderId] = useState(null);
-    const [selectedProviderType, setSelectedProviderType] = useState(null);
+    const [providers, setProviders] = useState({ oidc: [], ldap: [] });
+    const [failed, setFailed] = useState(false);
+    // type and provider of the open dialog, without a provider it adds one
+    const [dialog, setDialog] = useState({ type: null, provider: null });
+    const [pendingDelete, setPendingDelete] = useState(null);
+    const [pendingSwitch, setPendingSwitch] = useState(null);
+    const text = (key, values) => t(`settings.authentication.${key}`, values);
 
-    const loadProviders = () => getRequest("auth/providers/admin").then(response => {
-        setProviders(response.oidc || []);
-        setLdapProviders(response.ldap || []);
-    }).catch(error => console.error("Error loading providers:", error));
+    const loadProviders = useCallback(() => getRequest("auth/providers/admin").then((response) => {
+        setProviders({ oidc: response.oidc || [], ldap: response.ldap || [] });
+        setFailed(false);
+    }).catch(() => setFailed(true)), []);
 
-    const handleDelete = async () => {
-        try {
-            const endpoint = `auth/providers/admin/${selectedProviderType}/${selectedProviderId}`;
-            await deleteRequest(endpoint);
-            await loadProviders();
-            setDeleteDialogOpen(false);
-        } catch (error) {
-            showError(error, t("settings.authentication.errors.deleteProvider"));
-        }
-    };
+    useEffect(() => { loadProviders(); }, [loadProviders]);
 
-    const toggleProvider = async (providerId, enabled, type = "oidc") => {
-        try {
-            const endpoint = `auth/providers/admin/${type}/${providerId}`;
-            await patchRequest(endpoint, { enabled });
-            await loadProviders();
-        } catch (error) {
-            showError(error, t("settings.authentication.errors.toggleProvider"));
-        }
-    };
+    const deleteProvider = () => deleteRequest(`auth/providers/admin/${pendingDelete.type}/${pendingDelete.provider.id}`).then(loadProviders)
+        .catch(error => showError(error, text("errors.deleteProvider")));
 
-    useEffect(() => {
-        loadProviders();
-    }, []);
+    const toggleProvider = (type, provider, enabled) => patchRequest(`auth/providers/admin/${type}/${provider.id}`, { enabled }).then(loadProviders)
+        .catch(error => showError(error, text("errors.toggleProvider")));
 
     const rows = [
-        ...providers.map(provider => ({
-            provider, type: "oidc", icon: provider.isInternal ? mdiLock : getProviderIcon(provider),
-            name: provider.isInternal ? t("settings.authentication.internalProviderName") : provider.name,
-            badge: provider.isInternal ? t("settings.authentication.system") : "OIDC",
-            meta: provider.isInternal ? t("settings.authentication.systemDescription") : provider.issuer,
-            edit: !provider.isInternal && (() => {
-                setEditProvider(provider);
-                setCreateDialogOpen(true);
-            }),
-        })),
-        ...ldapProviders.map(provider => ({
-            provider, type: "ldap", icon: mdiServer, name: provider.name, badge: "LDAP",
-            meta: [
-                `${provider.host}:${provider.port}`,
-                t("settings.authentication.ldapDialog.summary.organizations", { count: provider.organizationIds?.length || 0 }),
-                t("settings.authentication.ldapDialog.summary.adminGroups", { count: provider.adminGroupDNs?.length || 0 }),
-            ].join(" \u00b7 "),
-            edit: () => {
-                setEditLdapProvider(provider);
-                setLdapDialogOpen(true);
-            },
-        })),
+        ...providers.oidc.map(provider => provider.isInternal
+            ? { provider, type: "oidc", icon: mdiLockOutline, name: text("internalProviderName"), badge: text("system"), meta: text("systemDescription") }
+            : { provider, type: "oidc", icon: getProviderIcon(provider), name: provider.name, badge: "OpenID Connect", meta: provider.issuer }),
+        ...providers.ldap.map(provider => ({ provider, type: "ldap", icon: mdiServerOutline, name: provider.name, badge: "LDAP", meta: [
+            `${provider.host}:${provider.port}`,
+            text("ldapDialog.summary.organizations", { count: provider.organizationIds?.length || 0 }),
+            text("ldapDialog.summary.adminGroups", { count: provider.adminGroupDNs?.length || 0 }),
+        ].join(" · ") })),
     ];
 
-    return (
-        <>
-            <SessionLifetime />
+    // only one LDAP directory or the built-in accounts can be on
+    const switchedOffBy = ({ type, provider }) => rows.filter(row => row.provider.enabled && row.provider !== provider
+        && (row.type === "ldap" || row.provider.isInternal) && (type === "ldap" || provider.isInternal)).map(({ name }) => name);
 
-            <SettingsSection title={t("settings.authentication.providers")} actions={<>
-                <Button onClick={() => setLdapDialogOpen(true)} text={t("settings.authentication.addLdapProvider")} icon={mdiServer} type="secondary" />
-                <Button onClick={() => setCreateDialogOpen(true)} text={t("settings.authentication.addProvider")} icon={mdiPlus} />
-            </>}>
-                {rows.map(({ provider, type, icon, name, badge, meta, edit }) => <SettingsListItem key={`${type}-${provider.id}`}
-                    icon={icon} title={name} badge={<span className="settings-status">{badge}</span>} meta={meta} actions={<>
-                        {edit && <>
-                            <Button icon={mdiPencil} title={t("settings.authentication.editProvider")}
-                                aria-label={t("settings.authentication.editProvider")} onClick={edit} />
-                            <Button icon={mdiTrashCan} title={t("settings.authentication.deleteProvider")}
-                                aria-label={t("settings.authentication.deleteProvider")} onClick={() => {
-                                    setSelectedProviderId(provider.id);
-                                    setSelectedProviderType(type);
-                                    setDeleteDialogOpen(true);
-                                }} />
-                        </>}
-                        <ToggleSwitch checked={provider.enabled} id={`${type}-toggle-${provider.id}`}
-                            aria-label={t("settings.authentication.enableProvider", { name })}
-                            onChange={(checked) => toggleProvider(provider.id, checked, type)} />
-                    </>} />)}
-            </SettingsSection>
+    const changeEnabled = (row, enabled) => {
+        const others = enabled ? switchedOffBy(row) : [];
+        if (others.length) setPendingSwitch({ ...row, others: others.join(", ") });
+        else toggleProvider(row.type, row.provider, enabled);
+    };
 
-            <OidcProviderDialog open={createDialogOpen} provider={editProvider}
-                onClose={() => {
-                    setCreateDialogOpen(false);
-                    setEditProvider(null);
-                }}
-                onSave={loadProviders}
-            />
+    const closeDialog = () => setDialog({ type: null, provider: null });
 
-            <LDAPProviderDialog open={ldapDialogOpen} provider={editLdapProvider}
-                onClose={() => {
-                    setLdapDialogOpen(false);
-                    setEditLdapProvider(null);
-                }}
-                onSave={loadProviders}
-            />
+    return <>
+        <SessionLifetime />
 
-            <ActionConfirmDialog
-                open={deleteDialogOpen}
-                setOpen={setDeleteDialogOpen}
-                text={t("settings.authentication.deleteConfirm")}
-                onConfirm={handleDelete}
-            />
-        </>
-    );
+        <SettingsSection title={text("providers")} actions={<>
+            <Button type="secondary" icon={mdiPlus} text={text("addLdapProvider")} onClick={() => setDialog({ type: "ldap", provider: null })} />
+            <Button type="secondary" icon={mdiPlus} text={text("addProvider")} onClick={() => setDialog({ type: "oidc", provider: null })} />
+        </>}>
+            {failed ? <LoadFailed text={text("errors.loadProviders")} onRetry={loadProviders} />
+                : rows.map((row) => {
+                    const { provider, type, icon, name, badge, meta } = row;
+                    return <SettingsListItem key={`${type}-${provider.id}`} icon={icon} title={name} badge={<span className="settings-status">{badge}</span>} meta={meta} actions={<>
+                        <RowMenu name={name} items={!provider.isInternal ? [
+                            { label: t("common.actions.edit"), icon: mdiPencilOutline, onClick: () => setDialog({ type, provider }) },
+                            { label: t("common.actions.delete"), icon: mdiDeleteOutline, danger: true, onClick: () => setPendingDelete({ type, provider }) },
+                        ] : []} />
+                        <ToggleSwitch checked={provider.enabled} id={`${type}-toggle-${provider.id}`} aria-label={t("common.turnOnName", { name })}
+                            onChange={enabled => changeEnabled(row, enabled)} />
+                    </>} />;
+                })}
+        </SettingsSection>
+
+        <OidcProviderDialog open={dialog.type === "oidc"} provider={dialog.provider} onClose={closeDialog} onSave={loadProviders} />
+        <LDAPProviderDialog open={dialog.type === "ldap"} provider={dialog.provider} onClose={closeDialog} onSave={loadProviders} />
+
+        <ActionConfirmDialog open={pendingSwitch !== null} setOpen={open => !open && setPendingSwitch(null)}
+            onConfirm={() => toggleProvider(pendingSwitch.type, pendingSwitch.provider, true)} title={text("switchTitle", { name: pendingSwitch?.name })}
+            text={text("switchConfirm", { name: pendingSwitch?.name, others: pendingSwitch?.others })} action={text("switchAction")} />
+        <ActionConfirmDialog open={pendingDelete !== null} setOpen={open => !open && setPendingDelete(null)} onConfirm={deleteProvider} danger
+            title={t("common.deleteName", { name: pendingDelete?.provider.name })} text={text("deleteConfirm")} action={text("deleteProvider")} />
+    </>;
 };

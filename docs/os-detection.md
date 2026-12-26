@@ -19,7 +19,7 @@ Only SSH terminal sessions trigger detection. RDP, VNC and Telnet hosts, and fil
 
 ## Where you see it
 
-- **Workspace overview**: recent connections and paused sessions show the operating system next to the address.
+- **Workspace**: recent connections and paused sessions show the operating system next to the address.
 - **Search**: the inventory search also matches the operating system, so `debian` or `rocky` lists those hosts.
 - **Snippets and scripts**: snippets and scripts can be limited to operating systems. The terminal snippet menu and the script menu only offer the ones that match the host. For hosts whose OS is not known yet, entries without a restriction are shown.
 

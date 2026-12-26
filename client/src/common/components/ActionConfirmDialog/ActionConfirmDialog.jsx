@@ -1,38 +1,16 @@
-import "./styles.sass";
-import { DialogProvider } from "@/common/components/Dialog";
-import Button from "@/common/components/Button";
-import { useTranslation } from "react-i18next";
+import { DialogProvider, DialogFrame } from "@/common/components/Dialog";
 import { LAYERS } from "@/common/utils/layers.js";
 
-export const ActionConfirmDialog = ({open, setOpen, onConfirm, onCancel, text, zIndex = LAYERS.confirm}) => {
-    const { t } = useTranslation();
-
-    const cancel = () => {
-        setOpen(false);
-
-        if (onCancel) {
-            onCancel();
-        }
-    }
-
+// title names the action and its object, text says what is lost, action is the verb on the button
+export const ActionConfirmDialog = ({ open, setOpen, onConfirm, title, text, action, danger, zIndex = LAYERS.confirm }) => {
     const confirm = () => {
         setOpen(false);
+        onConfirm();
+    };
 
-        if (onConfirm) {
-            onConfirm();
-        }
-    }
-
-    return (
-        <DialogProvider onClose={() => setOpen(false)} open={open} zIndex={zIndex}>
-            <div className="confirm-dialog">
-                <h2>{t('common.confirmDialog.title')}</h2>
-                <p>{text ? text : t('common.confirmDialog.defaultText')}</p>
-                <div className="btn-area">
-                    <Button onClick={cancel} type="secondary" text={t('common.actions.cancel')} />
-                    <Button onClick={confirm} type="primary" text={t('common.actions.confirm')} />
-                </div>
-            </div>
-        </DialogProvider>
-    )
-}
+    return <DialogProvider onClose={() => setOpen(false)} open={open} zIndex={zIndex}>
+        <DialogFrame size="confirm" title={title} submitText={action} danger={danger} onCancel={() => setOpen(false)} onSubmit={confirm}>
+            {text && <p>{text}</p>}
+        </DialogFrame>
+    </DialogProvider>;
+};

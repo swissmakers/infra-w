@@ -2,8 +2,8 @@ import { useState, useRef, useCallback, useEffect, useMemo, forwardRef, useImper
 import "./styles.sass";
 import Icon from "@mdi/react";
 import {
-    mdiFile, mdiFolder, mdiAlertCircle, mdiFormTextbox, mdiTextBoxEdit,
-    mdiFileDownload, mdiTrashCan, mdiEye, mdiFileMove, mdiContentCopy,
+    mdiFile, mdiFolder, mdiAlertCircle, mdiRenameOutline, mdiPencilOutline,
+    mdiFileDownload, mdiTrashCanOutline, mdiEye, mdiFileMove, mdiContentCopy,
     mdiInformationOutline, mdiConsole, mdiMenuDown, mdiMenuUp, mdiClipboardTextOutline,
 } from "@mdi/js";
 import { ContextMenu, ContextMenuItem, useContextMenu } from "@/common/components/ContextMenu";
@@ -15,6 +15,7 @@ import PropertiesDialog from "./components/PropertiesDialog";
 import { useBoxSelection, useDragDrop, useKeyboardNavigation, useClipboard } from "./hooks";
 import { isPreviewable, getFullPath, OPERATIONS, MAX_EDIT_SIZE } from "./utils/fileUtils";
 import { usePreferences } from "@/common/contexts";
+import { formatBytes } from "@/common/utils/formatUtils.js";
 import { useCopyToClipboard } from "@/common/hooks/useCopyToClipboard.js";
 
 const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
@@ -172,6 +173,8 @@ export const FileList = forwardRef(({
     const handleEmptyContextMenu = (e) => { if (e.target.closest('.file-item')) return; e.preventDefault(); emptyContextMenu.open(e, { x: e.pageX, y: e.pageY }); };
     const handleOpenTerminal = (targetPath = null) => onOpenTerminal?.(targetPath || path);
 
+    const deleteText = targets => t(targets.some(target => target?.type === "folder") ? "servers.fileManager.deleteFolderText" : "servers.fileManager.deleteFileText");
+
     const sortHeader = (key, className) => {
         const label = t(`servers.fileManager.header.${key}`);
         const active = sort.key === key;
@@ -201,7 +204,7 @@ export const FileList = forwardRef(({
             ) : error ? (
                 <div className="error-state">
                     <Icon path={mdiAlertCircle} />
-                    <h3>{t("servers.fileManager.states.accessDenied")}</h3>
+                    <h3>{t("servers.fileManager.states.loadFailed")}</h3>
                     <p>{error}</p>
                 </div>
             ) : filteredItems.length === 0 && !creatingFolder && !creatingFile ? (
@@ -278,9 +281,13 @@ export const FileList = forwardRef(({
 
             <SelectionActionBar selectedItems={selectedItems} onClearSelection={clearSelection} onDownload={handleMassDownload} onDelete={handleMassDelete} containerRef={containerRef} />
 
-            <ActionConfirmDialog open={bigFileDialogOpen} setOpen={setBigFileDialogOpen} onConfirm={() => setCurrentFile(`${path}/${selectedItem?.name}`)} text={t("servers.fileManager.contextMenu.bigFileConfirm", { size: Math.round(selectedItem?.size / 1024 / 1024) })} />
-            <ActionConfirmDialog open={deleteDialogOpen} setOpen={setDeleteDialogOpen} onConfirm={handleDelete} text={t("servers.fileManager.contextMenu.deleteConfirm", { name: selectedItem?.name })} />
-            <ActionConfirmDialog open={massDeleteDialogOpen} setOpen={setMassDeleteDialogOpen} onConfirm={executeMassDelete} text={t("servers.fileManager.selection.deleteConfirm", { count: selectedItems.length })} />
+            <ActionConfirmDialog open={bigFileDialogOpen} setOpen={setBigFileDialogOpen} onConfirm={() => setCurrentFile(getFullPath(path, selectedItem.name))}
+                title={t("servers.fileManager.bigFile.title", { name: selectedItem?.name })} text={t("servers.fileManager.bigFile.text", { size: formatBytes(selectedItem?.size ?? 0) })}
+                action={t("servers.fileManager.bigFile.open")} />
+            <ActionConfirmDialog open={deleteDialogOpen} setOpen={setDeleteDialogOpen} onConfirm={handleDelete} danger
+                title={t("common.deleteName", { name: selectedItem?.name })} text={deleteText([selectedItem])} action={t("common.actions.delete")} />
+            <ActionConfirmDialog open={massDeleteDialogOpen} setOpen={setMassDeleteDialogOpen} onConfirm={executeMassDelete} danger
+                title={t("servers.fileManager.selection.deleteTitle", { count: selectedItems.length })} text={deleteText(selectedItems)} action={t("common.actions.delete")} />
 
             <PropertiesDialog
                 open={propertiesDialogOpen}
@@ -293,20 +300,20 @@ export const FileList = forwardRef(({
             />
 
             <ContextMenu isOpen={contextMenu.isOpen} position={contextMenu.position} onClose={contextMenu.close} trigger={contextMenu.triggerRef}>
-                <ContextMenuItem icon={mdiFormTextbox} label={t("servers.fileManager.contextMenu.rename")} onClick={() => startRename(selectedItem)} />
+                <ContextMenuItem icon={mdiRenameOutline} label={t("common.actions.rename")} onClick={() => startRename(selectedItem)} />
                 {selectedItem?.type === "file" && (
                     <>
                         {isPreviewable(selectedItem.name) && <ContextMenuItem icon={mdiEye} label={t("servers.fileManager.contextMenu.preview")} onClick={() => setPreviewFile?.(`${path}/${selectedItem.name}`)} />}
-                        <ContextMenuItem icon={mdiTextBoxEdit} label={t("servers.fileManager.contextMenu.edit")} onClick={openFile} />
+                        <ContextMenuItem icon={mdiPencilOutline} label={t("common.actions.edit")} onClick={openFile} />
                     </>
                 )}
-                <ContextMenuItem icon={mdiFileDownload} label={t("servers.fileManager.contextMenu.download")} onClick={() => downloadFile(`${path}/${selectedItem?.name}`)} />
+                <ContextMenuItem icon={mdiFileDownload} label={t("common.actions.download")} onClick={() => downloadFile(`${path}/${selectedItem?.name}`)} />
                 <ContextMenuItem icon={mdiInformationOutline} label={t("servers.fileManager.contextMenu.properties")} onClick={() => handlePropertiesClick(selectedItem)} />
                 <ContextMenuItem icon={mdiClipboardTextOutline} label={t("servers.fileManager.contextMenu.copyPath")} onClick={() => copyToClipboard(getFullPath(path, selectedItem?.name))} />
                 {selectedItem?.type === "folder" && (
                     <ContextMenuItem icon={mdiConsole} label={t("servers.fileManager.contextMenu.openTerminal")} onClick={() => handleOpenTerminal(`${path}/${selectedItem.name}`)} />
                 )}
-                <ContextMenuItem icon={mdiTrashCan} label={t("servers.fileManager.contextMenu.delete")} onClick={handleDeleteClick} danger />
+                <ContextMenuItem icon={mdiTrashCanOutline} label={t("common.actions.delete")} onClick={handleDeleteClick} danger />
             </ContextMenu>
 
             <ContextMenu isOpen={emptyContextMenu.isOpen} position={emptyContextMenu.position} onClose={emptyContextMenu.close} trigger={emptyContextMenu.triggerRef}>

@@ -1,15 +1,13 @@
 import { useState, useMemo, useCallback } from "react";
 import Icon from "@mdi/react";
-import { mdiChevronRight, mdiInformationOutline, mdiPlayCircleOutline } from "@mdi/js";
+import { mdiChevronRight, mdiPlayCircleOutline } from "@mdi/js";
 import PaginatedTable from "@/common/components/PaginatedTable";
 import RecordingPlayer from "../RecordingPlayer";
 import { useTranslation } from "react-i18next";
 import "./styles.sass";
 import { formatDay, formatDuration, formatTime } from "@/common/utils/formatUtils.js";
 
-const isSensitive = action => /delete|upload|download|credentials_access/.test(action);
-
-export const AuditTable = ({ logs, loading, pagination, onPageChange }) => {
+export const AuditTable = ({ logs, loading, filtered, pagination, onPageChange }) => {
     const { t } = useTranslation();
     const [expandedRow, setExpandedRow] = useState(null);
     const [playingRecording, setPlayingRecording] = useState(null);
@@ -28,9 +26,9 @@ export const AuditTable = ({ logs, loading, pagination, onPageChange }) => {
                             {t(`audit.detailKeys.${key}`, { defaultValue: key.replace(/([A-Z])/g, " $1").toLowerCase() })}:
                         </span>
                         <span className="detail-value">
-                            {key === "sessionDuration" 
+                            {key === "sessionDuration"
                                 ? formatDuration(Number(value))
-                                : String(value)
+                                : typeof value === "boolean" ? t(value ? "common.yes" : "common.no") : String(value)
                             }
                         </span>
                     </div>
@@ -72,8 +70,7 @@ export const AuditTable = ({ logs, loading, pagination, onPageChange }) => {
                         <span>{formatDay(log.timestamp)}</span><small>{formatTime(log.timestamp)}</small>
                     </div>
                     <div className="cell action" data-label={t("audit.table.headers.action")}>
-                        <span className={isSensitive(log.action) ? "sensitive" : undefined}>{t(`audit.actions.${log.action}`, { defaultValue: log.action })}</span>
-                        {log.category && <small>{t(`audit.categories.${log.category}`)}</small>}
+                        <span>{t(`audit.actions.${log.action}`, { defaultValue: log.action })}</span>
                     </div>
                     <div className="cell actor" data-label={t("audit.table.headers.actor")}>
                         <span>{actor}</span>{log.ipAddress && <small>{log.ipAddress}</small>}
@@ -120,11 +117,7 @@ export const AuditTable = ({ logs, loading, pagination, onPageChange }) => {
                 renderRow={renderRow}
                 getRowKey={(log) => log.id}
                 loading={loading}
-                emptyState={{
-                    icon: mdiInformationOutline,
-                    title: t('audit.table.noLogs.title'),
-                    subtitle: t('audit.table.noLogs.subtitle'),
-                }}
+                emptyState={{ title: t("audit.table.empty"), text: t(filtered ? "audit.table.emptyFiltered" : "audit.table.emptyHint") }}
                 className="audit-table-wrapper"
                 columnTemplate="minmax(120px, .8fr) minmax(140px, 1.1fr) minmax(140px, 1fr) minmax(120px, 1fr) minmax(110px, .8fr) 64px"
             />

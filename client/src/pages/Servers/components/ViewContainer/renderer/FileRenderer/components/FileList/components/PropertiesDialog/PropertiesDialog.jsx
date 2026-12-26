@@ -1,187 +1,123 @@
-import { useState, useEffect, useEffectEvent, useCallback } from "react";
+import { useCallback, useEffect, useEffectEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import Icon from "@mdi/react";
-import { mdiFile, mdiFolder, mdiLoading } from "@mdi/js";
-import { DialogProvider } from "@/common/components/Dialog";
+import { mdiContentCopy } from "@mdi/js";
+import { DialogProvider, DialogFrame, DialogRow } from "@/common/components/Dialog";
 import Button from "@/common/components/Button";
-import TabSwitcher from "@/common/components/TabSwitcher";
-import { useToast } from "@/common/contexts";
-import { copyText } from "@/common/utils/clipboard.js";
-import { parsePermissions, permissionsToMode, formatOctal } from "../../utils/fileUtils";
-import { GeneralTab } from "./tabs/GeneralTab.jsx";
-import { PermissionsTab } from "./tabs/PermissionsTab.jsx";
-import { ChecksumTab } from "./tabs/ChecksumTab.jsx";
-import "./styles.sass";
+import Checkbox from "@/common/components/Checkbox";
+import IconInput from "@/common/components/IconInput";
+import { useCopyToClipboard } from "@/common/hooks/useCopyToClipboard.js";
+import { formatBytes, formatDate, formatNumber } from "@/common/utils/formatUtils.js";
+import { getFullPath, parsePermissions, permissionsToMode, formatOctal, formatPermissionsString } from "../../utils/fileUtils";
+
+const ALGORITHMS = ["md5", "sha1", "sha256", "sha512"];
+const WHO = ["owner", "group", "others"];
+const RIGHTS = [["r", "read"], ["w", "write"], ["x", "execute"]];
 
 export const PropertiesDialog = ({ open, onClose, item, path, sendOperation, OPERATIONS, onRegisterHandler }) => {
     const { t } = useTranslation();
-    const { sendToast } = useToast();
-    const [activeTab, setActiveTab] = useState("general");
+    const copyToClipboard = useCopyToClipboard();
+    const [page, setPage] = useState("general");
     const [stats, setStats] = useState(null);
-    const [loadingStats, setLoadingStats] = useState(false);
-    const [checksums, setChecksums] = useState({});
-    const [loadingChecksum, setLoadingChecksum] = useState({});
     const [folderSize, setFolderSize] = useState(null);
-    const [loadingFolderSize, setLoadingFolderSize] = useState(false);
-    const [copied, setCopied] = useState(null);
-    const [permissions, setPermissions] = useState(null);
-    const [octalInput, setOctalInput] = useState("");
-    const [permissionsSaving, setPermissionsSaving] = useState(false);
+    const [checksums, setChecksums] = useState({});
+    // what the server is still working out: "size" or a checksum algorithm
+    const [pending, setPending] = useState([]);
+    // null shows the mode on the server, a text is what the user typed
+    const [octal, setOctal] = useState(null);
 
-    const isFolder = item?.type === "folder" || !item;
-    const fullPath = item ? `${path}/${item.name}` : path;
-    const displayName = item?.name || path.split("/").pop() || "/";
+    const isFolder = !item || item.type === "folder";
+    const fullPath = item ? getFullPath(path, item.name) : path;
+    const text = (key, values) => t(`servers.fileManager.properties.${key}`, values);
 
-    const [statTarget, setStatTarget] = useState(null);
-    if (!statTarget || statTarget.open !== open || statTarget.fullPath !== fullPath) {
-        setStatTarget({ open, fullPath });
-        if (!open) {
-            setActiveTab("general");
-            setStats(null);
-            setChecksums({});
-            setFolderSize(null);
-            setPermissions(null);
-            setOctalInput("");
-        } else {
-            setLoadingStats(true);
-        }
+    const [target, setTarget] = useState(null);
+    if (target?.open !== open || target.fullPath !== fullPath) {
+        setTarget({ open, fullPath });
+        setPage("general");
+        setStats(null);
+        setFolderSize(null);
+        setChecksums({});
+        setPending([]);
+        setOctal(null);
     }
 
     const requestStats = useEffectEvent(() => sendOperation(OPERATIONS.STAT, { path: fullPath }));
-
     useEffect(() => {
         if (open) requestStats();
     }, [open, fullPath]);
 
-    const [permissionsSource, setPermissionsSource] = useState(null);
-    if (!permissionsSource || permissionsSource.stats !== stats || permissionsSource.item !== item) {
-        setPermissionsSource({ stats, item });
-        if (stats?.mode !== undefined) {
-            const parsed = parsePermissions(stats.mode);
-            setPermissions(parsed);
-            setOctalInput(formatOctal(stats.mode));
-        } else if (item?.mode !== undefined) {
-            const parsed = parsePermissions(item.mode);
-            setPermissions(parsed);
-            setOctalInput(formatOctal(item.mode));
-        }
-    }
-
-    const handleMessage = useCallback((data) => {
-        if (data.operation === OPERATIONS.STAT) {
-            setStats(data.payload);
-            setLoadingStats(false);
-        } else if (data.operation === OPERATIONS.CHECKSUM) {
-            setChecksums(prev => ({ ...prev, [data.payload.algorithm]: data.payload.hash }));
-            setLoadingChecksum(prev => ({ ...prev, [data.payload.algorithm]: false }));
-        } else if (data.operation === OPERATIONS.FOLDER_SIZE) {
-            setFolderSize(data.payload.size);
-            setLoadingFolderSize(false);
+    const handleMessage = useCallback(({ operation, payload }) => {
+        const done = key => setPending(prev => prev.filter(other => other !== key));
+        if (operation === OPERATIONS.STAT) {
+            setStats(payload);
+        } else if (operation === OPERATIONS.CHECKSUM) {
+            setChecksums(prev => ({ ...prev, [payload.algorithm]: payload.hash }));
+            done(payload.algorithm);
+        } else if (operation === OPERATIONS.FOLDER_SIZE) {
+            setFolderSize(payload.size);
+            done("size");
+        } else if (operation === OPERATIONS.ERROR) {
+            setPending([]);
         }
     }, [OPERATIONS]);
 
     useEffect(() => {
-        if (open) {
-            onRegisterHandler?.(handleMessage);
-        }
+        if (open) onRegisterHandler?.(handleMessage);
         return () => { onRegisterHandler?.(null); };
     }, [open, handleMessage, onRegisterHandler]);
 
-    const calculateChecksum = (algorithm) => {
-        setLoadingChecksum(prev => ({ ...prev, [algorithm]: true }));
-        sendOperation(OPERATIONS.CHECKSUM, { path: fullPath, algorithm });
+    const calculate = (key, operation, payload) => {
+        setPending(prev => [...prev, key]);
+        sendOperation(operation, { path: fullPath, ...payload });
     };
 
-    const calculateFolderSize = () => {
-        setLoadingFolderSize(true);
-        sendOperation(OPERATIONS.FOLDER_SIZE, { path: fullPath });
+    const mode = stats?.mode ?? item?.mode;
+    const shownOctal = octal ?? (mode === undefined ? "" : formatOctal(mode));
+    const permissions = shownOctal.length === 3 ? parsePermissions(parseInt(shownOctal, 8)) : null;
+    const toggle = (who, right) => setOctal(formatOctal(permissionsToMode({ ...permissions, [who]: { ...permissions[who], [right]: !permissions[who][right] } })));
+    const savePermissions = () => {
+        sendOperation(OPERATIONS.CHMOD, { path: fullPath, mode: parseInt(shownOctal, 8) });
+        onClose();
     };
 
-    const copyToClipboard = (text, key) => copyText(text).then(() => {
-        setCopied(key);
-        setTimeout(() => setCopied(null), 1500);
-    }, () => sendToast("Error", t("common.copyFailed")));
+    const size = isFolder ? folderSize : stats?.size ?? item?.size;
+    const date = seconds => seconds ? formatDate(seconds * 1000) : "–";
+    const copyButton = (value, name) => {
+        const label = t("servers.scriptDialogs.copyValue", { name });
+        return <Button icon={mdiContentCopy} title={label} aria-label={label} onClick={() => copyToClipboard(value)} />;
+    };
+    const row = (label, value, button) => <div><dt>{label}</dt><dd>{value}</dd>{button}</div>;
 
-    const handleSavePermissions = useCallback(() => {
-        if (permissions) {
-            const mode = permissionsToMode(permissions);
-            setPermissionsSaving(true);
-            sendOperation(OPERATIONS.CHMOD, { path: fullPath, mode });
-            setTimeout(() => setPermissionsSaving(false), 500);
-        }
-    }, [permissions, sendOperation, OPERATIONS, fullPath]);
+    const pages = ["general", "permissions", ...(isFolder ? [] : ["checksums"])].map(key => ({ key, label: text(`pages.${key}`) }));
 
-    const tabs = [
-        { key: "general", label: t("servers.fileManager.properties.general") },
-        { key: "permissions", label: t("servers.fileManager.properties.permissions") },
-        ...(!isFolder ? [{ key: "checksum", label: t("servers.fileManager.properties.checksum") }] : []),
-    ];
-
-    return (
-        <DialogProvider open={open} onClose={onClose}>
-            <div className="properties-dialog">
-                <div className="dialog-header">
-                    <div className="file-icon">
-                        <Icon path={isFolder ? mdiFolder : mdiFile} />
-                    </div>
-                    <div className="file-info">
-                        <h2 title={displayName}>{displayName}</h2>
-                        <span className="file-type">{isFolder ? t("servers.fileManager.properties.folder") : t("servers.fileManager.properties.file")}</span>
-                    </div>
-                </div>
-
-                <TabSwitcher tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
-
-                {activeTab === "general" && (
-                    <GeneralTab
-                        fullPath={fullPath}
-                        isFolder={isFolder}
-                        stats={stats}
-                        loadingStats={loadingStats}
-                        folderSize={folderSize}
-                        loadingFolderSize={loadingFolderSize}
-                        item={item}
-                        copied={copied}
-                        onCopy={copyToClipboard}
-                        onCalculateFolderSize={calculateFolderSize}
-                    />
-                )}
-
-                {activeTab === "permissions" && (
-                    <PermissionsTab
-                        isFolder={isFolder}
-                        permissions={permissions}
-                        setPermissions={setPermissions}
-                        octalInput={octalInput}
-                        setOctalInput={setOctalInput}
-                        copied={copied}
-                        onCopy={copyToClipboard}
-                    />
-                )}
-
-                {activeTab === "checksum" && !isFolder && (
-                    <ChecksumTab
-                        checksums={checksums}
-                        loadingChecksum={loadingChecksum}
-                        copied={copied}
-                        onCopy={copyToClipboard}
-                        onCalculate={calculateChecksum}
-                    />
-                )}
-
-                <div className="dialog-actions">
-                    {activeTab === "permissions" && (
-                        <Button
-                            text={permissionsSaving ? t('common.saving') : t('servers.fileManager.permissions.apply')}
-                            onClick={handleSavePermissions}
-                            disabled={permissionsSaving}
-                            icon={permissionsSaving ? mdiLoading : undefined}
-                        />
-                    )}
-                    <Button text={t("common.close")} onClick={onClose} type="primary" />
-                </div>
-            </div>
-        </DialogProvider>
-    );
+    return <DialogProvider open={open} onClose={onClose} isDirty={octal !== null}>
+        <DialogFrame title={item?.name || path} pages={pages} page={page} onPage={setPage} onCancel={onClose} onSubmit={savePermissions}
+            submitText={page === "permissions" ? t("common.actions.save") : undefined} disabled={!permissions || octal === null}>
+            {page === "general" && <dl className="value-list">
+                {row(text("path"), <code>{fullPath}</code>, copyButton(fullPath, text("path")))}
+                {row(text("size"), size === null || size === undefined ? "–" : `${formatBytes(size)} (${text("bytes", { value: formatNumber(size) })})`,
+                    isFolder && folderSize === null && <Button type="secondary" text={text("calculate")} busy={pending.includes("size")} onClick={() => calculate("size", OPERATIONS.FOLDER_SIZE)} />)}
+                {row(text("owner"), stats?.owner || "–")}
+                {row(text("group"), stats?.group || "–")}
+                {row(text("modified"), date(stats?.mtime || item?.last_modified))}
+                {row(text("accessed"), date(stats?.atime))}
+            </dl>}
+            {page === "permissions" && <>
+                {WHO.map(who => <DialogRow key={who} label={text(who)}>
+                    {RIGHTS.map(([right, key]) => <Checkbox key={right} id={`permission-${who}-${right}`} label={text(key)}
+                        checked={Boolean(permissions?.[who][right])} disabled={!permissions} onChange={() => toggle(who, right)} />)}
+                </DialogRow>)}
+                <DialogRow label={text("octal")} htmlFor="permission-octal" hint={permissions && `${isFolder ? "d" : "-"}${formatPermissionsString(parseInt(shownOctal, 8))}`}>
+                    <div className="short"><IconInput id="permission-octal" inputMode="numeric" maxLength={3} value={shownOctal} setValue={value => setOctal(value.replace(/[^0-7]/g, ""))} /></div>
+                </DialogRow>
+            </>}
+            {page === "checksums" && <dl className="value-list">
+                {ALGORITHMS.map(algorithm => <div key={algorithm}>
+                    <dt>{algorithm.toUpperCase()}</dt>
+                    <dd>{checksums[algorithm] && <code>{checksums[algorithm]}</code>}</dd>
+                    {checksums[algorithm] ? copyButton(checksums[algorithm], algorithm.toUpperCase())
+                        : <Button type="secondary" text={text("calculate")} busy={pending.includes(algorithm)} onClick={() => calculate(algorithm, OPERATIONS.CHECKSUM, { algorithm })} />}
+                </div>)}
+            </dl>}
+        </DialogFrame>
+    </DialogProvider>;
 };
-

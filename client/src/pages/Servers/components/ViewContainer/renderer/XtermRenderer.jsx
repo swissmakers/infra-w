@@ -11,6 +11,7 @@ import { getWebSocketUrl } from "@/common/utils/ConnectionUtil.js";
 import { postRequest } from "@/common/utils/RequestUtil.js";
 import { copyText } from "@/common/utils/clipboard.js";
 import { isConnectionFailureReported } from "@/common/utils/connectionFailures.js";
+import { useFontReady } from "@/common/hooks/useFontReady.js";
 import "@xterm/xterm/css/xterm.css";
 import "./styles/xterm.sass";
 import { UserContext, IdentityContext, useKeymaps, usePreferences, useToast } from "@/common/contexts";
@@ -33,6 +34,7 @@ const XtermRenderer = ({ session, disconnectFromServer, registerTerminalRef, bro
     const userContext = useContext(UserContext);
     const sessionToken = userContext?.sessionToken;
     const { getCurrentTheme, selectedFont, fontSize, cursorStyle, cursorBlink, selectedTheme } = usePreferences();
+    const fontReady = useFontReady(selectedFont);
     const { getParsedKeybind } = useKeymaps();
     const { t } = useTranslation();
     const { sendToast, showError } = useToast();
@@ -323,15 +325,15 @@ const XtermRenderer = ({ session, disconnectFromServer, registerTerminalRef, bro
     });
 
     useEffect(() => {
-        if (!sessionToken && !isShared) return;
+        if ((!sessionToken && !isShared) || !fontReady) return;
         // selectedTheme is read inside createTerminal but still has to recreate the terminal
         return createTerminal({ selectedFont, fontSize, cursorStyle, cursorBlink });
-    }, [sessionToken, selectedFont, fontSize, cursorStyle, cursorBlink, selectedTheme, isShared]);
+    }, [sessionToken, selectedFont, fontReady, fontSize, cursorStyle, cursorBlink, selectedTheme, isShared]);
 
     return (
         <div className="xterm-container" onContextMenu={!isShared ? handleContextMenu : undefined}>
             <ConnectionLoader onReady={(loader) => { connectionLoaderRef.current = loader; }} />
-            <div ref={ref} className="xterm-wrapper" />
+            <div ref={ref} className="xterm-wrapper" style={{ backgroundColor: getCurrentTheme().background }} />
             {!isShared && (
                 <ContextMenu
                     isOpen={contextMenu.isOpen}

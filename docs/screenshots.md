@@ -4,7 +4,7 @@ All screenshots show the current interface with invented example data (hosts, us
 
 ## Workspace
 
-The inventory on the left, recent connections and an inventory summary in the overview. Search matches names, IP addresses, protocols, operating systems and tags.
+The inventory on the left, recent connections on the right. Search matches names, IP addresses, protocols, operating systems and tags.
 
 ![Workspace in the dark theme](./assets/screenshots/workspace-dark.png)
 
@@ -40,9 +40,9 @@ Every connection and change is logged. Recorded SSH and desktop sessions replay 
 
 ![Account settings](./assets/screenshots/settings-account-light.png)
 
-LDAP providers start from a FreeIPA or Active Directory preset:
+LDAP providers start from a FreeIPA or Active Directory template:
 
-![Add LDAP provider with the FreeIPA preset](./assets/screenshots/settings-ldap-dark.png)
+![Add LDAP with the FreeIPA template](./assets/screenshots/settings-ldap-dark.png)
 
 NetBox and Proxmox integrations keep the inventory in sync:
 

@@ -144,7 +144,7 @@ module.exports = async (ws, req) => {
                             case OPERATIONS.LIST_FILES:
                                 if (!payload?.path) return sendError(ws, "Invalid path");
                                 sftp.readdir(payload.path, (err, list) => {
-                                    if (err) return sendError(ws, getErrMsg(err, "Failed to access directory"));
+                                    if (err) return sendError(ws, getErrMsg(err, "Failed to access directory"), OPERATIONS.LIST_FILES);
                                     const files = list.map(f => ({
                                         name: f.filename,
                                         type: f.longname.startsWith("d") ? "folder" : "file",

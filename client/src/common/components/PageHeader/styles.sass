@@ -13,37 +13,29 @@
   align-items: flex-end
   justify-content: space-between
   gap: 24px
-  padding-bottom: 28px
-  margin-bottom: 32px
-  border-bottom: 1px solid var(--border)
+  margin-bottom: 28px
 
   @media (max-width: 768px)
     flex-direction: column
     align-items: flex-start
     margin-bottom: 24px
 
-  .page-eyebrow
-    font-size: 12px
-    letter-spacing: 1.7px
-    text-transform: uppercase
-    color: var(--subtext)
-    margin: 0 0 15px
-
   h1
-    font-size: clamp(25px, 2.3vw, 34px)
-    font-weight: 500
-    letter-spacing: -1px
     margin: 0
+    font-size: 26px
+    font-weight: 500
+    letter-spacing: -.5px
 
   .page-subtitle
-    color: var(--subtext)
-    font-size: 14px
-    margin: 10px 0 0
+    margin: 8px 0 0
     max-width: 720px
+    font-size: 14px
     line-height: 1.7
+    color: var(--subtext)
 
   .page-header-actions
     display: flex
-    gap: 10px
+    flex-wrap: wrap
     align-items: center
+    gap: 10px
     flex-shrink: 0

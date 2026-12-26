@@ -1,17 +1,18 @@
-import { DialogProvider } from "@/common/components/Dialog";
-import "./styles.sass";
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { missingFields } from "@/common/utils/missingFields.js";
 import { useTranslation } from "react-i18next";
-import Input from "@/common/components/IconInput";
-import SelectBox from "@/common/components/SelectBox";
-import { mdiAccountMultiple, mdiCog, mdiFormTextbox, mdiKey, mdiServer, mdiNumeric, mdiFilter, mdiTestTube } from "@mdi/js";
+import { DialogProvider, DialogFrame, DialogRow } from "@/common/components/Dialog";
 import Button from "@/common/components/Button";
+import IconInput from "@/common/components/IconInput";
+import SelectBox from "@/common/components/SelectBox";
 import ToggleSwitch from "@/common/components/ToggleSwitch";
 import { patchRequest, postRequest, putRequest } from "@/common/utils/RequestUtil.js";
-
 import { createLdapPreset } from "@/common/utils/ldapPresets.js";
-import { useToast, useOrganizations } from "@/common/contexts";
+import { useOrganizations } from "@/common/contexts";
+import "./styles.sass";
 
+// the server never returns the password, this placeholder keeps the stored one
+const PASSWORD_UNCHANGED = "********";
 const PRESET_OPTIONS = [{ value: "freeipa", label: "FreeIPA" }, { value: "ad", label: "Microsoft Active Directory" }];
 
 const defaults = {
@@ -24,7 +25,7 @@ const defaults = {
 
 const toForm = (provider) => provider ? {
     name: provider.name, host: provider.host, port: String(provider.port), bindDN: provider.bindDN,
-    bindPassword: "********", baseDN: provider.baseDN, userSearchFilter: provider.userSearchFilter,
+    bindPassword: PASSWORD_UNCHANGED, baseDN: provider.baseDN, userSearchFilter: provider.userSearchFilter,
     useTLS: Boolean(provider.useTLS), usernameAttr: provider.usernameAttribute,
     emailAttr: provider.emailAttribute || "mail",
     firstNameAttr: provider.firstNameAttribute, lastNameAttr: provider.lastNameAttribute,
@@ -38,293 +39,166 @@ const toForm = (provider) => provider ? {
     searchTimeoutMs: String(provider.searchTimeoutMs || 10000),
 } : defaults;
 
+const toPayload = (form) => ({
+    name: form.name, host: form.host, port: parseInt(form.port), bindDN: form.bindDN, baseDN: form.baseDN,
+    userSearchFilter: form.userSearchFilter, useTLS: form.useTLS, usernameAttribute: form.usernameAttr,
+    emailAttribute: form.emailAttr, firstNameAttribute: form.firstNameAttr, lastNameAttribute: form.lastNameAttr,
+    organizationIds: form.organizationIds.map(Number).filter(Number.isInteger),
+    adminGroupDNs: form.adminGroupDNsText.split("\n").map(line => line.trim()).filter(Boolean),
+    groupSearchBaseDN: form.groupSearchBaseDN || null,
+    groupSearchFilter: form.groupSearchFilter,
+    groupNameAttribute: form.groupNameAttribute,
+    groupMemberAttribute: form.groupMemberAttribute,
+    connectionTimeoutMs: parseInt(form.connectionTimeoutMs || "10000"),
+    searchTimeoutMs: parseInt(form.searchTimeoutMs || "10000"),
+    ...(form.bindPassword !== PASSWORD_UNCHANGED && { bindPassword: form.bindPassword }),
+});
+
+const TestResult = ({ result }) => {
+    const { t } = useTranslation();
+    const resultText = (key, values) => t(`settings.authentication.ldapDialog.result.${key}`, values);
+    const { diagnostics, users } = result;
+    const probe = diagnostics?.searchProbe;
+    const rows = diagnostics ? [
+        ["server", `${diagnostics.host}:${diagnostics.port}`],
+        ["tls", resultText(diagnostics.useTLS ? "on" : "off")],
+        ["bindDN", diagnostics.bindDN],
+        ["baseDN", diagnostics.baseDN],
+        ["search", probe?.attempted ? resultText(probe.success ? "searchWorks" : "searchFailed", { count: probe.sampleCount ?? 0 }) : resultText("searchNotRun")],
+        ["duration", diagnostics.durationMs !== undefined && `${diagnostics.durationMs} ms`],
+    ].filter(([, value]) => value) : [];
+
+    const userList = (title, list, empty, describe) => <section>
+        <h3>{resultText(title, { count: list.length })}</h3>
+        {list.length ? <ul>{list.map(user => <li key={user.dn}><strong>{user.username || "-"}</strong> {describe(user)}</li>)}</ul> : <p>{resultText(empty)}</p>}
+    </section>;
+
+    return <div className="ldap-test-results">
+        <p className={result.success ? "success" : "failed"} role="status">{result.success ? resultText(users ? "usersRead" : "connectionWorks") : result.message || resultText("connectionFailed")}</p>
+        {probe?.error && <p className="failed">{probe.error}</p>}
+        {rows.length > 0 && <dl className="value-list">{rows.map(([key, value]) => <div key={key}><dt>{resultText(key)}</dt><dd>{value}</dd></div>)}</dl>}
+        {users && <>
+            {userList("users", users, "noUsers", user => `${[user.firstName, user.lastName].filter(Boolean).join(" ")} · ${user.dn}`)}
+            {userList("administrators", result.adminCandidates || [], "noAdministrators", user => user.matchedAdminTarget && `· ${user.matchedAdminTarget}`)}
+        </>}
+    </div>;
+};
+
 export const LDAPProviderDialog = ({ open, onClose, provider, onSave }) => {
     const { t } = useTranslation();
-    const { sendToast } = useToast();
-    const [initialForm, setInitialForm] = useState(() => toForm(provider));
-    const [form, setForm] = useState(initialForm);
-    const [showAdvanced, setShowAdvanced] = useState(false);
-    const [testing, setTesting] = useState(false);
-    const [testingUsers, setTestingUsers] = useState(false);
     const { organizations } = useOrganizations();
-    const [connectionTestResult, setConnectionTestResult] = useState(null);
-    const [usersTestResult, setUsersTestResult] = useState(null);
-    const dialogRef = useRef(null);
+    const [form, setForm] = useState(() => toForm(provider));
+    const [page, setPage] = useState("directory");
+    const [error, setError] = useState("");
+    const [busy, setBusy] = useState(null);
+    const [result, setResult] = useState(null);
     const [preset, setPreset] = useState("freeipa");
     const [domain, setDomain] = useState("");
-    const [formSource, setFormSource] = useState({ provider, open });
+    const text = (key, values) => t(`settings.authentication.ldapDialog.${key}`, values);
 
+    const [formSource, setFormSource] = useState({ provider, open });
     if (formSource.provider !== provider || formSource.open !== open) {
-        const nextForm = toForm(provider);
         setFormSource({ provider, open });
-        setInitialForm(nextForm);
-        setForm(nextForm);
+        setForm(toForm(provider));
+        setPage("directory");
+        setError("");
+        setResult(null);
         setDomain("");
-        setShowAdvanced(false);
-        setConnectionTestResult(null);
-        setUsersTestResult(null);
     }
+
+    const set = (key) => (value) => { setError(""); setForm(prev => ({ ...prev, [key]: value })); };
 
     const applyPreset = () => {
         try {
-            setForm(current => ({ ...current, ...createLdapPreset(preset, domain) }));
-            setConnectionTestResult(null);
-        } catch { sendToast("Error", T("preset.invalidDomain")); }
+            setForm(prev => ({ ...prev, ...createLdapPreset(preset, domain) }));
+            setError("");
+        } catch { setError(text("preset.invalidDomain")); }
     };
 
-    const set = (key) => (val) => { setConnectionTestResult(null); setForm(f => ({ ...f, [key]: val })); };
-    const T = (key) => t(`settings.authentication.ldapDialog.${key}`);
+    const connectionFields = [[text("fields.server"), form.host], [text("fields.bindDN"), form.bindDN], [text("fields.baseDN"), form.baseDN]];
 
-    const buildPayload = () => ({
-                name: form.name, host: form.host, port: parseInt(form.port), bindDN: form.bindDN, baseDN: form.baseDN,
-                userSearchFilter: form.userSearchFilter, useTLS: Boolean(form.useTLS), usernameAttribute: form.usernameAttr,
-                emailAttribute: form.emailAttr, firstNameAttribute: form.firstNameAttr, lastNameAttribute: form.lastNameAttr,
-                organizationIds: form.organizationIds.map((id) => Number(id)).filter((id) => Number.isInteger(id)),
-                adminGroupDNs: String(form.adminGroupDNsText || "").split("\n").map((line) => line.trim()).filter(Boolean),
-                groupSearchBaseDN: form.groupSearchBaseDN || null,
-                groupSearchFilter: form.groupSearchFilter,
-                groupNameAttribute: form.groupNameAttribute,
-                groupMemberAttribute: form.groupMemberAttribute,
-                connectionTimeoutMs: parseInt(form.connectionTimeoutMs || "10000"),
-                searchTimeoutMs: parseInt(form.searchTimeoutMs || "10000"),
-                ...(form.bindPassword !== "********" && { bindPassword: form.bindPassword }),
+    const run = async (action, required, request) => {
+        const names = missingFields(required);
+        if (names) return setError(t("common.missing", { names }));
+        setBusy(action);
+        setError("");
+        try {
+            await request();
+        } catch (requestError) {
+            setError(requestError.message || text(action === "save" ? "saveFailed" : "result.connectionFailed"));
+        } finally {
+            setBusy(null);
+        }
+    };
+
+    const showResult = (response) => {
+        setResult(response);
+        setPage("result");
+    };
+
+    const save = () => run("save", [[text("fields.name"), form.name], ...connectionFields], async () => {
+        const data = toPayload(form);
+        if (provider) await patchRequest(`auth/providers/admin/ldap/${provider.id}`, data);
+        else await putRequest("auth/providers/admin/ldap", { ...data, enabled: false });
+        onSave();
+        onClose();
     });
+    const testConnection = () => run("connection", connectionFields, async () => showResult(await postRequest("auth/providers/admin/ldap/test",
+        { ...toPayload(form), ...(provider && { existingProviderId: provider.id }) })));
+    // reads with the stored settings, not with the ones in the form
+    const testUsers = () => run("users", [], async () => showResult(await postRequest(`auth/providers/admin/ldap/${provider.id}/test-users`, { limit: 100 })));
 
-    const handleSubmit = async () => {
-        try {
-            const data = buildPayload();
-            await (provider ? patchRequest(`auth/providers/admin/ldap/${provider.id}`, data) : putRequest("auth/providers/admin/ldap", { ...data, enabled: false }));
-            onSave(); onClose();
-        } catch (e) { sendToast("Error", e.message || T("messages.saveFailed")); }
-    };
+    const field = (key, { hint, ...props } = {}) => <DialogRow key={key} label={text(`fields.${key}`)} hint={hint && text(`fields.${key}Hint`)} htmlFor={`ldap-${key}`}>
+        <IconInput id={`ldap-${key}`} value={form[key]} setValue={set(key)} {...props} />
+    </DialogRow>;
 
-    const handleTest = async () => {
-        setTesting(true);
-        setConnectionTestResult(null);
-        try {
-            const r = await postRequest("auth/providers/admin/ldap/test", { ...buildPayload(), ...(provider && { existingProviderId: provider.id }) });
-            setConnectionTestResult(r);
-            if (r.success) {
-                sendToast("Success", T("messages.testSuccess"));
-                setTimeout(() => {
-                    dialogRef.current?.scrollTo({ top: dialogRef.current.scrollHeight, behavior: "smooth" });
-                }, 50);
-            } else sendToast("Error", r.message || T("messages.testFailed"));
-        } catch (e) { sendToast("Error", e.message || T("messages.testFailed")); }
-        finally { setTesting(false); }
-    };
+    const pages = ["directory", "users", "groups", "advanced", ...(result ? ["result"] : [])].map(key => ({ key, label: text(`pages.${key}`) }));
 
-    const handleTestUsers = async () => {
-        if (!provider) return sendToast("Error", T("messages.saveFirst"));
-        setTestingUsers(true);
-        try {
-            const r = await postRequest(`auth/providers/admin/ldap/${provider.id}/test-users`, { limit: 100 });
-            if (r.success) {
-                setUsersTestResult(r);
-                sendToast("Success", T("messages.testUsersSuccess"));
-                setTimeout(() => {
-                    dialogRef.current?.scrollTo({ top: dialogRef.current.scrollHeight, behavior: "smooth" });
-                }, 50);
-            }
-        } catch (e) { sendToast("Error", e.message || T("messages.testUsersFailed")); }
-        finally { setTestingUsers(false); }
-    };
-
-    return (
-        <DialogProvider open={open} onClose={onClose} isDirty={() => JSON.stringify(form) !== JSON.stringify(initialForm)}>
-            <div className="ldap-provider-dialog" ref={dialogRef}>
-                <h2>{provider ? T("editTitle") : T("createTitle")}</h2>
-
-                {!provider && <section className="ldap-preset">
-                    <h3>{T("preset.title")}</h3>
-                    <p>{T("preset.description")}</p>
-                    <div className="preset-fields">
-                        <div className="form-group">
-                            <label htmlFor="directory-preset">{T("preset.directory")}</label>
-                            <SelectBox id="directory-preset" options={PRESET_OPTIONS} selected={preset} setSelected={setPreset} />
-                        </div>
-                        <div className="form-group">
-                            <label htmlFor="directory-domain">{T("preset.domain")}</label>
-                            <Input id="directory-domain" value={domain} setValue={setDomain} placeholder="corp.example.com" />
-                        </div>
-                        <Button type="secondary" text={T("preset.apply")} onClick={applyPreset} />
-                    </div>
-                    <p>{T("preset.help")}</p>
-                </section>}
-
-                <div className="form-group">
-                    <label htmlFor="ldap-displayName">{T("fields.displayName")}</label>
-                    <Input id="ldap-displayName" icon={mdiFormTextbox} placeholder={T("fields.displayNamePlaceholder")} value={form.name} setValue={set("name")} />
-                </div>
-
-                <div className="form-row">
-                    <div className="form-group">
-                        <label htmlFor="ldap-host">{T("fields.host")}</label>
-                        <Input id="ldap-host" icon={mdiServer} placeholder={T("fields.hostPlaceholder")} value={form.host} setValue={set("host")} />
-                    </div>
-                    <div className="form-group port-field">
-                        <label htmlFor="ldap-port">{T("fields.port")}</label>
-                        <Input id="ldap-port" icon={mdiNumeric} type="number" placeholder="389" value={form.port} setValue={set("port")} />
-                    </div>
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="ldap-bindDN">{T("fields.bindDN")}</label>
-                    <Input id="ldap-bindDN" icon={mdiAccountMultiple} placeholder={T("fields.bindDNPlaceholder")} value={form.bindDN} setValue={set("bindDN")} />
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="ldap-bindPassword">{T("fields.bindPassword")}</label>
-                    <Input id="ldap-bindPassword" icon={mdiKey} type="password" placeholder={provider ? T("fields.bindPasswordPlaceholderEdit") : T("fields.bindPasswordPlaceholder")} value={form.bindPassword} setValue={set("bindPassword")} />
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="ldap-baseDN">{T("fields.baseDN")}</label>
-                    <Input id="ldap-baseDN" icon={mdiFormTextbox} placeholder={T("fields.baseDNPlaceholder")} value={form.baseDN} setValue={set("baseDN")} />
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="ldap-userSearchFilter">{T("fields.userSearchFilter")}</label>
-                    <Input id="ldap-userSearchFilter" icon={mdiFilter} placeholder={T("fields.userSearchFilterPlaceholder")} value={form.userSearchFilter} setValue={set("userSearchFilter")} />
-                </div>
-
-                <div className="form-group toggle-group">
-                    <label htmlFor="useTLS">{T("fields.useTLS")}</label>
-                    <ToggleSwitch checked={form.useTLS} onChange={set("useTLS")} id="useTLS" />
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="ldap-organizations">{T("fields.organizations")}</label>
-                    <SelectBox id="ldap-organizations"
-                        multiple
-                        searchable
-                        options={organizations.map((org) => ({ value: org.id, label: org.name }))}
-                        selected={form.organizationIds}
-                        setSelected={set("organizationIds")}
-                        placeholder={T("fields.organizationsPlaceholder")}
-                    />
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="ldap-adminGroupDNs">{T("fields.adminGroupDNs")}</label>
-                    <textarea id="ldap-adminGroupDNs"
-                        className="ldap-textarea"
-                        value={form.adminGroupDNsText}
-                        onChange={(event) => set("adminGroupDNsText")(event.target.value)}
-                        placeholder={T("fields.adminGroupDNsPlaceholder")}
-                    />
-                </div>
-
-                <div className="advanced-settings">
-                    <Button type="secondary" icon={mdiCog} onClick={() => setShowAdvanced(!showAdvanced)} text={showAdvanced ? T("advanced.hide") : T("advanced.show")} />
-                    {showAdvanced && (
-                        <div className="advanced-form">
-                            {[["usernameAttr", "usernameAttribute", mdiAccountMultiple], ["emailAttr", "emailAttribute", mdiFormTextbox], ["firstNameAttr", "firstNameAttribute", mdiFormTextbox], ["lastNameAttr", "lastNameAttribute", mdiFormTextbox]].map(([key, field, icon]) => (
-                                <div className="form-group" key={key}>
-                                    <label htmlFor={`ldap-${key}`}>{T(`fields.${field}`)}</label>
-                                    <Input id={`ldap-${key}`} icon={icon} placeholder={T(`fields.${field}Placeholder`)} value={form[key]} setValue={set(key)} />
-                                </div>
-                            ))}
-                            <div className="form-group">
-                                <label htmlFor="ldap-groupSearchBaseDN">{T("fields.groupSearchBaseDN")}</label>
-                                <Input id="ldap-groupSearchBaseDN" icon={mdiFormTextbox} placeholder={T("fields.groupSearchBaseDNPlaceholder")} value={form.groupSearchBaseDN} setValue={set("groupSearchBaseDN")} />
-                            </div>
-                            <div className="form-group">
-                                <label htmlFor="ldap-groupSearchFilter">{T("fields.groupSearchFilter")}</label>
-                                <Input id="ldap-groupSearchFilter" icon={mdiFilter} placeholder={T("fields.groupSearchFilterPlaceholder")} value={form.groupSearchFilter} setValue={set("groupSearchFilter")} />
-                            </div>
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label htmlFor="ldap-groupNameAttribute">{T("fields.groupNameAttribute")}</label>
-                                    <Input id="ldap-groupNameAttribute" icon={mdiFormTextbox} placeholder={T("fields.groupNameAttributePlaceholder")} value={form.groupNameAttribute} setValue={set("groupNameAttribute")} />
-                                </div>
-                                <div className="form-group">
-                                    <label htmlFor="ldap-groupMemberAttribute">{T("fields.groupMemberAttribute")}</label>
-                                    <Input id="ldap-groupMemberAttribute" icon={mdiFormTextbox} placeholder={T("fields.groupMemberAttributePlaceholder")} value={form.groupMemberAttribute} setValue={set("groupMemberAttribute")} />
-                                </div>
-                            </div>
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label htmlFor="ldap-connectionTimeoutMs">{T("fields.connectionTimeoutMs")}</label>
-                                    <Input id="ldap-connectionTimeoutMs" icon={mdiNumeric} type="number" placeholder="10000" value={form.connectionTimeoutMs} setValue={set("connectionTimeoutMs")} />
-                                </div>
-                                <div className="form-group">
-                                    <label htmlFor="ldap-searchTimeoutMs">{T("fields.searchTimeoutMs")}</label>
-                                    <Input id="ldap-searchTimeoutMs" icon={mdiNumeric} type="number" placeholder="10000" value={form.searchTimeoutMs} setValue={set("searchTimeoutMs")} />
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-
-                {!provider && <p className="ldap-activation-note">{T("preset.activation")}</p>}
-                <div className="button-row">
-                    <Button type="secondary" icon={mdiTestTube} onClick={handleTest} text={testing ? T("actions.testing") : T("actions.testConnection")} disabled={testing} />
-                    {provider && <Button type="secondary" icon={mdiAccountMultiple} onClick={handleTestUsers} text={testingUsers ? T("actions.testingUsers") : T("actions.testUsers")} disabled={testingUsers || testing} />}
-                    <Button text={provider ? T("actions.saveChanges") : T("actions.addProvider")} onClick={handleSubmit} />
-                </div>
-
-                {connectionTestResult?.diagnostics && (
-                    <div className="ldap-test-results">
-                        <h3>{T("diagnostics.connectionTitle")}</h3>
-                        <div className="diagnostic-grid">
-                            <div><span>{T("diagnostics.host")}:</span> {connectionTestResult.diagnostics.host}</div>
-                            <div><span>{T("diagnostics.port")}:</span> {connectionTestResult.diagnostics.port}</div>
-                            <div><span>{T("diagnostics.tls")}:</span> {connectionTestResult.diagnostics.useTLS ? T("diagnostics.enabled") : T("diagnostics.disabled")}</div>
-                            <div><span>{T("diagnostics.baseDN")}:</span> {connectionTestResult.diagnostics.baseDN}</div>
-                            <div><span>{T("diagnostics.bindDN")}:</span> {connectionTestResult.diagnostics.bindDN}</div>
-                            <div><span>{T("diagnostics.durationMs")}:</span> {connectionTestResult.diagnostics.durationMs}</div>
-                            <div><span>{T("diagnostics.searchProbe")}:</span> {connectionTestResult.diagnostics.searchProbe?.attempted ? (connectionTestResult.diagnostics.searchProbe?.success ? T("diagnostics.success") : T("diagnostics.failed")) : T("diagnostics.notRun")}</div>
-                            <div><span>{T("diagnostics.searchSampleCount")}:</span> {connectionTestResult.diagnostics.searchProbe?.sampleCount ?? 0}</div>
-                        </div>
-                        {connectionTestResult.diagnostics.searchProbe?.error && (
-                            <p className="diagnostic-error">{connectionTestResult.diagnostics.searchProbe.error}</p>
-                        )}
-                    </div>
-                )}
-
-                {provider && usersTestResult?.success && (
-                    <div className="ldap-test-results">
-                        <h3>{T("diagnostics.usersTitle")}</h3>
-                        <div className="diagnostic-grid">
-                            <div><span>{T("diagnostics.rawEntries")}:</span> {usersTestResult.summary?.rawEntries ?? 0}</div>
-                            <div><span>{T("diagnostics.usersFound")}:</span> {usersTestResult.summary?.searchedUsers ?? 0}</div>
-                            <div><span>{T("diagnostics.adminCandidates")}:</span> {usersTestResult.summary?.adminCandidates ?? 0}</div>
-                            <div><span>{T("diagnostics.limit")}:</span> {usersTestResult.summary?.limit ?? 100}</div>
-                        </div>
-
-                        <div className="diagnostic-list">
-                            <h4>{T("diagnostics.matchedUsers")}</h4>
-                            {(usersTestResult.users || []).length === 0 ? (
-                                <p>{T("diagnostics.noUsers")}</p>
-                            ) : (
-                                <ul>
-                                    {usersTestResult.users.map((user) => (
-                                        <li key={`${user.dn}-${user.username}`}>
-                                            <strong>{user.username || "-"}</strong> ({user.firstName || "-"} {user.lastName || "-"}) - {user.dn}
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </div>
-
-                        <div className="diagnostic-list">
-                            <h4>{T("diagnostics.adminUsers")}</h4>
-                            {(usersTestResult.adminCandidates || []).length === 0 ? (
-                                <p>{T("diagnostics.noAdminUsers")}</p>
-                            ) : (
-                                <ul>
-                                    {usersTestResult.adminCandidates.map((user) => (
-                                        <li key={`admin-${user.dn}-${user.username}`}>
-                                            <strong>{user.username || "-"}</strong> - {user.adminMatchMethod} ({user.matchedAdminTarget || "-"})
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </div>
-                    </div>
-                )}
-            </div>
-        </DialogProvider>
-    );
+    return <DialogProvider open={open} onClose={onClose} isDirty={() => JSON.stringify(form) !== JSON.stringify(toForm(provider))}>
+        <DialogFrame title={provider ? t("common.editName", { name: provider.name }) : text("add")} hint={!provider && text("activation")}
+            pages={pages} page={page} onPage={setPage} error={error} submitText={provider ? t("common.actions.save") : text("add")} busy={busy === "save"}
+            onCancel={onClose} onSubmit={save} extra={<>
+                <Button type="secondary" text={t("common.actions.testConnection")} onClick={testConnection} busy={busy === "connection"} disabled={Boolean(busy)} />
+                {provider && <Button type="secondary" text={text("testUsers")} onClick={testUsers} busy={busy === "users"} disabled={Boolean(busy)} />}
+            </>}>
+            {page === "directory" && <>
+                {!provider && <DialogRow layout="wide" label={text("preset.title")} hint={text("preset.description")} htmlFor="ldap-preset">
+                    <SelectBox id="ldap-preset" options={PRESET_OPTIONS} selected={preset} setSelected={setPreset} />
+                    <IconInput value={domain} setValue={setDomain} placeholder="corp.example.com" aria-label={text("preset.domain")} />
+                    <Button type="secondary" text={text("preset.apply")} onClick={applyPreset} />
+                </DialogRow>}
+                {field("name", { hint: true })}
+                <DialogRow label={text("fields.server")} htmlFor="ldap-host">
+                    <IconInput id="ldap-host" value={form.host} setValue={set("host")} placeholder="ldap.example.com" />
+                    <div className="short"><IconInput inputMode="numeric" aria-label={t("common.labels.port")} value={form.port} setValue={set("port")} /></div>
+                </DialogRow>
+                <DialogRow layout="toggle" label={text("fields.useTLS")} hint={text("fields.useTLSHint")} htmlFor="ldap-tls">
+                    <ToggleSwitch id="ldap-tls" checked={form.useTLS} onChange={set("useTLS")} />
+                </DialogRow>
+                {field("bindDN", { hint: true, placeholder: "cn=reader,dc=example,dc=com" })}
+                {field("bindPassword", { type: "password", autoComplete: "new-password" })}
+            </>}
+            {page === "users" && <>
+                {field("baseDN", { hint: true, placeholder: "dc=example,dc=com" })}
+                {field("userSearchFilter", { hint: true })}
+                {["usernameAttr", "emailAttr", "firstNameAttr", "lastNameAttr"].map(key => field(key))}
+            </>}
+            {page === "groups" && <>
+                <DialogRow label={text("fields.organizations")} hint={text("fields.organizationsHint")} htmlFor="ldap-organizations">
+                    <SelectBox id="ldap-organizations" multiple searchable options={organizations.map(org => ({ value: org.id, label: org.name }))}
+                        selected={form.organizationIds} setSelected={set("organizationIds")} placeholder={text("fields.noOrganization")} />
+                </DialogRow>
+                <DialogRow layout="wide" label={text("fields.adminGroupDNs")} hint={text("fields.adminGroupDNsHint")} htmlFor="ldap-admin-groups">
+                    <textarea id="ldap-admin-groups" rows={3} value={form.adminGroupDNsText} placeholder="cn=admins,ou=groups,dc=example,dc=com"
+                        onChange={event => set("adminGroupDNsText")(event.target.value)} />
+                </DialogRow>
+                {field("groupSearchBaseDN", { hint: true })}
+                {field("groupSearchFilter", { hint: true })}
+                {field("groupNameAttribute")}
+                {field("groupMemberAttribute")}
+            </>}
+            {page === "advanced" && ["connectionTimeoutMs", "searchTimeoutMs"].map(key => field(key, { hint: true, inputMode: "numeric" }))}
+            {page === "result" && <TestResult result={result} />}
+        </DialogFrame>
+    </DialogProvider>;
 };

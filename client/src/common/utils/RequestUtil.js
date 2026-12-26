@@ -2,7 +2,7 @@ import i18n from "@/i18n.js";
 import { getSessionToken } from "@/common/utils/sessionToken.js";
 
 const requestError = (status, data) => Object.assign(
-    new Error(data?.message || i18n.t("common.requestErrors.status", { status })), { status, code: data?.code ?? status });
+    new Error(data?.message || i18n.t("common.requestErrors.status", { status })), { status, code: data?.code ?? status, serverTime: data?.serverTime });
 
 // no limit on the total time; gives up when no bytes leave for stallTimeout while the body is being sent
 export const uploadFile = (url, body, { onProgress, signal, stallTimeout = 60000 } = {}) => new Promise((resolve, reject) => {

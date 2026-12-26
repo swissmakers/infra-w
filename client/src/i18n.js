@@ -14,6 +14,8 @@ i18n.use(initReactI18next).use(HttpApi).init({
     lng: navigator.language.split('-')[0],
     supportedLngs: languages.map(lang => lang.code),
     fallbackLng: 'en',
+    // React escapes what it renders; twice shows a name like R&D as R&amp;D
+    interpolation: { escapeValue: false },
     backend: {
         loadPath: '/assets/locales/{{lng}}.json'
     },

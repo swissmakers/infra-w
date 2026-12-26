@@ -46,7 +46,7 @@ $tablet: 1024px
 .exit-fullscreen-btn
   background-color: rgba(0, 0, 0, 0.7)
   border: 1px solid colors.$darker-gray
-  border-radius: 8px
+  border-radius: 3px
   padding: 0.5rem
   cursor: grab
   display: flex
@@ -111,18 +111,10 @@ $tablet: 1024px
     .session-renderer
       pointer-events: none
 
-.grid-row
-  display: flex
-  gap: 0
-  overflow: hidden
-
 .session-renderer
   background-color: colors.$terminal
   overflow: hidden
   -webkit-overflow-scrolling: touch
-
-  .xterm-screen
-    padding-left: 3px
 
   &.visible
     opacity: 1

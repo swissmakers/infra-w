@@ -1,23 +1,22 @@
 import "./styles.sass";
 import { startPointerDrag } from "@/common/utils/pointerDrag.js";
-import { filterInventory, findOrganizationForServer, getOrganizationId, parseOrganizationId } from "@/common/utils/inventory.js";
+import { filterInventory, findFolder, findOrganizationForServer, getOrganizationId, parseOrganizationId } from "@/common/utils/inventory.js";
 import ServerSearch from "./components/ServerSearch";
 import { useContext, useEffect, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import ServerEntries from "./components/ServerEntries.jsx";
 import Icon from "@mdi/react";
 import {
-    mdiCursorDefaultClick,
+    mdiAccountKeyOutline,
     mdiTag,
     mdiConnection,
     mdiContentCopy,
     mdiFolderOpen,
     mdiFolderPlus,
-    mdiFolderRemove,
-    mdiFormTextbox,
-    mdiPencil,
+    mdiRenameOutline,
+    mdiPencilOutline,
     mdiPower,
-    mdiServerMinus,
+    mdiTrashCanOutline,
     mdiPowerPlug,
     mdiStop,
     mdiImport,
@@ -225,8 +224,10 @@ export const ServerList = ({
     };
 
     const [pendingDelete, setPendingDelete] = useState(null);
-    const deleteFolder = () => setPendingDelete({ path: "folders/" + contextClickedId, text: t("servers.contextMenu.deleteFolderConfirm") });
-    const deleteServer = () => setPendingDelete({ path: "entries/" + contextClickedId, text: t("servers.contextMenu.deleteServerConfirm", { name: server?.name }) });
+    const deleteFolder = () => setPendingDelete({ kind: "folder", path: `folders/${contextClickedId}`,
+        name: findFolder(servers, contextClickedId)?.name });
+    const deleteServer = () => setPendingDelete({ kind: "server", path: `entries/${contextClickedId}`, name: server?.name });
+    const deleteTag = ({ id, name }) => setPendingDelete({ kind: "tag", path: `tags/${id}`, name });
     const confirmDelete = () => deleteRequest(pendingDelete.path).then(loadServers).catch(showError);
 
     const setFolderContext = () => {
@@ -240,7 +241,7 @@ export const ServerList = ({
     };
 
     const createServer = (protocol) => { setFolderContext(); setServerDialogOpen(protocol); };
-    const createPVEServer = () => { setFolderContext(); setIntegrationDialogOpen("proxmox"); };
+    const createProxmoxIntegration = () => { setFolderContext(); setIntegrationDialogOpen("proxmox"); };
     const createNetboxIntegration = () => { setFolderContext(); setIntegrationDialogOpen("netbox"); };
     const openSSHConfigImport = () => { setFolderContext(); setSSHConfigImportDialogOpen(); };
 
@@ -257,19 +258,9 @@ export const ServerList = ({
         setServerDialogOpen();
     };
 
-    const editPVEServer = () => {
-        const integrationId = server?.integrationId;
-        if (integrationId) {
-            setEditServerId(integrationId);
-            setIntegrationDialogOpen();
-        }
-    };
-
-    const editLinkedIntegration = () => {
-        const integrationId = server?.integrationId;
-        if (!integrationId) return;
-        setEditServerId(integrationId);
-        setIntegrationDialogOpen(server?.managedBy === "netbox" ? "netbox" : "proxmox");
+    const editIntegration = () => {
+        setEditServerId(server.integrationId);
+        setIntegrationDialogOpen(server.managedBy === "netbox" ? "netbox" : "proxmox");
     };
 
     const postPVEAction = (type) => {
@@ -369,7 +360,8 @@ export const ServerList = ({
     return (
         <>
             <ActionConfirmDialog open={!!pendingDelete} setOpen={open => !open && setPendingDelete(null)}
-                onConfirm={confirmDelete} text={pendingDelete?.text} />
+                onConfirm={confirmDelete} danger title={t("common.deleteName", { name: pendingDelete?.name })}
+                text={pendingDelete && t(`servers.delete.${pendingDelete.kind}.text`)} action={pendingDelete && t(`servers.delete.${pendingDelete.kind}.action`)} />
             {isMobile && mobileOpen && <div className="server-list-overlay" onClick={() => setMobileOpen?.(false)} />}
             <div
                 className={`server-list ${isCollapsed ? "collapsed" : ""} ${isMobile ? "mobile" : ""} ${mobileOpen ? "mobile-open" : ""}`}
@@ -415,7 +407,6 @@ export const ServerList = ({
                     {servers && servers.length === 0 && (
                         <div className={`no-servers${isOver ? " drop-zone-active" : ""}`}
                             onContextMenu={handleContextMenu}>
-                            <Icon path={mdiCursorDefaultClick} />
                             <p>{t("workspace.inventoryHint")}</p>
                         </div>
                     )}
@@ -431,26 +422,26 @@ export const ServerList = ({
                                 {(contextClickedType === null || contextClickedType === "folder-object" || isOrgFolder) && (
                                     <ContextMenuItem
                                         icon={mdiPlusCircle}
-                                        label={t("servers.contextMenu.new")}
+                                        label={t("workspace.addServer")}
                                     >
                                         <ContextMenuItem
                                             icon={mdiConsole}
-                                            label={t("servers.contextMenu.sshServer")}
+                                            label="SSH"
                                             onClick={() => createServer("ssh")}
                                         />
                                         <ContextMenuItem
                                             icon={mdiConsole}
-                                            label={t("servers.contextMenu.telnetServer")}
+                                            label="Telnet"
                                             onClick={() => createServer("telnet")}
                                         />
                                         <ContextMenuItem
                                             icon={getIconPath(PROTOCOLS.rdp.icon)}
-                                            label={t("servers.contextMenu.rdpServer")}
+                                            label="RDP"
                                             onClick={() => createServer("rdp")}
                                         />
                                         <ContextMenuItem
                                             icon={getIconPath(PROTOCOLS.vnc.icon)}
-                                            label={t("servers.contextMenu.vncServer")}
+                                            label="VNC"
                                             onClick={() => createServer("vnc")}
                                         />
                                     </ContextMenuItem>
@@ -458,17 +449,17 @@ export const ServerList = ({
                                 {(contextClickedType === "folder-object" || isOrgFolder) && (isAdmin || !isOrgFolder) && (
                                     <ContextMenuItem
                                         icon={mdiImport}
-                                        label={t("servers.contextMenu.import")}
+                                        label={t("servers.contextMenu.addFrom")}
                                     >
                                         {isAdmin && <>
                                             <ContextMenuItem
                                                 icon={<ProxmoxLogo />}
-                                                label={t("servers.contextMenu.pve")}
-                                                onClick={createPVEServer}
+                                                label="Proxmox"
+                                                onClick={createProxmoxIntegration}
                                             />
                                             <ContextMenuItem
                                                 icon={mdiLanConnect}
-                                                label={t("servers.contextMenu.netbox")}
+                                                label="NetBox"
                                                 onClick={createNetboxIntegration}
                                             />
                                         </>}
@@ -488,19 +479,19 @@ export const ServerList = ({
                             <>
                                 <ContextMenuItem
                                     icon={mdiFolderPlus}
-                                    label={t("servers.contextMenu.createFolder")}
+                                    label={t("servers.contextMenu.addFolder")}
                                     onClick={createFolder}
                                 />
                                 <ContextMenuSeparator />
                                 <ContextMenuItem
-                                    icon={mdiFormTextbox}
-                                    label={t("servers.contextMenu.renameFolder")}
+                                    icon={mdiRenameOutline}
+                                    label={t("common.actions.rename")}
                                     onClick={() => setRenameStateId(contextClickedId)}
                                 />
                                 <ContextMenuSeparator />
                                 <ContextMenuItem
-                                    icon={mdiFolderRemove}
-                                    label={t("servers.contextMenu.deleteFolder")}
+                                    icon={mdiTrashCanOutline}
+                                    label={t("common.actions.delete")}
                                     onClick={deleteFolder}
                                     danger
                                 />
@@ -510,7 +501,7 @@ export const ServerList = ({
                         {(contextClickedType === null || isOrgFolder) && (
                             <ContextMenuItem
                                 icon={mdiFolderPlus}
-                                label={t("servers.contextMenu.createFolder")}
+                                label={t("servers.contextMenu.addFolder")}
                                 onClick={createFolder}
                             />
                         )}
@@ -527,7 +518,7 @@ export const ServerList = ({
                                         identityIds={server.protocol === "telnet" ? [] : server.identities} onSelect={connect} />
                                 )}
                                 {server.identities?.length > 0 && server.protocol === "ssh" && (
-                                    <IdentityMenuItem icon={mdiFolderOpen} label={t("servers.contextMenu.openSFTP")}
+                                    <IdentityMenuItem icon={mdiFolderOpen} label={t("servers.contextMenu.fileManager")}
                                         identityIds={server.identities} onSelect={connectSFTP} />
                                 )}
                                 {server?.identities?.length > 0 && server?.protocol === "ssh" && scripts.length > 0 && (
@@ -538,13 +529,11 @@ export const ServerList = ({
                                     />
                                 )}
 
-                                {server?.type === "server" && (server?.protocol === "ssh" || server?.protocol === "telnet" || server?.protocol === "rdp" || server?.protocol === "vnc") && (
-                                    <ContextMenuItem
-                                        icon={mdiCursorDefaultClick}
-                                        label={t("servers.contextMenu.quickConnect")}
-                                        onClick={() => openDirectConnect(server)}
-                                    />
-                                )}
+                                <ContextMenuItem
+                                    icon={mdiAccountKeyOutline}
+                                    label={t("servers.contextMenu.connectAs")}
+                                    onClick={() => openDirectConnect(server)}
+                                />
 
                                 {server?.wakeOnLanEnabled && server?.macAddress && (
                                     <ContextMenuItem
@@ -557,21 +546,21 @@ export const ServerList = ({
                                 <ContextMenuSeparator />
 
                                 <ContextMenuItem
-                                    icon={mdiPencil}
-                                    label={t("servers.contextMenu.editServer")}
+                                    icon={mdiPencilOutline}
+                                    label={t("common.actions.edit")}
                                     onClick={editServer}
                                 />
                                 {server?.integrationId && isAdmin && (
                                     <ContextMenuItem
                                         icon={mdiCog}
                                         label={t("servers.contextMenu.editIntegration")}
-                                        onClick={editLinkedIntegration}
+                                        onClick={editIntegration}
                                     />
                                 )}
 
                                 <ContextMenuItem
                                     icon={mdiContentCopy}
-                                    label={t("servers.contextMenu.duplicateServer")}
+                                    label={t("servers.contextMenu.duplicate")}
                                     onClick={duplicateServer}
                                 />
 
@@ -579,13 +568,13 @@ export const ServerList = ({
                                     icon={mdiTag}
                                     label={t("servers.tags.title")}
                                 >
-                                    <TagsSubmenu entryId={contextClickedId} entryTags={server?.tags || []} />
+                                    <TagsSubmenu entryId={contextClickedId} entryTags={server?.tags || []} onDelete={deleteTag} />
                                 </ContextMenuItem>
 
                                 <ContextMenuSeparator />
                                 <ContextMenuItem
-                                    icon={mdiServerMinus}
-                                    label={t("servers.contextMenu.deleteServer")}
+                                    icon={mdiTrashCanOutline}
+                                    label={t("common.actions.delete")}
                                     onClick={deleteServer}
                                     danger
                                 />
@@ -605,20 +594,20 @@ export const ServerList = ({
                                     </>
                                 )}
                                 <ContextMenuItem
-                                    icon={mdiPencil}
-                                    label={t("servers.contextMenu.editServer")}
+                                    icon={mdiPencilOutline}
+                                    label={t("common.actions.edit")}
                                     onClick={editServer}
                                 />
-                                {isAdmin && <ContextMenuItem
+                                {isAdmin && server.integrationId && <ContextMenuItem
                                     icon={mdiCog}
                                     label={t("servers.contextMenu.editIntegration")}
-                                    onClick={editPVEServer}
+                                    onClick={editIntegration}
                                 />}
                                 <ContextMenuItem
                                     icon={mdiTag}
                                     label={t("servers.tags.title")}
                                 >
-                                    <TagsSubmenu entryId={contextClickedId} entryTags={server?.tags || []} />
+                                    <TagsSubmenu entryId={contextClickedId} entryTags={server?.tags || []} onDelete={deleteTag} />
                                 </ContextMenuItem>
                                 {!pveDown && server.type !== "pve-shell" && (
                                     <>
@@ -647,8 +636,8 @@ export const ServerList = ({
                                 )}
                                 <ContextMenuSeparator />
                                 <ContextMenuItem
-                                    icon={mdiServerMinus}
-                                    label={t("servers.contextMenu.deleteServer")}
+                                    icon={mdiTrashCanOutline}
+                                    label={t("common.actions.delete")}
                                     onClick={deleteServer}
                                     danger
                                 />

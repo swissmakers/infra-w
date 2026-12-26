@@ -9,7 +9,7 @@ export const FileManagerWindow = ({ session, zIndex, cascade, onActivate, onClos
     const { t } = useTranslation();
     return (
         <FloatingWindow className="file-manager-window" icon={mdiFolderOpen} initialSize={INITIAL_SIZE}
-            title={`${t("servers.tabs.contextMenu.openFileManager")} - ${session.server.name}`}
+            title={`${session.server.name} · ${t("servers.contextMenu.fileManager")}`}
             zIndex={zIndex} cascade={cascade} onActivate={onActivate} onClose={onClose}>
             <FileRenderer session={session} disconnectFromServer={onClose} setOpenFileEditors={setOpenFileEditors}
                 isActive onOpenTerminal={onOpenTerminal} />

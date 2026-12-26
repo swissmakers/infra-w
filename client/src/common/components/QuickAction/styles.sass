@@ -7,7 +7,7 @@
   left: 0
   right: 0
   bottom: 0
-  background: rgba(0, 0, 0, 0.5)
+  background: var(--dialog-background)
   display: flex
   justify-content: center
   align-items: flex-start
@@ -21,7 +21,7 @@
 .quick-action-container
   background: colors.$lighter-background
   border: 1px solid colors.$dark-gray
-  border-radius: tokens.$radius-lg
+  border-radius: 4px
   width: 100%
   max-width: 600px
   box-shadow: tokens.$shadow-lg
@@ -44,7 +44,7 @@
     border: none
     outline: none
     color: colors.$white
-    font-size: 1rem
+    font-size: 16px
     font-family: inherit
 
     &::placeholder
@@ -53,9 +53,9 @@
   kbd
     background: colors.$gray
     border: 1px solid colors.$dark-gray
-    border-radius: 0.25rem
+    border-radius: 3px
     padding: 0.2rem 0.5rem
-    font-size: 0.8125rem
+    font-size: 13px
     color: colors.$subtext
     font-family: inherit
 
@@ -78,13 +78,13 @@
   padding: 2rem
   text-align: center
   color: colors.$subtext
-  font-size: 0.95rem
+  font-size: 14px
 
 .quick-action-item
   display: flex
   align-items: center
   padding: 0.75rem 1rem
-  border-radius: 0.5rem
+  border-radius: 3px
   cursor: pointer
   gap: 0.75rem
   transition: background-color 0.1s ease
@@ -113,7 +113,7 @@
 
   .item-name
     color: colors.$white
-    font-size: 0.95rem
+    font-size: 14px
     white-space: nowrap
     overflow: hidden
     text-overflow: ellipsis
@@ -122,24 +122,24 @@
     gap: 0.5rem
 
     .protocol-badge
-      font-size: 0.8125rem
+      font-size: 13px
       padding: 0.1rem 0.35rem
       background: colors.$gray
-      border-radius: 0.25rem
+      border-radius: 3px
       color: colors.$subtext
       font-weight: 600
       text-transform: uppercase
 
   .item-path
     color: colors.$subtext
-    font-size: 0.8125rem
+    font-size: 13px
     white-space: nowrap
     overflow: hidden
     text-overflow: ellipsis
 
   .item-type
     color: colors.$subtext
-    font-size: 0.8125rem
+    font-size: 13px
     white-space: nowrap
     flex-shrink: 0
 
@@ -156,14 +156,14 @@
     align-items: center
     gap: 0.35rem
     color: colors.$subtext
-    font-size: 0.8125rem
+    font-size: 13px
 
     kbd
       background: colors.$gray
       border: 1px solid colors.$dark-gray
-      border-radius: 0.25rem
+      border-radius: 3px
       padding: 0.15rem 0.35rem
-      font-size: 0.8125rem
+      font-size: 13px
       color: colors.$subtext
       font-family: inherit
       min-width: 1.25rem

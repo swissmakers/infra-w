@@ -1,3 +1,5 @@
+$mobile: 768px
+
 .dialog-area
   position: fixed
   inset: 0
@@ -11,65 +13,25 @@
 
 .dialog
   position: relative
-  display: block
-  padding: 32px
   color: var(--text)
   background: var(--surface)
   border: 1px solid var(--border-strong)
   border-radius: 4px
   width: max-content
-  max-width: min(1040px, calc(100vw - 64px))
-  max-height: calc(100dvh - 64px)
+  max-width: 100%
+  max-height: 100%
   box-sizing: border-box
   overflow: auto
   box-shadow: 0 24px 80px #0003
   animation: dialog-appear .13s ease-out
+
   &:focus
     outline: none
-  > div, > form
-    max-width: 100%
-    box-sizing: border-box
-  h2:first-child
-    font-size: 21px
-    font-weight: 500
-    letter-spacing: -.5px
-    margin: 0 0 28px
-    padding: 0 36px 20px 0
-    border-bottom: 1px solid var(--border)
-  .form-group > label
-    color: var(--text)
-    display: block
-  .form-row
-    gap: 18px
-  .form-group .form-hint
-    margin: 0
-    font-size: 12px
-    color: var(--subtext)
-  .button-row
-    border-top: 1px solid var(--border)
-    padding-top: 20px
-    margin-top: 28px
-    justify-content: flex-end
-    gap: 10px
-    flex-wrap: wrap
-  textarea
-    border: 1px solid var(--border-strong)
-    background: var(--surface)
-    color: var(--text)
-    border-radius: 3px
-    font: 13px/1.6 var(--font-code)
-    padding: 12px
-    box-sizing: border-box
-  .advanced-settings
-    border-top: 1px solid var(--border)
-    padding-top: 20px
-    margin-top: 22px
-  .advanced-form
-    padding-top: 20px
+
   .dialog-close-btn
     position: absolute
-    right: 22px
-    top: 22px
+    right: 18px
+    top: 17px
     width: 30px
     height: 30px
     border: 0
@@ -81,6 +43,7 @@
     padding: 0
     z-index: 10
     border-radius: 3px
+
     &:hover
       color: var(--text)
       background: var(--hover)
@@ -94,29 +57,6 @@
   padding: 20px
   z-index: 1
 
-.dialog-confirm
-  background: var(--surface)
-  border: 1px solid var(--border-strong)
-  border-radius: 4px
-  width: min(420px, 100%)
-  padding: 28px
-  box-sizing: border-box
-  box-shadow: 0 20px 60px #0003
-  h3
-    font-size: 18px
-    font-weight: 500
-    margin: 0 0 12px
-  p
-    color: var(--subtext)
-    font-size: 14px
-    line-height: 1.7
-    margin-bottom: 24px
-  .dialog-confirm-actions
-    display: flex
-    justify-content: flex-end
-    gap: 10px
-    flex-wrap: wrap
-
 @keyframes dialog-appear
   from
     opacity: 0
@@ -125,40 +65,335 @@
     opacity: 1
     transform: none
 
-@media (max-width: 768px)
-  .dialog-area
-    padding: 12px
-  .dialog
-    padding: 24px 20px
-    max-width: calc(100vw - 24px)
-    max-height: calc(100dvh - 24px)
-    h2:first-child
-      font-size: 19px
-    .dialog-close-btn
-      top: 16px
-      right: 12px
+.dialog-frame
+  display: flex
+  flex-direction: column
+  width: min(480px, calc(100vw - 66px))
+  max-height: calc(100dvh - 66px)
 
-.dialog-area .dialog
-  .form-group
-    margin-bottom: 0
-    gap: 6px
-    > label
-      margin-bottom: 0
+  &.confirm
+    width: min(440px, calc(100vw - 66px))
+
+  &.wide
+    width: min(600px, calc(100vw - 66px))
+
+  &.full
+    width: min(1000px, calc(100vw - 66px))
+
+  &.paged
+    width: min(840px, calc(100vw - 66px))
+    height: min(560px, calc(100dvh - 66px))
+    display: grid
+    grid-template: auto minmax(0, 1fr) auto / 190px minmax(0, 1fr)
+
+.dialog-header
+  padding: 20px 60px 16px 28px
+
+  h2
+    margin: 0
+    font-size: 18px
+    font-weight: 500
+    letter-spacing: -.3px
+    line-height: 1.35
+    overflow-wrap: anywhere
+
+  p
+    margin: 6px 0 0
+    font-size: 13px
+    line-height: 1.6
+    color: var(--subtext)
+
+  .paged > &
+    grid-column: 1 / -1
+    padding-bottom: 18px
+    border-bottom: 1px solid var(--border)
+
+.dialog-body
+  flex: 1
+  min-height: 0
+  overflow-y: auto
+  padding: 4px 28px 24px
+  display: flex
+  flex-direction: column
+  gap: 18px
+  font-size: 14px
+  line-height: 1.6
+  scrollbar-width: thin
+
+  > *
+    flex-shrink: 0
+
+  > p
+    margin: 0
+    color: var(--subtext)
+
+  > .dialog-error
+    color: var(--error)
+
+  .paged > &
+    gap: 0
+    padding-top: 6px
+
+    > p
+      padding: 14px 0
       font-size: 13px
-      font-weight: 500
-  input.small-input, select.small-input, .inline-toggle-input
+
+  textarea
+    width: 100%
+    box-sizing: border-box
+    padding: 9px 11px
     border: 1px solid var(--border-strong)
     border-radius: 3px
     background: var(--surface)
     color: var(--text)
-    padding: 10px 12px
-    min-height: 39px
-    font: 13px var(--font-ui)
-    box-sizing: border-box
-  .inline-toggle-input
-    padding-block: 8px
-  .rule-card, .advanced-form
-    border-radius: 3px
-    box-shadow: none
-  .ldap-provider-dialog, .integration-dialog, .server-dialog-content
-    gap: 20px
+    font: 13px/1.6 var(--font-code)
+    resize: vertical
+
+    &:focus
+      outline: 1px solid var(--primary)
+      outline-offset: -1px
+      border-color: var(--primary)
+
+    &::placeholder
+      color: var(--subtext)
+      opacity: .75
+
+.dialog-footer
+  display: flex
+  align-items: center
+  justify-content: flex-end
+  gap: 10px
+  padding: 16px 28px
+  border-top: 1px solid var(--border)
+
+  .paged > &
+    grid-column: 1 / -1
+
+.dialog-extra
+  margin-right: auto
+  display: flex
+  flex-wrap: wrap
+  gap: 10px
+
+.dialog-frame.paged > .tab-switcher
+  flex-direction: column
+  gap: 1px
+  padding: 14px 10px
+  border-right: 1px solid var(--border)
+  border-bottom: 0
+  background: var(--background)
+  overflow: auto
+
+  .tab-switcher-tab
+    justify-content: space-between
+    gap: 8px
+    margin: 0
+    padding: 8px 12px
+    border-bottom: 0
+    border-left: 2px solid transparent
+    text-align: left
+    white-space: normal
+
+    &:hover
+      background: var(--hover)
+
+    &.active
+      background: var(--hover)
+      border-left-color: var(--primary)
+      font-weight: 600
+
+.dialog-row
+  display: grid
+  grid-template-columns: minmax(0, 1fr) minmax(0, 310px)
+  align-items: center
+  gap: 6px 24px
+  padding: 14px 0
+  border-top: 1px solid var(--border)
+
+  &:first-child
+    border-top: 0
+
+  &.wide
+    grid-template-columns: minmax(0, 1fr)
+
+  &.toggle
+    grid-template-columns: minmax(0, 1fr) auto
+
+.dialog-row-text
+  label
+    font-size: 14px
+    font-weight: 500
+
+  p
+    margin: 3px 0 0
+    font-size: 13px
+    line-height: 1.5
+    color: var(--subtext)
+
+.dialog-row-control
+  min-width: 0
+  display: flex
+  align-items: center
+  gap: 8px
+
+  > .input-container, > .select-box, > .segmented, > .form-field
+    flex: 1
+    min-width: 0
+
+  .segmented button
+    flex: 1
+
+  .short
+    flex: 0 0 96px
+
+  .unit
+    font-size: 13px
+    color: var(--subtext)
+
+// a saved thing in a dialog: name and details on the left, its buttons on the right, the open form below
+.dialog-item
+  padding: 14px 0
+  border-top: 1px solid var(--border)
+
+  &:first-child
+    border-top: 0
+
+  .dialog-item-head
+    display: flex
+    align-items: center
+    gap: 8px
+
+    > div
+      flex: 1
+      min-width: 0
+
+  strong
+    font-size: 14px
+    font-weight: 500
+    overflow-wrap: anywhere
+
+  p
+    margin: 3px 0 0
+    font-size: 13px
+    line-height: 1.5
+    color: var(--subtext)
+    overflow-wrap: anywhere
+
+  .dialog-item-form
+    display: grid
+    gap: 16px
+    padding: 16px 0 4px
+
+.dialog-add
+  display: flex
+  flex-wrap: wrap
+  gap: 10px
+  padding: 16px 0
+  border-top: 1px solid var(--border)
+
+  &:first-child
+    border-top: 0
+
+  .select-box
+    flex: 1
+    max-width: 270px
+
+// name and value pairs that are only shown, with an optional button at the end
+.value-list
+  margin: 0
+  font-size: 13px
+
+  > div
+    display: grid
+    grid-template-columns: 140px minmax(0, 1fr) auto
+    align-items: center
+    gap: 12px
+    min-height: 32px
+    padding: 5px 0
+    border-top: 1px solid var(--border)
+
+    &:first-child
+      border-top: 0
+
+  dt
+    color: var(--subtext)
+
+  dd
+    margin: 0
+    overflow-wrap: anywhere
+
+  a
+    color: var(--primary)
+
+  code
+    font-family: var(--font-code)
+
+@media (max-width: $mobile)
+  .value-list > div
+    grid-template-columns: 96px minmax(0, 1fr) auto
+
+  .dialog-area, .dialog-confirm-overlay
+    padding: 12px
+
+  .dialog .dialog-close-btn
+    top: 14px
+    right: 12px
+
+  .dialog-frame
+    &, &.confirm, &.wide, &.full, &.paged
+      width: calc(100vw - 26px)
+      max-height: calc(100dvh - 26px)
+
+    &.paged
+      height: calc(100dvh - 26px)
+      grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr)
+
+      > .tab-switcher
+        flex-direction: row
+        gap: 18px
+        padding: 0 20px
+        background: transparent
+        border-right: 0
+        border-bottom: 1px solid var(--border)
+
+        .tab-switcher-tab
+          padding: 8px 0 10px
+          border-left: 0
+          border-bottom: 2px solid transparent
+          white-space: nowrap
+
+          &, &:hover, &.active
+            background: transparent
+
+          &.active
+            border-bottom-color: var(--primary)
+
+  .dialog-header
+    padding: 18px 52px 14px 20px
+
+    .paged > &
+      padding-bottom: 6px
+      border-bottom: 0
+
+  .dialog-body
+    padding: 4px 20px 20px
+
+  .dialog-footer
+    padding: 14px 20px
+    flex-wrap: wrap
+
+  .dialog-extra
+    flex-basis: 100%
+
+  .dialog-row:not(.toggle)
+    grid-template-columns: minmax(0, 1fr)
+
+  .dialog-item .dialog-item-head
+    flex-wrap: wrap
+
+    > div
+      flex-basis: 100%
+
+  .dialog-add .select-box
+    max-width: none
+    flex-basis: 100%

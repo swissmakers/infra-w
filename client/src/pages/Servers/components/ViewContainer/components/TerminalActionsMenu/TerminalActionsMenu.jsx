@@ -1,36 +1,19 @@
-import { useState, useRef, useEffect } from "react";
-import Icon from "@mdi/react";
-import { mdiMenu, mdiBroadcast, mdiKeyboard, mdiFullscreen, mdiCodeBraces } from "@mdi/js";
+import { useState, useEffect } from "react";
+import { mdiMenu, mdiBroadcast, mdiKeyboardOutline, mdiFullscreen, mdiFullscreenExit, mdiCodeBraces } from "@mdi/js";
+import Button from "@/common/components/Button";
+import { ContextMenu, ContextMenuItem, useContextMenu } from "@/common/components/ContextMenu";
 import SnippetsMenu from "../../renderer/components/SnippetsMenu";
 import KeyboardShortcutsMenu from "./components/KeyboardShortcutsMenu";
 import { useTranslation } from "react-i18next";
-import "./styles.sass";
 import { useKeymaps } from "@/common/contexts";
 import { matchesKeybind } from "@/common/utils/keybinds.js";
 
 export const TerminalActionsMenu = ({ layoutMode, onBroadcastToggle, onSnippetSelected, broadcastEnabled, onKeyboardShortcut, hasGuacamole, fullscreenEnabled, onFullscreenToggle, activeSession }) => {
-    const [menuOpen, setMenuOpen] = useState(false);
+    const menu = useContextMenu();
     const [showSnippets, setShowSnippets] = useState(false);
     const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
-    const menuRef = useRef(null);
     const { getParsedKeybind } = useKeymaps();
     const { t } = useTranslation();
-
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (menuRef.current && !menuRef.current.contains(event.target)) {
-                setMenuOpen(false);
-            }
-        };
-
-        if (menuOpen) {
-            document.addEventListener("mousedown", handleClickOutside);
-        }
-
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-        };
-    }, [menuOpen]);
 
     useEffect(() => {
         const handleKeyPress = (event) => {
@@ -76,57 +59,23 @@ export const TerminalActionsMenu = ({ layoutMode, onBroadcastToggle, onSnippetSe
         };
     }, [getParsedKeybind, hasGuacamole, onFullscreenToggle]);
 
-    const handleMenuItemClick = (action) => {
-        setMenuOpen(false);
-        if (action === "snippets") setShowSnippets(true);
-        else if (action === "broadcast") onBroadcastToggle?.();
-        else if (action === "keyboard") setShowKeyboardShortcuts(true);
-        else if (action === "fullscreen") onFullscreenToggle?.();
-    };
-
     const handleSnippetSelect = (command) => {
         setShowSnippets(false);
         setTimeout(() => onSnippetSelected?.(command), 50);
     };
 
     return (
-        <div className="terminal-actions-menu" ref={menuRef}>
-            <Icon 
-                path={mdiMenu} 
-                className={`actions-menu-btn ${menuOpen ? 'active' : ''}`}
-                title={t('servers.terminalActions.menuTitle')}
-                onClick={(e) => {
-                    e.stopPropagation();
-                    setMenuOpen(!menuOpen);
-                }} 
-            />
-
-            {menuOpen && (
-                <div className="actions-menu-dropdown">
-                    <div className="menu-item" onClick={() => handleMenuItemClick("snippets")}>
-                        <Icon path={mdiCodeBraces} />
-                        <span>{t('servers.terminalActions.snippets')}</span>
-                    </div>
-                    {hasGuacamole && (
-                        <div className="menu-item" onClick={() => handleMenuItemClick("keyboard")}>
-                            <Icon path={mdiKeyboard} />
-                            <span>{t('servers.terminalActions.keyboardShortcuts')}</span>
-                        </div>
-                    )}
-                    {layoutMode !== "single" && (
-                        <div className={`menu-item ${broadcastEnabled ? 'active' : ''}`} onClick={() => handleMenuItemClick("broadcast")}>
-                            <Icon path={mdiBroadcast} />
-                            <span>{t('servers.terminalActions.broadcasting')}</span>
-                            {broadcastEnabled && <span className="badge">{t('servers.terminalActions.badgeOn')}</span>}
-                        </div>
-                    )}
-                    <div className={`menu-item ${fullscreenEnabled ? 'active' : ''}`} onClick={() => handleMenuItemClick("fullscreen")}>
-                        <Icon path={mdiFullscreen} />
-                        <span>{t('servers.terminalActions.fullScreen')}</span>
-                        {fullscreenEnabled && <span className="badge">{t('servers.terminalActions.badgeOn')}</span>}
-                    </div>
-                </div>
-            )}
+        <>
+            <Button icon={mdiMenu} title={t("servers.terminalActions.menuTitle")} aria-label={t("servers.terminalActions.menuTitle")}
+                aria-haspopup="menu" aria-expanded={menu.isOpen} onClick={menu.toggle} />
+            <ContextMenu isOpen={menu.isOpen} position={menu.position} onClose={menu.close} trigger={menu.triggerRef}>
+                <ContextMenuItem icon={mdiCodeBraces} label={t("common.sidebar.snippets")} onClick={() => setShowSnippets(true)} />
+                {hasGuacamole && <ContextMenuItem icon={mdiKeyboardOutline} label={t("servers.terminalActions.keyboardShortcuts")} onClick={() => setShowKeyboardShortcuts(true)} />}
+                {layoutMode !== "single" && <ContextMenuItem icon={mdiBroadcast} onClick={onBroadcastToggle}
+                    label={t(broadcastEnabled ? "servers.terminalActions.stopBroadcasting" : "servers.terminalActions.broadcasting")} />}
+                <ContextMenuItem icon={fullscreenEnabled ? mdiFullscreenExit : mdiFullscreen} onClick={onFullscreenToggle}
+                    label={t(fullscreenEnabled ? "servers.terminalActions.exitFullScreen" : "servers.terminalActions.fullScreen")} />
+            </ContextMenu>
 
             <SnippetsMenu 
                 visible={showSnippets}
@@ -140,7 +89,7 @@ export const TerminalActionsMenu = ({ layoutMode, onBroadcastToggle, onSnippetSe
                 onClose={() => setShowKeyboardShortcuts(false)}
                 onSelect={onKeyboardShortcut}
             />
-        </div>
+        </>
     );
 };
 

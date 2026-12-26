@@ -13,8 +13,9 @@ export const SettingsSection = ({ title, description, badge, actions, children }
     </section>
 );
 
-export const SettingsRow = ({ title, description, htmlFor, children }) => (
-    <div className="settings-row">
+// "wide" gives the control more room for long values, "stacked" puts it below the label
+export const SettingsRow = ({ title, description, htmlFor, wide, stacked, children }) => (
+    <div className={`settings-row${wide ? " wide" : ""}${stacked ? " stacked" : ""}`}>
         <div className="settings-row-text">
             <label htmlFor={htmlFor}>{title}</label>
             {description && <p>{description}</p>}

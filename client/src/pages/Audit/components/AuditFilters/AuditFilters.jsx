@@ -4,7 +4,7 @@ import Button from "@/common/components/Button";
 import { useTranslation } from "react-i18next";
 import "./styles.sass";
 
-export const AuditFilters = ({ filters, metadata, organizations, onChange }) => {
+export const AuditFilters = ({ filters, filtered, metadata, organizations, onChange }) => {
     const { t } = useTranslation();
 
     const handleFilterChange = useCallback((key, value) => {
@@ -45,10 +45,6 @@ export const AuditFilters = ({ filters, metadata, organizations, onChange }) => 
         ];
     }, [actors, t]);
 
-    const activeFilterCount = useMemo(() => Object.entries(filters)
-        .filter(([key, v]) => !["limit", "offset"].includes(key) && v !== "" && v !== null)
-        .length, [filters]);
-
     const fields = [
         { key: "organization", control: <SelectBox options={organizationOptions} selected={filters.organizationId || ""}
             setSelected={value => handleFilterChange("organizationId", value || null)} /> },
@@ -68,7 +64,7 @@ export const AuditFilters = ({ filters, metadata, organizations, onChange }) => 
             {fields.map(({ key, control }) => <label className="filter-group" key={key}>
                 <span>{t(`audit.filters.${key}`)}</span>{control}
             </label>)}
-            {activeFilterCount > 0 && <Button text={t("audit.filters.clearAll")} type="secondary" onClick={clearFilters} />}
+            {filtered && <Button text={t("audit.filters.clearAll")} type="secondary" onClick={clearFilters} />}
         </div>
     );
 };

@@ -9,23 +9,19 @@ $mobile: 768px
   cursor: pointer
 
   &__trigger
-    padding: 0.8rem
-    border: 1px solid colors.$gray
-    background-color: colors.$lighter-background
-    box-sizing: border-box
-    border-radius: 0.7rem
     display: flex
     align-items: center
-    justify-content: space-between
-    gap: 0.5rem
-    transition: border-color 0.15s ease, background-color 0.15s ease
-
-    svg
-      color: colors.$white
+    gap: 8px
+    height: 36px
+    padding: 0 10px
+    border: 1px solid var(--border-strong)
+    border-radius: 3px
+    background: var(--surface)
+    color: var(--text)
+    cursor: pointer
 
     &:hover
-      border-color: rgba(255, 255, 255, 0.2)
-      background-color: colors.$dark-gray
+      background: var(--hover)
 
   &__chevron
     color: colors.$subtext !important
@@ -35,7 +31,7 @@ $mobile: 768px
     position: fixed
     background-color: colors.$lighter-background
     border: 1px solid colors.$dark-gray
-    border-radius: 0.75rem
+    border-radius: 3px
     padding: 0.5rem
     z-index: tokens.$layer-popover
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28)
@@ -74,11 +70,11 @@ $mobile: 768px
       border: none
       outline: none
       color: colors.$white
-      font-size: 0.9rem
+      font-size: 14px
       padding: 0
 
       @media (max-width: $mobile)
-        font-size: 1rem
+        font-size: 16px
 
       &::placeholder
         color: colors.$subtext
@@ -92,13 +88,13 @@ $mobile: 768px
     cursor: pointer
     padding: 0.25rem
     color: colors.$subtext
-    border-radius: 0.25rem
+    border-radius: 3px
 
     &:hover
       color: colors.$white
 
   &__label
-    font-size: 0.8125rem
+    font-size: 13px
     font-weight: 600
     color: colors.$subtext
     text-transform: uppercase
@@ -125,7 +121,7 @@ $mobile: 768px
 
     &::-webkit-scrollbar-thumb
       background-color: colors.$gray
-      border-radius: 10px
+      border-radius: 999px
 
   &__item
     display: flex
@@ -133,7 +129,8 @@ $mobile: 768px
     justify-content: center
     aspect-ratio: 1
     padding: 0.5rem
-    border-radius: 0.5rem
+    background: transparent
+    border-radius: 3px
     cursor: pointer
     transition: background-color 0.1s ease
     border: 2px solid transparent
@@ -148,7 +145,7 @@ $mobile: 768px
       background-color: colors.$gray
 
     &.selected
-      background-color: rgba(colors.$primary, 0.2)
+      background-color: colors.$primary-opacity
       border-color: colors.$primary
 
       svg
@@ -159,4 +156,4 @@ $mobile: 768px
     text-align: center
     padding: 2rem
     color: colors.$subtext
-    font-size: 0.9rem
+    font-size: 14px

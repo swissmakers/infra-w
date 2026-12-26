@@ -1,289 +1,94 @@
 import { useCallback, useContext, useEffect, useState } from "react";
-import { mdiPlus, mdiCheck, mdiDotsVertical, mdiPencil, mdiDelete } from "@mdi/js";
+import { mdiPlus, mdiCheck, mdiPencilOutline } from "@mdi/js";
 import Icon from "@mdi/react";
 import { useTranslation } from "react-i18next";
+import Button from "@/common/components/Button";
+import IconInput from "@/common/components/IconInput";
+import { ContextMenuItem, ContextMenuSeparator } from "@/common/components/ContextMenu";
 import { getRequest, postRequest, deleteRequest, putRequest, patchRequest } from "@/common/utils/RequestUtil.js";
-import { ContextMenuItem } from "@/common/components/ContextMenu";
+import { ServerContext, useToast } from "@/common/contexts";
 import "./styles.sass";
-import { ServerContext } from "@/common/contexts";
 
-const TAG_COLORS = [
-    "#ef4444",
-    "#f97316",
-    "#f59e0b",
-    "#eab308",
-    "#84cc16",
-    "#22c55e",
-    "#14b8a6",
-    "#06b6d4",
-    "#3b82f6",
-    "#6366f1",
-    "#8b5cf6",
-    "#a855f7",
-];
+const TAG_COLORS = ["#ef4444", "#f97316", "#f59e0b", "#eab308", "#84cc16", "#22c55e", "#14b8a6", "#06b6d4", "#3b82f6", "#6366f1", "#8b5cf6", "#a855f7"];
 
-export const TagsSubmenu = ({ entryId, entryTags = [], onClose }) => {
+const TagForm = ({ tag, onSave, onCancel, onDelete }) => {
+    const { t } = useTranslation();
+    const [name, setName] = useState(tag?.name ?? "");
+    const [color, setColor] = useState(tag?.color ?? TAG_COLORS[0]);
+
+    const handleKeyDown = (event) => {
+        // the menu listens for the same keys
+        event.stopPropagation();
+        if (event.key === "Escape") onCancel();
+    };
+
+    const submit = (event) => {
+        event.preventDefault();
+        if (name.trim()) onSave({ name: name.trim(), color });
+    };
+
+    return <form className="tag-form" onSubmit={submit} onKeyDown={handleKeyDown}>
+        <IconInput value={name} setValue={setName} placeholder={t("common.labels.name")} aria-label={t("common.labels.name")} autoFocus />
+        <div className="tag-colors">
+            {TAG_COLORS.map(value => <button type="button" key={value} title={value} aria-label={value} aria-pressed={value === color}
+                style={{ backgroundColor: value }} onClick={() => setColor(value)} />)}
+        </div>
+        <div className="tag-form-actions">
+            <Button type="secondary" text={t("common.actions.cancel")} onClick={onCancel} />
+            <Button buttonType="submit" text={t(tag ? "common.actions.save" : "servers.tags.add")} disabled={!name.trim()} />
+        </div>
+        {tag && <Button type="secondary" text={t("servers.delete.tag.action")} onClick={onDelete} />}
+    </form>;
+};
+
+// onDelete asks first, the question has to outlive this menu
+export const TagsSubmenu = ({ entryId, entryTags = [], onDelete, onClose }) => {
     const { t } = useTranslation();
     const { loadServers } = useContext(ServerContext);
-    const [allTags, setAllTags] = useState([]);
-    const [showCreateTag, setShowCreateTag] = useState(false);
-    const [newTagName, setNewTagName] = useState("");
-    const [selectedColor, setSelectedColor] = useState(TAG_COLORS[0]);
-    const [editingTagId, setEditingTagId] = useState(null);
-    const [editTagName, setEditTagName] = useState("");
-    const [editTagColor, setEditTagColor] = useState("");
-    const [showTagMenu, setShowTagMenu] = useState(null);
+    const { showError } = useToast();
+    const [tags, setTags] = useState([]);
+    // "new", the tag being edited, or null for the list
+    const [form, setForm] = useState(null);
 
-    const loadTags = useCallback(() => getRequest("tags/list")
-        .then(setAllTags)
-        .catch(error => console.error("Failed to load tags:", error)), []);
+    const loadTags = useCallback(() => getRequest("tags/list").then(setTags).catch(showError), [showError]);
+    useEffect(() => { loadTags(); }, [loadTags]);
 
-    useEffect(() => {
-        loadTags();
-    }, [loadTags]);
+    const isAssigned = tag => entryTags.some(({ id }) => id === tag.id);
 
-    const createTag = async () => {
-        if (!newTagName.trim()) return;
-
+    const toggle = async (tag) => {
         try {
-            const result = await putRequest("tags", {
-                name: newTagName.trim(),
-                color: selectedColor,
-            });
+            await (isAssigned(tag) ? deleteRequest : postRequest)(`tags/${tag.id}/assign/${entryId}`);
+            loadServers();
+            onClose?.();
+        } catch (error) {
+            showError(error);
+        }
+    };
 
+    const save = async (values) => {
+        try {
+            if (form === "new") return await toggle(await putRequest("tags", values));
+            await patchRequest(`tags/${form.id}`, values);
             await loadTags();
-            setNewTagName("");
-            setShowCreateTag(false);
-
-            if (result.id) await assignTag(result.id);
+            loadServers();
+            setForm(null);
         } catch (error) {
-            console.error("Failed to create tag:", error);
+            showError(error);
         }
     };
 
-    const assignTag = async (tagId) => {
-        try {
-            await postRequest(`tags/${tagId}/assign/${entryId}`);
-            await loadServers();
-            if (onClose) onClose();
-        } catch (error) {
-            if (error.message && error.message.includes("already tagged")) {
-                await removeTag(tagId);
-            } else {
-                console.error("Failed to assign tag:", error);
-            }
-        }
-    };
+    if (form) return <TagForm tag={form === "new" ? null : form} onSave={save} onCancel={() => setForm(null)} onDelete={() => { onDelete(form); onClose?.(); }} />;
 
-    const removeTag = async (tagId) => {
-        try {
-            await deleteRequest(`tags/${tagId}/assign/${entryId}`);
-            await loadServers();
-            if (onClose) onClose();
-        } catch (error) {
-            console.error("Failed to remove tag:", error);
-        }
-    };
-
-    const isTagAssigned = (tagId) => {
-        return entryTags.some(tag => tag.id === tagId);
-    };
-
-    const deleteTag = async (tagId) => {
-        try {
-            await deleteRequest(`tags/${tagId}`);
-            await loadTags();
-            await loadServers();
-        } catch (error) {
-            console.error("Failed to delete tag:", error);
-        }
-    };
-
-    const startEditTag = (tag, e) => {
-        e.stopPropagation();
-        setEditingTagId(tag.id);
-        setEditTagName(tag.name);
-        setEditTagColor(tag.color);
-        setShowTagMenu(null);
-    };
-
-    const saveEditTag = async (tagId) => {
-        if (!editTagName.trim()) return;
-
-        try {
-            await patchRequest(`tags/${tagId}`, {
-                name: editTagName.trim(),
-                color: editTagColor,
-            });
-            await loadTags();
-            await loadServers();
-            setEditingTagId(null);
-        } catch (error) {
-            console.error("Failed to update tag:", error);
-        }
-    };
-
-    const cancelEdit = () => {
-        setEditingTagId(null);
-        setEditTagName("");
-        setEditTagColor("");
-    };
-
-    return (
-        <div className="tags-submenu">
-            {showCreateTag ? (
-                <div className="create-tag-form" onClick={(e) => e.stopPropagation()}>
-                    <input
-                        type="text"
-                        placeholder={t("servers.tags.tagName")}
-                        value={newTagName}
-                        onChange={(e) => setNewTagName(e.target.value)}
-                        onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                                e.preventDefault();
-                                createTag();
-                            } else if (e.key === "Escape") {
-                                setShowCreateTag(false);
-                                setNewTagName("");
-                            }
-                        }}
-                        autoFocus
-                    />
-                    <div className="color-picker">
-                        {TAG_COLORS.map(color => (
-                            <div
-                                key={color}
-                                className={`color-option ${selectedColor === color ? "selected" : ""}`}
-                                style={{ backgroundColor: color }}
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    setSelectedColor(color);
-                                }}
-                            />
-                        ))}
-                    </div>
-                    <div className="form-actions">
-                        <button onClick={(e) => {
-                            e.stopPropagation();
-                            createTag();
-                        }} disabled={!newTagName.trim()}>
-                            {t("servers.tags.create")}
-                        </button>
-                        <button onClick={(e) => {
-                            e.stopPropagation();
-                            setShowCreateTag(false);
-                            setNewTagName("");
-                        }}>
-                            {t("common.actions.cancel")}
-                        </button>
-                    </div>
-                </div>
-            ) : (
-                <>
-                    <ContextMenuItem
-                        icon={mdiPlus}
-                        label={t("servers.tags.createNewTag")}
-                        onClick={(e) => {
-                            e?.stopPropagation();
-                            setShowCreateTag(true);
-                        }}
-                    />
-                    {allTags.length > 0 && <div className="submenu-divider" />}
-                    {allTags.map(tag => (
-                        editingTagId === tag.id ? (
-                            <div key={tag.id} className="create-tag-form" onClick={(e) => e.stopPropagation()}>
-                                <input
-                                    type="text"
-                                    placeholder={t("servers.tags.tagName")}
-                                    value={editTagName}
-                                    onChange={(e) => setEditTagName(e.target.value)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === "Enter") {
-                                            e.preventDefault();
-                                            saveEditTag(tag.id);
-                                        } else if (e.key === "Escape") {
-                                            cancelEdit();
-                                        }
-                                    }}
-                                    autoFocus
-                                />
-                                <div className="color-picker">
-                                    {TAG_COLORS.map(color => (
-                                        <div
-                                            key={color}
-                                            className={`color-option ${editTagColor === color ? "selected" : ""}`}
-                                            style={{ backgroundColor: color }}
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                setEditTagColor(color);
-                                            }}
-                                        />
-                                    ))}
-                                </div>
-                                <div className="form-actions">
-                                    <button onClick={(e) => {
-                                        e.stopPropagation();
-                                        saveEditTag(tag.id);
-                                    }} disabled={!editTagName.trim()}>
-                                        {t("common.actions.confirm")}
-                                    </button>
-                                    <button onClick={(e) => {
-                                        e.stopPropagation();
-                                        cancelEdit();
-                                    }}>
-                                        {t("common.actions.cancel")}
-                                    </button>
-                                </div>
-                            </div>
-                        ) : (
-                            <ContextMenuItem
-                                key={tag.id}
-                                customContent={
-                                    <div className="tag-item">
-                                        <div
-                                            className="tag-clickable"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                isTagAssigned(tag.id) ? removeTag(tag.id) : assignTag(tag.id);
-                                            }}
-                                        >
-                                            <div className="tag-color" style={{ backgroundColor: tag.color }} />
-                                            <p>{tag.name}</p>
-                                            {isTagAssigned(tag.id) && (
-                                                <Icon path={mdiCheck} className="check-icon" />
-                                            )}
-                                        </div>
-                                        <div
-                                            className="tag-menu-button"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                setShowTagMenu(showTagMenu === tag.id ? null : tag.id);
-                                            }}
-                                        >
-                                            <Icon path={mdiDotsVertical} size={0.7} />
-                                        </div>
-                                        {showTagMenu === tag.id && (
-                                            <div className="tag-dropdown-menu" onClick={(e) => e.stopPropagation()}>
-                                                <div className="dropdown-item" onClick={(e) => startEditTag(tag, e)}>
-                                                    <Icon path={mdiPencil} size={0.7} />
-                                                    <span>{t("servers.tags.editTag")}</span>
-                                                </div>
-                                                <div className="dropdown-item delete" onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    deleteTag(tag.id);
-                                                }}>
-                                                    <Icon path={mdiDelete} size={0.7} />
-                                                    <span>{t("servers.tags.deleteTag")}</span>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-                                }
-                            />
-                        )
-                    ))}
-                </>
-            )}
-        </div>
-    );
+    return <div className="tags-submenu">
+        <ContextMenuItem icon={mdiPlus} label={t("servers.tags.add")} onClick={() => setForm("new")} />
+        {tags.length > 0 && <ContextMenuSeparator />}
+        {tags.map(tag => <ContextMenuItem key={tag.id} customContent={<div className="tag-item">
+            <button type="button" role="menuitemcheckbox" aria-checked={isAssigned(tag)} onClick={() => toggle(tag)}>
+                <span className="tag-color" style={{ backgroundColor: tag.color }} />
+                <span className="tag-name">{tag.name}</span>
+                {isAssigned(tag) && <Icon path={mdiCheck} size={0.7} />}
+            </button>
+            <Button icon={mdiPencilOutline} title={t("common.editName", { name: tag.name })} aria-label={t("common.editName", { name: tag.name })} onClick={() => setForm(tag)} />
+        </div>} />)}
+    </div>;
 };

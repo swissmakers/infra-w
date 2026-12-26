@@ -1,9 +1,9 @@
 import { useContext, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { mdiFormTextbox, mdiLockOutline } from "@mdi/js";
-import { DialogProvider } from "@/common/components/Dialog";
+import { DialogProvider, DialogFrame } from "@/common/components/Dialog";
+import FormField from "@/common/components/FormField";
 import IconInput from "@/common/components/IconInput";
-import Button from "@/common/components/Button";
 import { StateStreamContext, useToast } from "@/common/contexts";
 import { EVENT_TYPES } from "@/common/hooks/useStateStream.js";
 import { postRequest } from "@/common/utils/RequestUtil.js";
@@ -24,7 +24,7 @@ export const ConnectionEvents = () => {
         const unregister = [
             registerHandler(EVENT_TYPES.CONNECTION_FAILED, ({ sessionId, serverName, message }) => {
                 markConnectionFailure(sessionId);
-                sendToast("Error", t("servers.messages.connectionFailedReason", { name: serverName, message, interpolation: { escapeValue: false } }));
+                sendToast("Error", t("servers.messages.connectionFailedReason", { name: serverName, message }));
             }),
             registerHandler(EVENT_TYPES.CONNECTION_PROMPT, prompt => setPrompts(prev => [...prev, prompt])),
             registerHandler(EVENT_TYPES.CONNECTION_PROMPT_DONE, ({ id }) => setPrompts(prev => prev.filter(prompt => prompt.id !== id))),
@@ -38,26 +38,18 @@ export const ConnectionEvents = () => {
         postRequest(`connections/prompts/${id}`, body).catch(error => error.status !== 404 && showError(error));
     };
 
-    const submit = (event) => {
-        event.preventDefault();
-        respond({ answers: answers.values });
-    };
+    const cancel = () => respond({ cancel: true });
 
-    return <DialogProvider open={Boolean(current)} onClose={() => respond({ cancel: true })}>
-        {current && <form className="connection-prompt" onSubmit={submit}>
-            <h2>{t("servers.signInPrompt.title", { name: current.title })}</h2>
+    return <DialogProvider open={Boolean(current)} onClose={cancel}>
+        {current && <DialogFrame title={t("servers.signInPrompt.title", { name: current.title })}
+            submitText={t("common.actions.continue")} onCancel={cancel} onSubmit={() => respond({ answers: answers.values })}>
             {current.instructions && <p className="connection-prompt-instructions">{current.instructions}</p>}
-            {current.prompts.map((prompt, index) => <div className="form-group" key={index}>
-                <label htmlFor={`connection-prompt-${index}`}>{prompt.prompt.replace(/:\s*$/, "")}</label>
+            {current.prompts.map((prompt, index) => <FormField key={index} label={prompt.prompt.replace(/:\s*$/, "")} htmlFor={`connection-prompt-${index}`}>
                 <IconInput id={`connection-prompt-${index}`} icon={prompt.echo ? mdiFormTextbox : mdiLockOutline} type={prompt.echo ? "text" : "password"}
                     autoComplete="one-time-code" autoFocus={index === 0} value={answers.values[index] ?? ""}
                     setValue={value => setAnswers(prev => ({ ...prev, values: prev.values.map((old, position) => position === index ? value : old) }))} />
-            </div>)}
-            <div className="connection-prompt-actions">
-                <Button type="secondary" buttonType="button" text={t("common.actions.cancel")} onClick={() => respond({ cancel: true })} />
-                <Button buttonType="submit" text={t("servers.signInPrompt.continue")} />
-            </div>
-        </form>}
+            </FormField>)}
+        </DialogFrame>}
     </DialogProvider>;
 };
 

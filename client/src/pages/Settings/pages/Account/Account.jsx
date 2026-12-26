@@ -1,58 +1,76 @@
-import "./styles.sass";
-import { mdiAccountCircleOutline, mdiKeyVariant, mdiPencil, mdiTrashCan, mdiPlus } from "@mdi/js";
-import { useContext, useEffect, useState } from "react";
-import IconInput from "@/common/components/IconInput";
-import Button from "@/common/components/Button";
-import { patchRequest, postRequest, getRequest, deleteRequest } from "@/common/utils/RequestUtil.js";
-import TwoFactorAuthentication from "@/pages/Settings/pages/Account/dialogs/TwoFactorAuthentication";
-import PasswordChange from "@/pages/Settings/pages/Account/dialogs/PasswordChange";
-import AddPasskeyDialog from "@/common/components/AddPasskeyDialog";
-import ActionConfirmDialog from "@/common/components/ActionConfirmDialog";
+import { useCallback, useContext, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SettingsSection, SettingsRow, SettingsListItem } from "@/pages/Settings/components/SettingsLayout.jsx";
-import { UserContext, useToast } from "@/common/contexts";
+import { mdiDeleteOutline, mdiKeyVariant, mdiPencilOutline, mdiPlus } from "@mdi/js";
+import ActionConfirmDialog from "@/common/components/ActionConfirmDialog";
+import AddPasskeyDialog from "@/common/components/AddPasskeyDialog";
+import Button from "@/common/components/Button";
+import FormField from "@/common/components/FormField";
+import IconInput from "@/common/components/IconInput";
+import ListEmpty from "@/common/components/ListEmpty";
+import LoadFailed from "@/common/components/LoadFailed";
+import RowMenu from "@/common/components/RowMenu";
+import { patchRequest, postRequest, getRequest, deleteRequest } from "@/common/utils/RequestUtil.js";
 import { formatDay } from "@/common/utils/formatUtils.js";
 import { registerPasskey, registrationErrorKey } from "@/common/utils/passkey.js";
+import { SettingsSection, SettingsRow, SettingsListItem } from "@/pages/Settings/components/SettingsLayout.jsx";
+import PasswordChange from "@/pages/Settings/pages/Account/dialogs/PasswordChange";
+import TwoFactorAuthentication from "@/pages/Settings/pages/Account/dialogs/TwoFactorAuthentication";
+import { UserContext, useToast } from "@/common/contexts";
+import "./styles.sass";
+
+const NameForm = ({ user, onClose, onSaved }) => {
+    const { t } = useTranslation();
+    const { showError } = useToast();
+    const [form, setForm] = useState({ firstName: user.firstName ?? "", lastName: user.lastName ?? "" });
+    const [saving, setSaving] = useState(false);
+
+    const save = (event) => {
+        event.preventDefault();
+        setSaving(true);
+        patchRequest("accounts/name", { firstName: form.firstName.trim(), lastName: form.lastName.trim() })
+            .then(onSaved).catch(showError).finally(() => setSaving(false));
+    };
+
+    return <form className="account-name-form" onSubmit={save}>
+        <strong>{t("settings.account.name")}</strong>
+        <div className="form-columns">
+            {["firstName", "lastName"].map(field => <FormField key={field} label={t(`common.labels.${field}`)} htmlFor={field}>
+                <IconInput id={field} value={form[field]} autoFocus={field === "firstName"} setValue={value => setForm(prev => ({ ...prev, [field]: value }))} />
+            </FormField>)}
+        </div>
+        <div className="account-name-actions">
+            <Button type="secondary" text={t("common.actions.cancel")} onClick={onClose} />
+            <Button buttonType="submit" text={t("common.actions.save")} busy={saving} disabled={!form.firstName.trim() && !form.lastName.trim()} />
+        </div>
+    </form>;
+};
 
 export const Account = () => {
     const { t } = useTranslation();
-    const [twoFactorOpen, setTwoFactorOpen] = useState(false);
-    const [passwordChangeOpen, setPasswordChangeOpen] = useState(false);
-    const [addPasskeyOpen, setAddPasskeyOpen] = useState(false);
-    const [passkeyToDelete, setPasskeyToDelete] = useState(null);
-    const [passkeys, setPasskeys] = useState([]);
-    const [editingPasskeyId, setEditingPasskeyId] = useState(null);
-    const [editingPasskeyName, setEditingPasskeyName] = useState("");
     const { user, login } = useContext(UserContext);
-    const { sendToast } = useToast();
-    const [updatedField, setUpdatedField] = useState(null);
-    const [firstName, setFirstName] = useState("");
-    const [lastName, setLastName] = useState("");
-    const [nameSource, setNameSource] = useState(null);
+    const { sendToast, showError } = useToast();
+    // which form or dialog is open: "name", "password", "twoFactor", "twoFactorOff" or "passkey"
+    const [open, setOpen] = useState(null);
+    const [passkeys, setPasskeys] = useState(null);
+    const [passkeysFailed, setPasskeysFailed] = useState(false);
+    const [passkeyToDelete, setPasskeyToDelete] = useState(null);
+    const [editingPasskey, setEditingPasskey] = useState(null);
+    const text = (key, values) => t(`settings.account.${key}`, values);
+    const close = () => setOpen(null);
 
-    if (user && user !== nameSource) {
-        setNameSource(user);
-        setFirstName(user.firstName ?? "");
-        setLastName(user.lastName ?? "");
-    }
+    const loadPasskeys = useCallback(() => getRequest("accounts/passkeys").then((loaded) => {
+        setPasskeys(loaded);
+        setPasskeysFailed(false);
+    }).catch(() => setPasskeysFailed(true)), []);
 
-    const updateName = (config) => {
-        const [field, value] = Object.entries(config)[0];
-        if (value === (user[field] ?? "")) return;
-        patchRequest("accounts/name", config).then(() => {
-            login();
-            setUpdatedField(field);
-            setTimeout(() => setUpdatedField(null), 1500);
-        }).catch(() => sendToast("Error", t("common.errors.generalError")));
-    };
+    useEffect(() => { loadPasskeys(); }, [loadPasskeys]);
 
-    const disable2FA = () => postRequest("accounts/totp/disable").then(() => login())
-        .catch(() => sendToast("Error", t("common.errors.generalError")));
+    if (!user) return null;
 
-    const loadPasskeys = () => getRequest("accounts/passkeys").then(setPasskeys).catch(() => setPasskeys([]));
+    const turnOffTwoFactor = () => postRequest("accounts/totp/disable").then(() => login()).catch(showError);
 
     const addPasskey = async (name) => {
-        setAddPasskeyOpen(false);
+        close();
         try {
             await registerPasskey(name);
             loadPasskeys();
@@ -61,83 +79,56 @@ export const Account = () => {
         }
     };
 
-    const deletePasskey = async () => {
-        if (!passkeyToDelete) return;
-        await deleteRequest(`accounts/passkeys/${passkeyToDelete.id}`).catch(() => sendToast("Error", t("common.errors.generalError")));
-        setPasskeyToDelete(null);
-        loadPasskeys();
+    const deletePasskey = () => deleteRequest(`accounts/passkeys/${passkeyToDelete.id}`).catch(showError).finally(loadPasskeys);
+
+    const renamePasskey = () => {
+        const { id, name } = editingPasskey;
+        setEditingPasskey(null);
+        if (name.trim()) patchRequest(`accounts/passkeys/${id}`, { name: name.trim() }).catch(showError).finally(loadPasskeys);
     };
 
-    const savePasskeyName = async () => {
-        if (!editingPasskeyName.trim()) return;
-        await patchRequest(`accounts/passkeys/${editingPasskeyId}`, { name: editingPasskeyName })
-            .catch(() => sendToast("Error", t("common.errors.generalError")));
-        setEditingPasskeyId(null);
-        loadPasskeys();
-    };
+    const passkeyName = (passkey) => editingPasskey?.id === passkey.id
+        ? <input type="text" value={editingPasskey.name} autoFocus className="passkey-name-input" aria-label={text("passkeys.name")}
+            onChange={event => setEditingPasskey({ id: passkey.id, name: event.target.value })} onBlur={renamePasskey}
+            onKeyDown={event => {
+                if (event.key === "Enter") renamePasskey();
+                if (event.key === "Escape") setEditingPasskey(null);
+            }} />
+        : passkey.name;
 
-    useEffect(() => {
-        if (!user) return;
-        loadPasskeys();
-    }, [user]);
+    return <div className="account-page">
+        <TwoFactorAuthentication open={open === "twoFactor"} onClose={close} />
+        <PasswordChange open={open === "password"} onClose={close} />
+        <AddPasskeyDialog open={open === "passkey"} onClose={close} onSubmit={addPasskey} />
+        <ActionConfirmDialog open={open === "twoFactorOff"} setOpen={close} onConfirm={turnOffTwoFactor}
+            title={text("twoFactorOffTitle")} text={text("twoFactorOffConfirm")} action={text("turnOff")} />
+        <ActionConfirmDialog open={passkeyToDelete !== null} setOpen={() => setPasskeyToDelete(null)} onConfirm={deletePasskey} danger
+            title={t("common.deleteName", { name: passkeyToDelete?.name })} text={text("passkeys.deleteConfirm")} action={text("passkeys.deleteAction")} />
 
-    return (
-        <div className="account-page">
-            <TwoFactorAuthentication open={twoFactorOpen} onClose={() => setTwoFactorOpen(false)} />
-            <PasswordChange open={passwordChangeOpen} onClose={() => setPasswordChangeOpen(false)} />
-            <AddPasskeyDialog open={addPasskeyOpen} onClose={() => setAddPasskeyOpen(false)} onSubmit={addPasskey} />
-            <ActionConfirmDialog open={passkeyToDelete !== null} setOpen={open => !open && setPasskeyToDelete(null)}
-                onConfirm={deletePasskey} text={t("settings.account.passkeys.confirmDelete")} />
-
-            <SettingsSection title={t("settings.account.accountName")}>
-                <div className="account-name-fields">
-                    {[["firstName", firstName, setFirstName], ["lastName", lastName, setLastName]].map(([field, value, setValue]) =>
-                        <div className="form-group" key={field}>
-                            <label htmlFor={field}>{t(`settings.account.${field}`)}</label>
-                            <IconInput icon={mdiAccountCircleOutline} placeholder={t(`settings.account.${field}`)} id={field}
-                                customClass={updatedField === field ? " fd-updated" : ""} value={value} setValue={setValue}
-                                onBlur={event => updateName({ [field]: event.target.value })} />
-                        </div>)}
-                </div>
-            </SettingsSection>
-
-            <SettingsSection title={t("settings.account.signInSecurity")}>
-                {user?.authProviderType === "internal" && <SettingsRow title={t("settings.account.changePassword")}
-                    description={t("settings.account.changePasswordDescription")}>
-                    <Button type="secondary" text={t("settings.account.changePasswordButton")} onClick={() => setPasswordChangeOpen(true)} />
+        <SettingsSection>
+            {open === "name" ? <NameForm user={user} onClose={close} onSaved={() => { close(); login(); }} />
+                : <SettingsRow title={text("name")} description={[user.firstName, user.lastName].filter(Boolean).join(" ") || text("noName", { username: user.username })}>
+                    <Button type="secondary" text={text("change")} aria-label={text("changeName")} onClick={() => setOpen("name")} />
                 </SettingsRow>}
-                <SettingsRow title={<>{t("settings.account.twoFactor")} <span className={`settings-status ${user?.totpEnabled ? "positive" : ""}`}>
-                    {t(user?.totpEnabled ? "settings.account.twoFactorActive" : "settings.account.twoFactorInactive")}</span></>}
-                    description={t("settings.account.twoFactorDescription")}>
-                    {user?.totpEnabled
-                        ? <Button type="secondary" text={t("settings.account.disable2FA")} onClick={disable2FA} />
-                        : <Button text={t("settings.account.enable2FA")} onClick={() => setTwoFactorOpen(true)} />}
-                </SettingsRow>
-            </SettingsSection>
+            {user.authProviderType === "internal" && <SettingsRow title={text("password")} description={text("passwordHint")}>
+                <Button type="secondary" text={text("change")} aria-label={t("settings.passwordChange.title")} onClick={() => setOpen("password")} />
+            </SettingsRow>}
+            <SettingsRow title={text("twoFactor")} description={text(user.totpEnabled ? "twoFactorOn" : "twoFactorOff")}>
+                <Button type="secondary" text={text(user.totpEnabled ? "turnOff" : "turnOn")} aria-label={text(user.totpEnabled ? "twoFactorTurnOff" : "twoFactorTurnOn")}
+                    onClick={() => setOpen(user.totpEnabled ? "twoFactorOff" : "twoFactor")} />
+            </SettingsRow>
+        </SettingsSection>
 
-            <SettingsSection title={t("settings.account.passkeys.sectionTitle")} description={t("settings.account.passkeys.sectionDescription")}
-                actions={<Button type="secondary" text={t("settings.account.passkeys.addButton")} icon={mdiPlus} onClick={() => setAddPasskeyOpen(true)} />}>
-                {passkeys.length === 0 ? <p className="settings-empty">{t("settings.account.passkeys.noPasskeys")}</p>
-                    : passkeys.map(passkey => <SettingsListItem key={passkey.id} icon={mdiKeyVariant}
-                        title={editingPasskeyId === passkey.id
-                            ? <input type="text" value={editingPasskeyName} autoFocus className="passkey-name-input"
-                                aria-label={t("settings.account.passkeys.rename")}
-                                onChange={event => setEditingPasskeyName(event.target.value)} onBlur={savePasskeyName}
-                                onKeyDown={event => {
-                                    if (event.key === "Enter") savePasskeyName();
-                                    if (event.key === "Escape") setEditingPasskeyId(null);
-                                }} />
-                            : passkey.name}
-                        meta={t("settings.account.passkeys.createdAt", {
-                            date: formatDay(passkey.createdAt), interpolation: { escapeValue: false },
-                        })}
-                        actions={<>
-                            <Button icon={mdiPencil} title={t("settings.account.passkeys.rename")} aria-label={t("settings.account.passkeys.rename")}
-                                onClick={() => { setEditingPasskeyId(passkey.id); setEditingPasskeyName(passkey.name); }} />
-                            <Button icon={mdiTrashCan} title={t("settings.account.passkeys.delete")} aria-label={t("settings.account.passkeys.delete")}
-                                onClick={() => setPasskeyToDelete(passkey)} />
-                        </>} />)}
-            </SettingsSection>
-        </div>
-    );
+        <SettingsSection title={text("passkeys.sectionTitle")} description={text("passkeys.sectionDescription")}
+            actions={<Button type="secondary" text={text("passkeys.addButton")} icon={mdiPlus} onClick={() => setOpen("passkey")} />}>
+            {passkeysFailed ? <LoadFailed text={text("passkeys.loadFailed")} onRetry={loadPasskeys} />
+                : passkeys?.length === 0 ? <ListEmpty title={text("passkeys.empty")} />
+                    : passkeys?.map(passkey => <SettingsListItem key={passkey.id} icon={mdiKeyVariant} title={passkeyName(passkey)}
+                        meta={text("passkeys.addedAt", { date: formatDay(passkey.createdAt) })}
+                        actions={<RowMenu name={passkey.name} items={[
+                            { label: t("common.actions.rename"), icon: mdiPencilOutline, onClick: () => setEditingPasskey({ id: passkey.id, name: passkey.name }) },
+                            { label: t("common.actions.delete"), icon: mdiDeleteOutline, danger: true, onClick: () => setPasskeyToDelete(passkey) },
+                        ]} />} />)}
+        </SettingsSection>
+    </div>;
 };

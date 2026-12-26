@@ -1,8 +1,9 @@
 import { useRef, useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import Icon from "@mdi/react";
-import { mdiClose, mdiViewSplitVertical, mdiChevronLeft, mdiChevronRight, mdiSleep, mdiOpenInNew, mdiShareVariant, mdiLinkVariant, mdiPencil, mdiEye, mdiCloseCircle, mdiContentDuplicate, mdiFolderOpen, mdiClockOutline } from "@mdi/js";
+import { mdiClose, mdiViewSplitVertical, mdiChevronLeft, mdiChevronRight, mdiPause, mdiOpenInNew, mdiShareVariant, mdiLinkVariant, mdiPencil, mdiEye, mdiCloseCircle, mdiContentDuplicate, mdiFolderOpen, mdiClockOutline } from "@mdi/js";
 import { useDrag, useDrop } from "react-dnd";
+import Button from "@/common/components/Button";
 import TerminalActionsMenu from "../TerminalActionsMenu";
 import { ContextMenu, ContextMenuItem, ContextMenuSeparator, useContextMenu } from "@/common/components/ContextMenu";
 import { postRequest, deleteRequest, patchRequest } from "@/common/utils/RequestUtil";
@@ -135,9 +136,9 @@ const DraggableTab = ({
                     )}
                     <Icon path={getIconPath(server.icon)} className="progress-icon" />
                 </div>
-                <h2>{server?.name} {session.type === "sftp" ? " (SFTP)" : ""}</h2>
+                <h2>{session.type === "sftp" ? `${server?.name} · ${t("servers.contextMenu.fileManager")}` : server?.name}</h2>
                 <div className="tab-actions">
-                    <Icon path={mdiClose} className="close-btn" title={t("servers.tabs.closeSession")} onClick={(e) => {
+                    <Button icon={mdiClose} title={t("servers.tabs.contextMenu.disconnect")} aria-label={t("servers.tabs.contextMenu.disconnect")} onClick={(e) => {
                         e.stopPropagation();
                         closeSession(session.id);
                     }} />
@@ -180,24 +181,24 @@ const DraggableTab = ({
                 )}
                 <ContextMenuItem
                     icon={mdiContentDuplicate}
-                    label={t("servers.tabs.contextMenu.duplicate")}
+                    label={t("servers.contextMenu.duplicate")}
                     onClick={() => duplicateSession(session.id)}
                 />
                 {canOpenFileManager && (
                     <ContextMenuItem
                         icon={mdiFolderOpen}
-                        label={t("servers.tabs.contextMenu.openFileManager")}
+                        label={t("servers.contextMenu.fileManager")}
                         onClick={() => onOpenFileManager?.(session.id)}
                     />
                 )}
                 <ContextMenuItem
-                    icon={mdiSleep}
-                    label={t("servers.tabs.contextMenu.hibernateSession")}
+                    icon={mdiPause}
+                    label={t("servers.tabs.contextMenu.pause")}
                     onClick={() => hibernateSession(session.id)}
                 />
                 <ContextMenuItem
                     icon={mdiClose}
-                    label={t("servers.tabs.contextMenu.closeSession")}
+                    label={t("servers.tabs.contextMenu.disconnect")}
                     onClick={() => closeSession(session.id)}
                     danger
                 />
@@ -333,9 +334,9 @@ export const ServerTabs = ({
                     onFullscreenToggle={onFullscreenToggle}
                     activeSession={activeSession}
                 />
-                <Icon path={mdiViewSplitVertical} className={`layout-btn ${layoutMode !== "single" ? "active" : ""}`}
+                <Button icon={mdiViewSplitVertical} className="split-view" aria-pressed={layoutMode !== "single"}
                     title={t(layoutMode === "single" ? "servers.tabs.splitView.enable" : "servers.tabs.splitView.disable")}
-                    onClick={onToggleSplit} />
+                    aria-label={t("servers.tabs.splitView.enable")} onClick={onToggleSplit} />
             </div>
             <div className="tabs-container">
                 {showLeftArrow && (

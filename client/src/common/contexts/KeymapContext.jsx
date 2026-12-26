@@ -7,6 +7,7 @@ export const KeymapProvider = ({ children }) => {
     const { user } = useContext(UserContext);
     const [keymaps, setKeymaps] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
     const [parsedKeybinds, setParsedKeybinds] = useState({});
     const [prevUser, setPrevUser] = useState(user);
 
@@ -24,8 +25,12 @@ export const KeymapProvider = ({ children }) => {
                 if (keymap.enabled) parsed[keymap.action] = parseKeybind(keymap.key);
             });
             setParsedKeybinds(parsed);
+            setFailed(false);
         })
-        .catch(error => console.error("Failed to load keymaps:", error))
+        .catch((error) => {
+            console.error("Failed to load keymaps:", error);
+            setFailed(true);
+        })
         .finally(() => setLoading(false)), []);
 
     const loadKeymaps = async () => {
@@ -88,6 +93,8 @@ export const KeymapProvider = ({ children }) => {
         <KeymapContext.Provider value={{
             keymaps,
             loading,
+            failed,
+            loadKeymaps,
             updateKeymap,
             resetKeymap,
             resetAllKeymaps,

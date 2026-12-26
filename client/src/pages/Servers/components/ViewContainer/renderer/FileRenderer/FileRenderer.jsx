@@ -13,9 +13,6 @@ import { postDownload, sftpUrl, triggerDownload } from "@/common/utils/RequestUt
 import { UserContext, usePreferences, useToast } from "@/common/contexts";
 import { OPERATIONS, MAX_EDIT_SIZE, isPreviewable } from "./components/FileList/utils/fileUtils";
 
-// i18next escapes "/" in interpolations, paths must show literally
-const i18nUnescapedInterpolation = { interpolation: { escapeValue: false } };
-
 const readAllDirectoryEntries = (reader) => new Promise((resolve, reject) => {
     const out = [];
     const readBatch = () => {
@@ -110,8 +107,8 @@ export const FileRenderer = ({ session, disconnectFromServer, setOpenFileEditors
             listFiles();
             const first = failed[0];
             if (cancelled) sendToast("Info", t("servers.fileManager.toast.uploadCancelled", { uploaded, total }));
-            else if (stopped) sendToast("Error", t("servers.fileManager.toast.uploadStopped", { uploaded, total, message: first.message, ...i18nUnescapedInterpolation }));
-            else if (first) sendToast("Error", t("servers.fileManager.toast.uploadPartly", { uploaded, failed: failed.length, name: first.name, message: first.message, ...i18nUnescapedInterpolation }));
+            else if (stopped) sendToast("Error", t("servers.fileManager.toast.uploadStopped", { uploaded, total, message: first.message }));
+            else if (first) sendToast("Error", t("servers.fileManager.toast.uploadPartly", { uploaded, failed: failed.length, name: first.name, message: first.message }));
             else sendToast("Success", t("servers.fileManager.toast.uploadDone", { count: uploaded }));
         },
     });
@@ -145,7 +142,7 @@ export const FileRenderer = ({ session, disconnectFromServer, setOpenFileEditors
                         lastSuccessfulDirectoryRef.current = directory;
                         pendingNavigationRef.current = null;
                     } else {
-                        setError(t("servers.fileManager.states.loadFailed"));
+                        setError(t("servers.fileManager.toast.error"));
                         setItems([]);
                     }
                     setLoading(false);
@@ -162,6 +159,7 @@ export const FileRenderer = ({ session, disconnectFromServer, setOpenFileEditors
                     break;
                 case OPERATIONS.ERROR:
                     showError(payload, t("servers.fileManager.toast.error"));
+                    propertiesHandlerRef.current?.({ operation });
                     if (payload?.operation === OPERATIONS.RESOLVE_PATH) pathCallbacks.current.shift();
                     if (pendingNavigationRef.current?.to === directory) {
                         const pending = pendingNavigationRef.current;
@@ -169,6 +167,8 @@ export const FileRenderer = ({ session, disconnectFromServer, setOpenFileEditors
                         setHistory(pending.history);
                         setHistoryIndex(pending.historyIndex);
                         pendingNavigationRef.current = null;
+                    } else if (payload?.operation === OPERATIONS.LIST_FILES) {
+                        setError(payload.message);
                     }
                     setLoading(false);
                     break;
@@ -280,7 +280,7 @@ export const FileRenderer = ({ session, disconnectFromServer, setOpenFileEditors
             setDragging(false);
             collectDroppedItems(e.dataTransfer).then(dropped => uploads.enqueue(directory, dropped), (err) => {
                 console.error("Drop handling error:", err);
-                sendToast("Error", t("servers.fileManager.toast.uploadFailed", { message: err.message || String(err), ...i18nUnescapedInterpolation }));
+                sendToast("Error", t("servers.fileManager.toast.uploadFailed", { message: err.message || String(err) }));
             });
         }
     };

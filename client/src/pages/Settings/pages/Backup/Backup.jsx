@@ -1,262 +1,169 @@
 import "./styles.sass";
-import { useEffect, useState, useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getRequest, patchRequest, postRequest, deleteRequest, downloadFile } from "@/common/utils/RequestUtil.js";
-import { formatBytes, formatDate } from "@/common/utils/formatUtils.js";
-import Button from "@/common/components/Button";
-import SelectBox from "@/common/components/SelectBox";
-import Checkbox from "@/common/components/Checkbox";
-import ActionConfirmDialog from "@/common/components/ActionConfirmDialog";
-import { SettingsSection, SettingsRow } from "@/pages/Settings/components/SettingsLayout.jsx";
 import Icon from "@mdi/react";
-import {
-    mdiPlus, mdiHarddisk, mdiLanConnect, mdiCloud, mdiPencil, mdiTrashCan, mdiCloudUpload, mdiLoading, mdiRestore, mdiDownload,
-    mdiFolderOpen, mdiChevronRight,
-} from "@mdi/js";
+import { mdiChevronRight, mdiCloudOutline, mdiDeleteOutline, mdiDownload, mdiFolderOpenOutline, mdiHarddisk, mdiLanConnect, mdiPencilOutline, mdiPlus } from "@mdi/js";
+import ActionConfirmDialog from "@/common/components/ActionConfirmDialog";
+import Button from "@/common/components/Button";
+import Checkbox from "@/common/components/Checkbox";
+import ListEmpty from "@/common/components/ListEmpty";
+import LoadFailed from "@/common/components/LoadFailed";
+import RowMenu from "@/common/components/RowMenu";
+import SaveBar from "@/common/components/SaveBar";
+import SelectBox from "@/common/components/SelectBox";
+import { useSettingsForm } from "@/common/hooks/useSettingsForm.js";
+import { getRequest, postRequest, deleteRequest, downloadFile } from "@/common/utils/RequestUtil.js";
+import { formatBytes, formatDate } from "@/common/utils/formatUtils.js";
+import { SettingsSection, SettingsRow } from "@/pages/Settings/components/SettingsLayout.jsx";
+import { useToast } from "@/common/contexts";
 import BackupTargetDialog from "./components/BackupTargetDialog";
 import FileBrowserDialog from "./components/FileBrowserDialog";
-import { useToast } from "@/common/contexts";
 
-const PROVIDER_ICONS = { smb: mdiLanConnect, webdav: mdiCloud };
-
+const PROVIDER_ICONS = { local: mdiHarddisk, smb: mdiLanConnect, webdav: mdiCloudOutline };
+const SCHEDULES = [[0, "off"], [1, "hourly"], [6, "every6h"], [12, "every12h"], [24, "daily"], [168, "weekly"]];
+const RETENTION = [1, 3, 5, 10, 20, 50];
+const INCLUDES = [["includeDatabase", "database"], ["includeRecordings", "recordings"], ["includeLogs", "logs"]];
 export const Backup = () => {
     const { t } = useTranslation();
-    const { sendToast } = useToast();
-    const [saving, setSaving] = useState(false);
-    const [settings, setSettings] = useState({ scheduleInterval: 0, retention: 5, includeDatabase: true, includeRecordings: true, includeLogs: false, providers: [] });
-    const [storage, setStorage] = useState({ database: 0, recordings: 0, logs: 0 });
-    const [providerDialogOpen, setProviderDialogOpen] = useState(false);
-    const [editProvider, setEditProvider] = useState(null);
-    const [expandedProviderId, setExpandedProviderId] = useState(null);
-    const [backupsByProvider, setBackupsByProvider] = useState({});
-    const [loadingBackups, setLoadingBackups] = useState({});
-    const [deleteDialog, setDeleteDialog] = useState({ open: false, provider: null });
-    const [restoreDialog, setRestoreDialog] = useState({ open: false, provider: null, backup: null });
-    const [creatingBackup, setCreatingBackup] = useState({});
-    const [restoring, setRestoring] = useState(null);
-    const [fileBrowser, setFileBrowser] = useState({ open: false, type: null });
+    const { sendToast, showError } = useToast();
+    const text = (key, values) => t(`settings.backup.${key}`, values);
+    const form = useSettingsForm("backup/settings", {
+        fields: ["scheduleInterval", "retention", ...INCLUDES.map(([field]) => field)], saved: text("saved"), saveFailed: text("errors.saveFailed"),
+    });
+    const [storage, setStorage] = useState(null);
+    const [storageFailed, setStorageFailed] = useState(false);
+    const [targetDialog, setTargetDialog] = useState({ open: false, provider: null });
+    const [expandedId, setExpandedId] = useState(null);
+    // archives of each opened location, null when they could not be read
+    const [archives, setArchives] = useState({});
+    const [running, setRunning] = useState({});
+    const [fileBrowser, setFileBrowser] = useState({ open: false, type: "recordings" });
+    const [pendingDelete, setPendingDelete] = useState(null);
+    const [pendingRestore, setPendingRestore] = useState(null);
 
-    const scheduleOptions = [
-        { value: 0, label: t("settings.backup.schedule.disabled") },
-        { value: 1, label: t("settings.backup.schedule.hourly") },
-        { value: 6, label: t("settings.backup.schedule.every6h") },
-        { value: 12, label: t("settings.backup.schedule.every12h") },
-        { value: 24, label: t("settings.backup.schedule.daily") },
-        { value: 168, label: t("settings.backup.schedule.weekly") },
-    ];
+    const loadStorage = useCallback(() => getRequest("backup/storage").then(loaded => { setStorage(loaded); setStorageFailed(false); }).catch(() => setStorageFailed(true)), []);
+    useEffect(() => { loadStorage(); }, [loadStorage]);
 
-    const retentionOptions = [1, 3, 5, 10, 20, 50].map(n => ({
-        value: n,
-        label: `${n} ${t("settings.backup.backups")}`,
-    }));
+    if (form.failed) return <LoadFailed text={text("errors.loadFailed")} onRetry={form.load} />;
+    if (!form.values) return <p className="settings-empty" role="status">{t("common.loading")}</p>;
 
-    const loadData = useCallback(() => Promise.all([
-        getRequest("backup/settings"),
-        getRequest("backup/storage"),
-    ]).then(([settingsData, storageData]) => {
-        setSettings(settingsData);
-        setStorage(storageData);
-    }).catch(() => {
-        sendToast("Error", t("settings.backup.errors.loadFailed"));
-    }), [sendToast, t]);
+    const { providers } = form.stored;
 
-    useEffect(() => { loadData(); }, [loadData]);
+    const loadArchives = provider => getRequest(`backup/providers/${provider.id}/backups`)
+        .then(loaded => setArchives(prev => ({ ...prev, [provider.id]: loaded })))
+        .catch(() => setArchives(prev => ({ ...prev, [provider.id]: null })));
 
-    const fetchBackups = async (providerId) => {
-        setLoadingBackups(prev => ({ ...prev, [providerId]: true }));
-        try {
-            const data = await getRequest(`backup/providers/${providerId}/backups`);
-            setBackupsByProvider(prev => ({ ...prev, [providerId]: data }));
-        } catch {
-            sendToast("Error", t("settings.backup.errors.loadBackupsFailed"));
-        } finally {
-            setLoadingBackups(prev => ({ ...prev, [providerId]: false }));
-        }
+    const toggleProvider = (provider) => {
+        setExpandedId(expandedId === provider.id ? null : provider.id);
+        if (expandedId !== provider.id && !archives[provider.id]) loadArchives(provider);
     };
 
-    const handleProviderClick = async (provider) => {
-        if (expandedProviderId === provider.id) {
-            setExpandedProviderId(null);
-        } else {
-            setExpandedProviderId(provider.id);
-            if (!backupsByProvider[provider.id]) {
-                await fetchBackups(provider.id);
-            }
-        }
+    const backUp = (provider) => {
+        setRunning(prev => ({ ...prev, [provider.id]: true }));
+        postRequest(`backup/providers/${provider.id}/backups`).then(() => {
+            sendToast("Success", text("backupCreated", { name: provider.name }));
+            return loadArchives(provider);
+        }).catch(error => showError(error, text("errors.backupFailed"))).finally(() => setRunning(prev => ({ ...prev, [provider.id]: false })));
     };
 
-    const handleInputChange = useCallback((field, value) => {
-        setSettings(prev => ({ ...prev, [field]: value }));
-    }, []);
+    const deleteProvider = () => deleteRequest(`backup/providers/${pendingDelete.id}`).then(() => {
+        sendToast("Success", text("providerDeleted", { name: pendingDelete.name }));
+        setExpandedId(null);
+        return form.load();
+    }).catch(error => showError(error, text("errors.deleteFailed")));
 
-    const saveSettings = async () => {
-        try {
-            setSaving(true);
-            const updateData = { ...settings };
-            delete updateData.providers;
-            const updated = await patchRequest("backup/settings", updateData);
-            setSettings(prev => ({ ...prev, ...updated }));
-            sendToast("Success", t("settings.backup.saveSuccess"));
-        } catch {
-            sendToast("Error", t("settings.backup.errors.saveFailed"));
-        } finally {
-            setSaving(false);
-        }
-    };
+    const restore = () => postRequest(`backup/providers/${pendingRestore.provider.id}/backups/${encodeURIComponent(pendingRestore.archive.name)}/restore`)
+        .then(() => sendToast("Success", text("restoreStarted"))).catch(error => showError(error, text("errors.restoreFailed")));
 
-    const openAddProvider = () => {
-        setEditProvider(null);
-        setProviderDialogOpen(true);
-    };
+    const storageRow = (key, action, icon, onClick) => <tr key={key}>
+        <th scope="row">{text(`storage.${key}`)}</th>
+        <td>{formatBytes(storage[key])}</td>
+        <td><Button icon={icon} title={text(`storage.${action}`, { name: text(`storage.${key}`) })} aria-label={text(`storage.${action}`, { name: text(`storage.${key}`) })} onClick={onClick} /></td>
+    </tr>;
 
-    const openEditProvider = (provider) => {
-        setEditProvider(provider);
-        setProviderDialogOpen(true);
-    };
-
-    const handleProviderSaved = () => {
-        setProviderDialogOpen(false);
-        loadData();
-    };
-
-    const handleDeleteProvider = async () => {
-        try {
-            await deleteRequest(`backup/providers/${deleteDialog.provider.id}`);
-            sendToast("Success", t("settings.backup.providerDeleted"));
-            setExpandedProviderId(null);
-            loadData();
-        } catch {
-            sendToast("Error", t("settings.backup.errors.deleteFailed"));
-        }
-        setDeleteDialog({ open: false, provider: null });
-    };
-
-    const createBackup = async (provider) => {
-        setCreatingBackup(prev => ({ ...prev, [provider.id]: true }));
-        try {
-            await postRequest(`backup/providers/${provider.id}/backups`);
-            sendToast("Success", t("settings.backup.backupCreated"));
-            await fetchBackups(provider.id);
-        } catch {
-            sendToast("Error", t("settings.backup.errors.backupFailed"));
-        } finally {
-            setCreatingBackup(prev => ({ ...prev, [provider.id]: false }));
-        }
-    };
-
-    const handleRestore = async () => {
-        const { provider, backup } = restoreDialog;
-        setRestoreDialog({ open: false, provider: null, backup: null });
-        setRestoring(backup.name);
-        try {
-            await postRequest(`backup/providers/${provider.id}/backups/${encodeURIComponent(backup.name)}/restore`);
-            sendToast("Success", t("settings.backup.restoreStarted"));
-        } catch {
-            sendToast("Error", t("settings.backup.errors.restoreFailed"));
-            setRestoring(null);
-        }
-    };
-
-    const storageRows = [
-        ["database", t("settings.backup.storage.database"), mdiDownload, t("common.actions.download"), () => downloadFile("backup/export/database")],
-        ["recordings", t("settings.backup.storage.recordings"), mdiFolderOpen, t("settings.backup.storage.browse"), () => setFileBrowser({ open: true, type: "recordings" })],
-        ["logs", t("settings.backup.storage.logs"), mdiFolderOpen, t("settings.backup.storage.browse"), () => setFileBrowser({ open: true, type: "logs" })],
-    ];
-
-    const includeOptions = [
-        ["includeDatabase", t("settings.backup.includes.database")],
-        ["includeRecordings", t("settings.backup.includes.recordings")],
-        ["includeLogs", t("settings.backup.includes.logs")],
-    ];
-
-    const iconButton = (icon, label, onClick, busy) => <Button icon={busy ? mdiLoading : icon} busy={busy}
-        title={label} aria-label={label} onClick={onClick} />;
-
-    const renderBackups = (provider) => {
-        const backups = backupsByProvider[provider.id];
-        if (loadingBackups[provider.id]) return <p className="settings-empty" role="status">{t("settings.backup.loadingBackups")}</p>;
-        if (!backups?.length) return <p className="settings-empty">{t("settings.backup.noBackups")}</p>;
-        return <ul>{backups.map(backup => <li key={backup.name}>
+    const renderArchives = (provider) => {
+        const list = archives[provider.id];
+        if (list === null) return <LoadFailed text={text("errors.loadBackupsFailed")} onRetry={() => loadArchives(provider)} />;
+        if (!list) return <p className="settings-empty" role="status">{t("common.loading")}</p>;
+        if (!list.length) return <p className="settings-empty">{text("noBackups")}</p>;
+        return <ul>{list.map(archive => <li key={archive.name}>
             <div>
-                <strong>{backup.name}</strong>
-                <span>{formatBytes(backup.size)} · {formatDate(backup.created)}</span>
+                <strong>{formatDate(archive.created)}</strong>
+                <span>{archive.name} · {formatBytes(archive.size)}</span>
             </div>
-            {iconButton(mdiRestore, t("common.actions.restore"), () => setRestoreDialog({ open: true, provider, backup }), restoring === backup.name)}
+            <Button type="secondary" text={t("common.actions.restore")} onClick={() => setPendingRestore({ provider, archive })} />
         </li>)}</ul>;
     };
 
-    return (
-        <>
-            <SettingsSection title={t("settings.backup.storage.title")} description={t("settings.backup.storage.description")}>
-                <table className="backup-usage">
+    return <>
+        <SettingsSection title={text("storage.title")}>
+            {storageFailed ? <LoadFailed text={text("errors.loadStorageFailed")} onRetry={loadStorage} />
+                : storage && <table className="backup-usage">
                     <tbody>
-                        {storageRows.map(([key, label, icon, actionLabel, onClick]) => <tr key={key}>
-                            <th scope="row">{label}</th>
-                            <td>{formatBytes(storage[key])}</td>
-                            <td>{iconButton(icon, actionLabel, onClick)}</td>
-                        </tr>)}
+                        {storageRow("database", "download", mdiDownload, () => downloadFile("backup/export/database"))}
+                        {["recordings", "logs"].map(type => storageRow(type, "browse", mdiFolderOpenOutline, () => setFileBrowser({ open: true, type })))}
                     </tbody>
                     <tfoot>
                         <tr>
-                            <th scope="row">{t("settings.backup.storage.total")}</th>
+                            <th scope="row">{text("storage.total")}</th>
                             <td>{formatBytes(storage.database + storage.recordings + storage.logs)}</td>
                             <td />
                         </tr>
                     </tfoot>
-                </table>
-            </SettingsSection>
+                </table>}
+        </SettingsSection>
 
-            <SettingsSection title={t("settings.backup.backupsSection.title")} description={t("settings.backup.backupsSection.description")}
-                actions={<Button text={t("settings.backup.saveSettings")} onClick={saveSettings} disabled={saving} />}>
-                <SettingsRow title={t("settings.backup.schedule.title")}>
-                    <SelectBox options={scheduleOptions} selected={settings.scheduleInterval} setSelected={(v) => handleInputChange("scheduleInterval", v)} />
-                </SettingsRow>
-                <SettingsRow title={t("settings.backup.retention.title")}>
-                    <SelectBox options={retentionOptions} selected={settings.retention} setSelected={(v) => handleInputChange("retention", v)} />
-                </SettingsRow>
-                <SettingsRow title={t("settings.backup.includes.title")}>
-                    <div className="backup-includes" role="group" aria-label={t("settings.backup.includes.title")}>
-                        {includeOptions.map(([field, label]) => <div className="backup-include" key={field}>
-                            <Checkbox id={`backup-include-${field}`} checked={settings[field]} onChange={checked => handleInputChange(field, checked)} />
-                            <label htmlFor={`backup-include-${field}`}>{label}</label>
-                        </div>)}
-                    </div>
-                </SettingsRow>
-            </SettingsSection>
+        <SettingsSection title={text("schedule.title")}>
+            <SettingsRow title={text("schedule.interval")} htmlFor="backup-schedule">
+                <SelectBox id="backup-schedule" options={SCHEDULES.map(([value, key]) => ({ value, label: text(`schedule.${key}`) }))}
+                    selected={form.values.scheduleInterval} setSelected={value => form.set("scheduleInterval", value)} />
+            </SettingsRow>
+            <SettingsRow title={text("retention.title")} description={text("retention.description")} htmlFor="backup-retention">
+                <SelectBox id="backup-retention" options={RETENTION.map(count => ({ value: count, label: text("retention.backups", { count }) }))}
+                    selected={form.values.retention} setSelected={value => form.set("retention", value)} />
+            </SettingsRow>
+            <SettingsRow title={text("includes")}>
+                <div className="backup-includes" role="group" aria-label={text("includes")}>
+                    {INCLUDES.map(([field, key]) => <Checkbox key={field} id={`backup-${field}`} label={text(`storage.${key}`)}
+                        checked={form.values[field]} onChange={checked => form.set(field, checked)} />)}
+                </div>
+            </SettingsRow>
+            <SaveBar form={form} />
+        </SettingsSection>
 
-            <SettingsSection title={t("settings.backup.providers")}
-                actions={<Button type="secondary" text={t("settings.backup.addProvider")} icon={mdiPlus} onClick={openAddProvider} />}>
-                {settings.providers.length === 0 ? <p className="settings-empty">{t("settings.backup.noProvidersDescription")}</p>
-                    : <ul className="backup-providers">{settings.providers.map(provider => {
-                        const expanded = expandedProviderId === provider.id;
-                        const location = provider.path || provider.share || provider.url;
-                        return <li key={provider.id}>
-                            <div className="backup-provider">
-                                <button type="button" className="backup-provider-toggle" aria-expanded={expanded} onClick={() => handleProviderClick(provider)}>
-                                    <Icon path={mdiChevronRight} className="backup-chevron" />
-                                    <Icon path={PROVIDER_ICONS[provider.type] || mdiHarddisk} />
-                                    <span>
-                                        <strong>{provider.name}</strong>
-                                        <span>{t(`settings.backup.providerTypes.${provider.type}`)}{location && ` · ${location}`}</span>
-                                    </span>
-                                </button>
-                                {iconButton(mdiCloudUpload, t("settings.backup.createBackup"), () => createBackup(provider), creatingBackup[provider.id])}
-                                {iconButton(mdiPencil, t("settings.backup.editProvider"), () => openEditProvider(provider))}
-                                {iconButton(mdiTrashCan, t("settings.backup.deleteProvider"), () => setDeleteDialog({ open: true, provider }))}
-                            </div>
-                            {expanded && <div className="backup-archives" role="region" aria-label={t("settings.backup.backupList", { name: provider.name })}>
-                                {renderBackups(provider)}
-                            </div>}
-                        </li>;
-                    })}</ul>}
-            </SettingsSection>
+        <SettingsSection title={text("providers")}
+            actions={<Button type="secondary" text={text("addProvider")} icon={mdiPlus} onClick={() => setTargetDialog({ open: true, provider: null })} />}>
+            {providers.length === 0 ? <ListEmpty title={text("noProviders")} text={text("noProvidersHint")} />
+                : <ul className="backup-providers">{providers.map(provider => {
+                    const expanded = expandedId === provider.id;
+                    const location = provider.path || provider.share || provider.url;
+                    return <li key={provider.id}>
+                        <div className="backup-provider">
+                            <button type="button" className="backup-provider-toggle" aria-expanded={expanded} onClick={() => toggleProvider(provider)}>
+                                <Icon path={mdiChevronRight} className="backup-chevron" />
+                                <Icon path={PROVIDER_ICONS[provider.type] || mdiHarddisk} />
+                                <span>
+                                    <strong>{provider.name}</strong>
+                                    <span>{text(`providerTypes.${provider.type}`)}{location && ` · ${location}`}</span>
+                                </span>
+                            </button>
+                            <Button type="secondary" text={text("backUpNow")} busy={running[provider.id]} onClick={() => backUp(provider)} />
+                            <RowMenu name={provider.name} items={[
+                                { label: t("common.actions.edit"), icon: mdiPencilOutline, onClick: () => setTargetDialog({ open: true, provider }) },
+                                { label: t("common.actions.delete"), icon: mdiDeleteOutline, danger: true, onClick: () => setPendingDelete(provider) },
+                            ]} />
+                        </div>
+                        {expanded && <div className="backup-archives" role="region" aria-label={text("backupList", { name: provider.name })}>{renderArchives(provider)}</div>}
+                    </li>;
+                })}</ul>}
+        </SettingsSection>
 
-            <BackupTargetDialog open={providerDialogOpen} onClose={() => setProviderDialogOpen(false)} provider={editProvider} onSaved={handleProviderSaved} />
-            <FileBrowserDialog open={fileBrowser.open} onClose={() => setFileBrowser({ open: false, type: null })} type={fileBrowser.type} onFilesChanged={loadData} />
-            <ActionConfirmDialog open={deleteDialog.open} setOpen={(open) => setDeleteDialog(prev => ({ ...prev, open }))} onConfirm={handleDeleteProvider} text={t("settings.backup.deleteProviderConfirm", { name: deleteDialog.provider?.name })} />
-            <ActionConfirmDialog open={restoreDialog.open} setOpen={(open) => setRestoreDialog(prev => ({ ...prev, open }))} onConfirm={handleRestore} text={t("settings.backup.restoreConfirm", { name: restoreDialog.backup?.name })} />
-        </>
-    );
+        <BackupTargetDialog open={targetDialog.open} provider={targetDialog.provider} onClose={() => setTargetDialog(prev => ({ ...prev, open: false }))}
+            onSaved={() => { setTargetDialog(prev => ({ ...prev, open: false })); form.load(); }} />
+        <FileBrowserDialog open={fileBrowser.open} type={fileBrowser.type} onClose={() => setFileBrowser(prev => ({ ...prev, open: false }))} onFilesChanged={loadStorage} />
+        <ActionConfirmDialog open={pendingDelete !== null} setOpen={open => !open && setPendingDelete(null)} onConfirm={deleteProvider} danger
+            title={t("common.deleteName", { name: pendingDelete?.name })} text={text("deleteProviderConfirm")} action={text("deleteProvider")} />
+        <ActionConfirmDialog open={pendingRestore !== null} setOpen={open => !open && setPendingRestore(null)} onConfirm={restore} danger
+            title={text("restoreTitle", { date: pendingRestore && formatDate(pendingRestore.archive.created) })} text={text("restoreConfirm")} action={text("restoreAction")} />
+    </>;
 };
-
-export default Backup;

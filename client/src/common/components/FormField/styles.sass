@@ -1,0 +1,29 @@
+.form-field
+  display: flex
+  flex-direction: column
+  gap: 6px
+  min-width: 0
+
+  > label
+    font-size: 13px
+    font-weight: 500
+    color: var(--text)
+
+  .form-hint
+    margin: 0
+    font-size: 12px
+    line-height: 1.5
+    color: var(--subtext)
+
+// two fields side by side, "port" for an address with a short second field
+.form-columns
+  display: grid
+  grid-template-columns: repeat(2, minmax(0, 1fr))
+  gap: 16px
+
+  &.port
+    grid-template-columns: minmax(0, 1fr) 96px
+
+  @media (max-width: 480px)
+    &:not(.port)
+      grid-template-columns: minmax(0, 1fr)

@@ -22,8 +22,8 @@ export const Popout = () => {
     useEffect(() => {
         if (!sessionId || !user) return;
         getRequest(`/connections/${sessionId}`)
-            .then(data => { setSession(data); if (data.server?.name) document.title = `${data.server.name} - INFRA-W`; })
-            .catch(requestError => setError(requestError.message))
+            .then(data => { setSession(data); if (data.server?.name) document.title = `${data.server.name} – INFRA-W`; })
+            .catch(setError)
             .finally(() => setLoading(false));
     }, [sessionId, user]);
 
@@ -42,8 +42,9 @@ export const Popout = () => {
 
     if (loading) return <Loading />;
     if (!session) return (
-        <StandaloneMessage icon={mdiAlertCircle} title={t("common.errorPage.errorTitle")} text={error || t("common.errorPage.errorText")}>
-            <Button text={t("common.close")} onClick={() => window.close()} />
+        <StandaloneMessage icon={mdiAlertCircle} title={t(error?.status === 404 ? "share.sessionEnded.title" : "common.errorPage.errorTitle")}
+            text={error?.status === 404 ? t("servers.messages.sessionGone") : error?.message || t("common.errorPage.errorText")}>
+            <Button text={t("common.actions.close")} onClick={() => window.close()} />
         </StandaloneMessage>
     );
 

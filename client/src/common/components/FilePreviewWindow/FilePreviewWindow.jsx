@@ -45,7 +45,7 @@ export const FilePreviewWindow = ({ file, session, onClose, zIndex, cascade, onA
     return (
         <FloatingWindow className="file-preview-window" icon={PREVIEW_ICONS[fileType] || mdiFileOutline} title={fileName}
             zIndex={zIndex} cascade={cascade} onActivate={onActivate} onClose={onClose}
-            actions={<Button icon={mdiFileDownload} onClick={downloadFile} title={t("common.download")} aria-label={t("common.download")} />}>
+            actions={<Button icon={mdiFileDownload} onClick={downloadFile} title={t("common.actions.download")} aria-label={t("common.actions.download")} />}>
             {fileType === "image" ? <ImagePreview src={fileUrl} alt={fileName} />
                 : <div className={`preview-content ${fileType}-preview`}>{renderPreview()}</div>}
         </FloatingWindow>

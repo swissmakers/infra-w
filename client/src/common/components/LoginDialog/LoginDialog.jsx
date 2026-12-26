@@ -2,6 +2,7 @@ import { DialogProvider } from "@/common/components/Dialog";
 import InfraWLogo from "@/common/components/InfraWLogo";
 import "./styles.sass";
 import Button from "@/common/components/Button";
+import FormField from "@/common/components/FormField";
 import Input from "@/common/components/IconInput";
 import { mdiAccountCircleOutline, mdiKeyOutline, mdiFingerprint } from "@mdi/js";
 import { useContext, useEffect, useEffectEvent, useState } from "react";
@@ -34,12 +35,7 @@ export const LoginDialog = ({ open }) => {
         return internalAuthEnabled;
     };
 
-    const handleOIDCLogin = async (event, providerId) => {
-        if (event) {
-            event.preventDefault();
-            event.stopPropagation();
-        }
-
+    const handleOIDCLogin = async (providerId) => {
         try {
             const response = await request("auth/oidc/login/" + providerId, "POST");
             if (response.url) {
@@ -61,7 +57,7 @@ export const LoginDialog = ({ open }) => {
 
             if (!firstTimeSetup && externalProviders.length === 1 && !internalAuthEnabled) {
                 setTimeout(() => {
-                    handleOIDCLogin(null, externalProviders[0].id);
+                    handleOIDCLogin(externalProviders[0].id);
                 }, 300);
             }
         })
@@ -104,17 +100,12 @@ export const LoginDialog = ({ open }) => {
             updateSessionToken(token);
         } catch (error) {
             if (error.code === 202) return setTotpRequired(true);
-            const messages = { 201: "invalidCredentials", 203: "invalidTwoFactor", 205: "accountLocked", 403: "internalAuthDisabled" };
-            sendToast("Error", messages[error.code] ? t(`common.errors.${messages[error.code]}`) : error.message || t('common.errors.generalError'));
+            const messages = { 201: "common.errors.invalidCredentials", 203: "common.errors.invalidTwoFactor", 205: "common.errors.accountLocked", 403: "common.errors.internalAuthDisabled" };
+            sendToast("Error", messages[error.code] ? t(messages[error.code]) : error.message || t('common.errors.generalError'));
         }
     };
 
-    const handlePasskeyLogin = async (event) => {
-        if (event) {
-            event.preventDefault();
-            event.stopPropagation();
-        }
-
+    const handlePasskeyLogin = async () => {
         setPasskeyLoading(true);
 
         try {
@@ -129,102 +120,53 @@ export const LoginDialog = ({ open }) => {
         }
     };
 
+    const passwordForm = isInternalAuthEnabled();
+    const field = (id, label, value, setValue, props) => <FormField label={label} htmlFor={id}>
+        <Input id={id} required value={value} setValue={setValue} {...props} />
+    </FormField>;
+
     return (
         <DialogProvider disableClosing open={open}>
             <div className="login-dialog">
                 <div className="login-logo">
                     <InfraWLogo size={48} />
-                    <h1>{firstTimeSetup ? t('common.loginDialog.registrationTitle') : t('common.loginDialog.title')}</h1>
+                    <h1>{t(firstTimeSetup ? "common.loginDialog.registrationTitle" : "common.loginDialog.title")}</h1>
                 </div>
-                <p className="login-description">{t("workspace.loginSubtitle")}</p>
                 <form className="login-form" onSubmit={submit}>
-                    {firstTimeSetup ? (
-                        <div className="register-name-row">
-                            <div className="form-group">
-                                <label htmlFor="firstName">{t('common.labels.firstName')}</label>
-                                <Input type="text" id="firstName" required icon={mdiAccountCircleOutline}
-                                       placeholder={t('common.placeholders.firstName')} autoComplete="given-name"
-                                       value={firstName} setValue={setFirstName} />
-                            </div>
-                            <div className="form-group">
-                                <label htmlFor="lastName">{t('common.labels.lastName')}</label>
-                                <Input type="text" id="lastName" required icon={mdiAccountCircleOutline}
-                                       placeholder={t('common.placeholders.lastName')} autoComplete="family-name"
-                                       value={lastName} setValue={setLastName} />
-                            </div>
+                    {firstTimeSetup && <>
+                        <p>{t("common.loginDialog.registrationText")}</p>
+                        <div className="form-columns">
+                            {field("firstName", t("common.labels.firstName"), firstName, setFirstName, { autoComplete: "given-name" })}
+                            {field("lastName", t("common.labels.lastName"), lastName, setLastName, { autoComplete: "family-name" })}
                         </div>
-                    ) : null}
+                    </>}
 
-                    {(!totpRequired && isInternalAuthEnabled()) ? (
-                        <>
-                            <div className="form-group">
-                                <label htmlFor="username">{t('common.labels.username')}</label>
-                                <Input type="text" id="username" required icon={mdiAccountCircleOutline}
-                                       placeholder={t('common.placeholders.username')} autoComplete="username"
-                                       value={username} setValue={setUsername} />
-                            </div>
+                    {passwordForm && !totpRequired && <>
+                        {field("username", t("common.labels.username"), username, setUsername, { icon: mdiAccountCircleOutline, autoComplete: "username" })}
+                        <FormField label={t("common.labels.password")} htmlFor="password" hint={firstTimeSetup ? t("common.hints.password", { count: 12 }) : undefined}>
+                            <Input type="password" id="password" required icon={mdiKeyOutline} autoComplete={firstTimeSetup ? "new-password" : "current-password"}
+                                aria-describedby={firstTimeSetup ? "password-hint" : undefined} value={password} setValue={setPassword} />
+                        </FormField>
+                    </>}
 
-                            <div className="form-group">
-                                <label htmlFor="password">{t('common.labels.password')}</label>
-                                <Input type="password" id="password" required icon={mdiKeyOutline}
-                                       placeholder={t('common.placeholders.password')}
-                                       autoComplete={firstTimeSetup ? "new-password" : "current-password"}
-                                       aria-describedby={firstTimeSetup ? "password-hint" : undefined}
-                                       value={password} setValue={setPassword} />
-                                {firstTimeSetup && <p className="form-hint" id="password-hint">{t("common.hints.password", { count: 12 })}</p>}
-                            </div>
-                        </>
-                    ) : null}
+                    {totpRequired && <FormField label={t("common.labels.twoFactorCode")} htmlFor="code" hint={t("common.loginDialog.codeHint")}>
+                        <Input id="code" required inputMode="numeric" autoComplete="one-time-code" aria-describedby="code-hint" autoFocus value={code} setValue={setCode} />
+                    </FormField>}
 
-                    {totpRequired ? (
-                        <>
-                            <div className="form-group">
-                                <label htmlFor="code">{t('common.labels.twoFACode')}</label>
-                                <Input type="number" id="code" required icon={mdiKeyOutline}
-                                       placeholder={t('common.placeholders.code')} autoComplete="one-time-code"
-                                       value={code} setValue={setCode} />
-                            </div>
-                        </>
-                    ) : null}
+                    {passwordForm && <Button buttonType="submit" text={t(firstTimeSetup ? "common.actions.createAccount" : "common.actions.login")} />}
 
-                    {isInternalAuthEnabled() ? <Button buttonType="submit" text={firstTimeSetup ? t('common.actions.register') : t('common.actions.login')} /> : null}
-
-                    {(!firstTimeSetup && !totpRequired) ? (
-                        <div className="sso-options">
-                            {isInternalAuthEnabled() && (
-                                <div className="divider">
-                                    <span>{t('common.loginDialog.ssoOrContinueWith')}</span>
-                                </div>
-                            )}
-                            <div className="sso-buttons">
-                                <Button
-                                    type="secondary"
-                                    icon={mdiFingerprint}
-                                    text={passkeyLoading ? t('common.loginDialog.authenticating') : t('common.loginDialog.signInWithPasskey')}
-                                    onClick={handlePasskeyLogin}
-                                    disabled={passkeyLoading}
-                                    buttonType="button"
-                                />
-                                {providers.map(provider => (
-                                <Button
-                                    key={provider.id}
-                                    type="secondary"
-                                    icon={getProviderIcon(provider)}
-                                    text={provider.name}
-                                    onClick={(e) => handleOIDCLogin(e, provider.id)}
-                                    buttonType="button"
-                                />
-                                ))}
-                            </div>
+                    {!firstTimeSetup && !totpRequired && <>
+                        {passwordForm && <div className="login-divider">{t("common.loginDialog.or")}</div>}
+                        <div className="login-providers">
+                            <Button type="secondary" icon={mdiFingerprint} text={t("common.loginDialog.signInWithPasskey")} onClick={handlePasskeyLogin} busy={passkeyLoading} />
+                            {providers.map(provider => <Button key={provider.id} type="secondary" icon={getProviderIcon(provider)} text={provider.name}
+                                onClick={() => handleOIDCLogin(provider.id)} />)}
                         </div>
-                    ) : null}
-
-                    {(!firstTimeSetup && !isInternalAuthEnabled() && providers.length === 0) ? (
-                        <p>{t('common.loginDialog.noAuthMethodsAvailable')}</p>
-                    ) : null}
+                        {!passwordForm && providers.length === 0 && <p>{t("common.loginDialog.noAuthMethodsAvailable")}</p>}
+                    </>}
                 </form>
                 <p className="login-credit">
-                    {t('common.branding.by')}{' '}
+                    {t("common.branding.by")}{" "}
                     <a href="https://swissmakers.ch" target="_blank" rel="noopener noreferrer">Swissmakers GmbH</a>
                 </p>
             </div>

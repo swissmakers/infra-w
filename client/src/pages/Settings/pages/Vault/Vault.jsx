@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { mdiFingerprint, mdiFormTextboxPassword, mdiLockOpenVariantOutline, mdiLockOutline, mdiShieldLockOutline } from "@mdi/js";
 import Button from "@/common/components/Button";
 import ActionConfirmDialog from "@/common/components/ActionConfirmDialog";
+import ListEmpty from "@/common/components/ListEmpty";
 import VaultDialog from "@/common/components/VaultDialog";
 import { SettingsSection, SettingsListItem, SettingsRow } from "@/pages/Settings/components/SettingsLayout.jsx";
 import { deleteRequest, postRequest, putRequest } from "@/common/utils/RequestUtil.js";
@@ -63,7 +64,7 @@ export const Vault = () => {
                 actions={passkey.unlocks
                     ? <Button type="secondary" text={text("stopPasskey")} onClick={() => stopPasskey(passkey)} />
                     : <Button type="secondary" text={text("usePasskey")} disabled={state !== "unlocked"} onClick={() => enrolPasskey(passkey)} />} />)
-                : <p className="settings-empty">{text("noPasskeys")}</p>}
+                : <ListEmpty title={text("noPasskeys")} text={text("noPasskeysHint")} />}
         </SettingsSection>}
 
         {state !== "off" && <PassboltSection />}
@@ -73,13 +74,14 @@ export const Vault = () => {
                 <Button type="secondary" text={text("disable")} disabled={state !== "unlocked"} onClick={() => setPending("disable")} />
             </SettingsRow>
             <SettingsRow title={text("reset")} description={text("resetDescription")}>
-                <Button type="danger" text={text("reset")} onClick={() => setPending("reset")} />
+                <Button type="secondary" text={text("reset")} onClick={() => setPending("reset")} />
             </SettingsRow>
         </SettingsSection>}
 
         <VaultDialog open={pending === "setup" || pending === "change"} mode={pending === "change" ? "change" : "setup"}
             onClose={() => setPending(null)} onSubmit={savePassphrase} />
         <ActionConfirmDialog open={pending === "disable" || pending === "reset"} setOpen={open => !open && setPending(null)} onConfirm={remove}
-            text={pending && text(pending === "reset" ? "resetConfirm" : "disableConfirm")} />
+            danger={pending === "reset"} title={text(pending === "reset" ? "resetTitle" : "disableTitle")}
+            text={text(pending === "reset" ? "resetConfirm" : "disableConfirm")} action={text(pending === "reset" ? "reset" : "disable")} />
     </>;
 };

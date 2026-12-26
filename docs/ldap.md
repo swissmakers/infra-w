@@ -4,7 +4,7 @@ Sign in with accounts from FreeIPA, Microsoft Active Directory or another LDAP d
 
 ## How sign-in works
 
-1. INFRA-W binds with the configured service account (**Bind identity**).
+1. INFRA-W binds with the configured service account (**Read with account**).
 2. It searches the user below **Base DN** with the **User search filter**.
 3. It verifies the password by binding as the user found. Empty passwords and ambiguous matches are rejected.
 4. Name and email are updated from the directory attributes.
@@ -16,18 +16,18 @@ Accounts that already exist locally or through OIDC are not taken over by LDAP. 
 ## Add a provider
 
 1. Choose **Add LDAP**.
-2. Under **Start with a directory preset**, pick **FreeIPA** or **Microsoft Active Directory**, enter the directory domain (for example `corp.example.com`) and choose **Apply defaults**.
-3. Adjust the host and bind identity to your environment and enter the **Bind password**.
+2. Under **Start with a template**, pick **FreeIPA** or **Microsoft Active Directory**, enter the domain (for example `corp.example.com`) and choose **Fill in**.
+3. Adjust the server and the account to your environment and enter the **Password of this account**.
 4. Choose **Test connection**. The test uses the values in the form, so you can test before saving.
-5. Save with **Add provider**.
+5. Save with **Add LDAP**.
 
-The presets fill in suggestions, not discovered values:
+The templates fill in suggestions, not discovered values:
 
 | | FreeIPA | Active Directory |
 |---|---|---|
 | Host | `ipa.<domain>` | `dc01.<domain>` |
 | Port / TLS | 636, LDAPS | 636, LDAPS |
-| Bind identity | `uid=infra-w,cn=sysaccounts,cn=etc,<suffix>` | `infra-w@<domain>` |
+| Read with account | `uid=infra-w,cn=sysaccounts,cn=etc,<suffix>` | `infra-w@<domain>` |
 | Base DN | `cn=users,cn=accounts,<suffix>` | `<suffix>` |
 | Username attribute | `uid` | `sAMAccountName` |
 | User filter | active person with matching `uid` | active user with matching `sAMAccountName` or `userPrincipalName` |
@@ -35,28 +35,28 @@ The presets fill in suggestions, not discovered values:
 
 `<suffix>` is the domain written as `dc=` components. No password and no administrator group are filled in: create a dedicated read-only service account and set the admin groups yourself.
 
-## Enable the provider
+## Turn on the provider
 
-New providers are saved **disabled**. Enable a provider only after testing it with a normal user and an intended administrator.
+New providers are saved **turned off**. Turn a provider on in the list only after testing it with a normal user and an intended administrator.
 
 ::: warning One active sign-in method
-Only one LDAP provider can be active. Enabling it disables the other LDAP providers **and the internal username/password sign-in**. At least one provider always stays enabled. Keep a tested administrator account in the directory before you switch.
+Only one LDAP provider can be active. Turning it on turns off the other LDAP providers **and the sign-in with username and password**; INFRA-W asks before it does. At least one way to sign in always stays on. Keep a tested administrator account in the directory before you switch.
 :::
 
 ## Fields
 
 | Field | Notes |
 |---|---|
-| Display name | Name in the provider list; users sign in with the normal username and password form |
-| Host, Port | `636` for LDAPS, `389` for unencrypted LDAP (not recommended) |
-| Use TLS/SSL | LDAPS; recommended |
-| Bind identity (DN or UPN), Bind password | Service account; the password is stored encrypted and never shown again |
-| Base DN, User search filter | The filter must contain `{{username}}` |
-| Username, email, first and last name attributes | Defaults `uid`, `mail`, `givenName`, `sn` |
+| Name | Name in the provider list; users sign in with the normal username and password form |
+| Server | Host and port: `636` for LDAPS, `389` for unencrypted LDAP (not recommended) |
+| Encrypt the connection | LDAPS; recommended |
+| Read with account, Password of this account | Service account as DN or UPN; the password is stored encrypted and never shown again |
+| Search users in (base DN), Filter | The filter must contain `{{username}}` |
+| Username, Email, First name, Last name | The attributes; defaults `uid`, `mail`, `givenName`, `sn` |
 | Organizations | Users of this provider become members of these organizations |
-| Admin group DNs | Full group DNs, one per line |
-| Group search base DN, filter, name and member attributes | Defaults `(member={{dn}})`, `cn`, `member` |
-| Connection and search timeout (ms) | Default 10000 each; raise for slow links or large directories |
+| Administrators | Full group DNs, one per line |
+| Search groups in, Group filter, Field with the group name, Field with the members | Defaults `(member={{dn}})`, `cn`, `member` |
+| Wait for the connection, Wait for a search | In milliseconds, default 10000 each; raise for slow links or large directories |
 
 Search filter examples:
 
@@ -69,7 +69,7 @@ Search filter examples:
 ## Testing
 
 - **Test connection** checks the bind and a search in the base DN and shows diagnostics (host, port, TLS, bind DN, duration, search probe). The saved bind password is never returned.
-- **Test users** (saved providers) lists matched users and who would become an administrator, so you can check the group mapping before enabling the provider.
+- **Test users** (saved providers) lists matched users and who would become an administrator, so you can check the group mapping before turning the provider on.
 
 ## Certificates
 
@@ -80,7 +80,7 @@ Keep `STRICT_TLS=true`. If your directory uses an internal CA, mount it and set 
 | Symptom | Check |
 |---|---|
 | `ECONNREFUSED` or timeout | Host, port, firewall; LDAPS usually needs port 636 |
-| `INVALID_CREDENTIALS` | Bind identity and password of the service account |
+| `INVALID_CREDENTIALS` | Account and password of the service account |
 | No users found | Base DN and user search filter; test with **Test users** |
-| Administrator rights missing | Admin group DNs must be full DNs; check group search base and filter |
+| Administrator rights missing | The groups under **Administrators** must be full DNs; check group search base and filter |
 | TLS handshake failure | Certificate chain; add the CA with `NODE_EXTRA_CA_CERTS` |

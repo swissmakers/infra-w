@@ -9,36 +9,31 @@ import { UserContext, usePreferences, useToast } from "@/common/contexts";
 export const Preferences = () => {
     const { t } = useTranslation();
     const { user, login } = useContext(UserContext);
-    const { sendToast } = useToast();
+    const { showError } = useToast();
     const { themeMode, setTheme, language, setLanguage } = usePreferences();
     const [sessionSync, setSessionSync] = useState(user?.sessionSync || "same_browser");
 
     const changeSessionSync = mode => {
         const previous = sessionSync;
         setSessionSync(mode);
-        patchRequest("accounts/session-sync", { sessionSync: mode }).then(() => login()).catch(() => {
+        patchRequest("accounts/session-sync", { sessionSync: mode }).then(() => login()).catch((error) => {
             setSessionSync(previous);
-            sendToast("Error", t("common.errors.generalError"));
+            showError(error);
         });
     };
 
     return <SettingsSection>
         <SettingsRow title={t("settings.preferences.themeLabel")} description={t("settings.preferences.appearanceDescription")}>
             <SelectBox selected={themeMode} setSelected={setTheme} options={["light", "dark", "auto", "oled"].map(value =>
-                ({ value, label: t(`settings.preferences.theme${value[0].toUpperCase()}${value.slice(1)}`) }))} />
+                ({ value, label: t(`settings.preferences.themes.${value}`) }))} />
         </SettingsRow>
-        <SettingsRow title={t("settings.preferences.language")} description={t("settings.preferences.languageDescription")}>
+        <SettingsRow title={t("settings.preferences.language")}>
             <SelectBox options={languages.map(lang => ({ label: lang.name, value: lang.code }))}
                 selected={language || i18n.language || "en"} setSelected={setLanguage} />
         </SettingsRow>
-        <SettingsRow title={t("settings.preferences.sessionSynchronization")} description={t(`settings.preferences.${{
-            across_devices: "sessionSyncAcrossDevicesDesc", same_browser: "sessionSyncSameBrowserDesc", same_tab: "sessionSyncSameTabDesc",
-        }[sessionSync]}`)}>
-            <SelectBox selected={sessionSync} setSelected={changeSessionSync} options={[
-                { label: t("settings.preferences.sessionSyncAcrossDevices"), value: "across_devices" },
-                { label: t("settings.preferences.sessionSyncSameBrowser"), value: "same_browser" },
-                { label: t("settings.preferences.sessionSyncSameTab"), value: "same_tab" },
-            ]} />
+        <SettingsRow title={t("settings.preferences.sessionSynchronization")} description={t(`settings.preferences.sessionSyncHints.${sessionSync}`)}>
+            <SelectBox selected={sessionSync} setSelected={changeSessionSync} options={["across_devices", "same_browser", "same_tab"].map(value =>
+                ({ value, label: t(`settings.preferences.sessionSyncModes.${value}`) }))} />
         </SettingsRow>
     </SettingsSection>;
 };

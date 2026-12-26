@@ -124,7 +124,7 @@ export const ContextMenuItem = ({
 
     if (customContent) {
         const handleCustomKeyDown = (e) => (e.key === "Enter" || e.key === " ") && 
-            (e.preventDefault(), itemRef.current?.querySelector('.tag-clickable, button, [role="button"]')?.click());
+            (e.preventDefault(), itemRef.current?.querySelector('button')?.click());
 
         return (
             <div ref={itemRef} className="context-menu-item custom" role="menuitem" tabIndex={0} onKeyDown={handleCustomKeyDown}>

@@ -2,83 +2,72 @@
   "common": {
     "error": "Erreur",
     "success": "Succès",
-    "loading": "Chargement...",
-    "saving": "Économiser...",
-    "close": "Fermer",
-    "save": "Sauvegarde",
-    "download": "Télécharger",
-    "maximize": "Maximiser",
-    "restore": "Restaurer",
+    "loading": "Chargement…",
+    "maximize": "Agrandir",
+    "restore": "Réduire",
     "branding": {
       "by": "par"
     },
     "actions": {
       "cancel": "Annuler",
-      "confirm": "Confirme",
-      "login": "Connexion",
-      "register": "S'inscrire",
-      "save": "Sauvegarde",
+      "login": "Se connecter",
+      "save": "Enregistrer",
       "download": "Télécharger",
       "close": "Fermer",
       "restore": "Restaurer",
       "back": "Retour",
       "delete": "Supprimer",
-      "done": "Terminé"
+      "done": "Terminé",
+      "edit": "Modifier",
+      "rename": "Renommer",
+      "retry": "Réessayer",
+      "testConnection": "Connexion de test",
+      "copy": "Copie",
+      "continue": "Continuer",
+      "createAccount": "Créer le compte",
+      "discard": "Annuler les modifications",
+      "remove": "Retirer"
     },
     "iconChooser": {
-      "searchIcons": "Recherche les icônes...",
-      "searchResults": "Résultats de la recherche",
-      "popularIcons": "Icônes populaires",
-      "noResults": "Aucune icône trouvée"
+      "searchIcons": "Rechercher une icône…",
+      "searchResults": "Trouvées",
+      "popularIcons": "Icônes courantes",
+      "noResults": "Aucune icône trouvée",
+      "title": "Choisir une icône"
     },
     "labels": {
-      "username": "Nom d'utilisateur",
+      "username": "Nom d’utilisateur",
       "password": "Mot de passe",
       "firstName": "Prénom",
       "lastName": "Nom de famille",
-      "twoFACode": "Code 2FA"
-    },
-    "placeholders": {
-      "username": "Nom d'utilisateur",
-      "password": "Mot de passe",
-      "firstName": "Prénom",
-      "lastName": "Nom de famille",
-      "code": "Code"
-    },
-    "confirmDialog": {
-      "title": "Es-tu sûre ?",
-      "defaultText": "Cette action ne peut pas être annulée.",
-      "unsavedChangesTitle": "Changements non enregistrés",
-      "unsavedChangesText": "Vous avez des changements non enregistrés. Êtes-vous sûr de vouloir quitter?",
-      "keepEditing": "Continuer la modification",
-      "closeWithoutSaving": "Fermer sans enregistrer"
+      "name": "Nom",
+      "port": "Port",
+      "description": "Description",
+      "twoFactorCode": "Code de votre application"
     },
     "loginDialog": {
       "title": "INFRA-W",
-      "registrationTitle": "Inscription",
-      "ssoOrContinueWith": "ou continue avec",
-      "noAuthMethodsAvailable": "Aucune méthode d'authentification n'est disponible.",
+      "registrationTitle": "Créez votre compte",
+      "noAuthMethodsAvailable": "Aucun mode de connexion n’est activé. Demandez à votre administrateur.",
       "signInWithPasskey": "Se connecter avec une clé d’accès",
-      "authenticating": "Authentification..."
+      "registrationText": "Le premier compte est l’administrateur de cet INFRA-W.",
+      "or": "ou",
+      "codeHint": "Les six chiffres que votre application d’authentification affiche pour INFRA-W."
     },
     "selectBox": {
-      "defaultOption": "Choisis une option...",
-      "search": "Recherche...",
-      "noResults": "Aucun résultat trouvé"
+      "defaultOption": "Choisir…",
+      "search": "Rechercher…",
+      "noResults": "Aucun résultat"
     },
     "userSearch": {
-      "placeholder": "Recherche un utilisateur..."
+      "placeholder": "Rechercher un utilisateur…"
     },
     "table": {
-      "noData": {
-        "title": "Aucune donnée n'a été trouvée",
-        "subtitle": "Il n'y a pas d'articles à afficher."
-      },
       "pagination": {
-        "showing": "Afficher {{start}} à {{end}} de {{total}}",
+        "showing": "{{start}}–{{end}} sur {{total}}",
         "previous": "Précédent",
         "next": "Suivant",
-        "pageInfo": "Page {{current}} of {{total}}"
+        "pageInfo": "Page {{current}} sur {{total}}"
       }
     },
     "sidebar": {
@@ -86,52 +75,52 @@
       "snippets": "Snippets",
       "audit": "Audit",
       "account": "Compte",
-      "logout": "Déconnexion",
-      "logoutConfirmText": "Cela vous déconnectera du compte {{username}} . Êtes-vous sûr(e) ?"
+      "logout": "Se déconnecter",
+      "workspace": "Espace de travail"
     },
     "quickAction": {
-      "placeholder": "Recherche des serveurs, des extraits ou navigue...",
-      "noResults": "Aucun résultat trouvé",
+      "placeholder": "Rechercher des serveurs, snippets et pages…",
+      "noResults": "Aucun résultat",
       "navigation": "Navigation",
       "settings": "Paramètres",
-      "navigate": "Naviguer",
-      "select": "Sélectionne",
+      "navigate": "Se déplacer",
+      "select": "Ouvrir",
       "close": "Fermer",
       "types": {
         "server": "Serveur",
-        "snippet": "Extrait",
-        "navigation": "Aller à",
+        "snippet": "Snippet",
+        "navigation": "Page",
         "settings": "Paramètres"
       }
     },
     "errors": {
-      "loadingAuthProviders": "Erreur de chargement des fournisseurs d'authentification : {{error}}",
+      "loadingAuthProviders": "Les modes de connexion n’ont pas pu être chargés. Rechargez la page.",
       "webSocketConnection": {
-        "title": "Échec de la connexion WebSocket",
-        "message": "Les connexions ne sont pas disponibles. Cela peut être dû au fait que WebSocket n'est pas activé dans ton proxy inverse ou à des restrictions de réseau."
+        "title": "Pas de connexion en direct",
+        "message": "Les terminaux et les mises à jour en direct ne fonctionnent pas. Souvent, un proxy inverse devant INFRA-W ne transmet pas les connexions WebSocket."
       },
-      "generalError": "Une erreur s'est produite",
-      "invalidCredentials": "Nom d'utilisateur ou mot de passe invalide",
-      "invalidTwoFactor": "Code à deux facteurs invalide",
-      "internalAuthDisabled": "L'authentification interne est désactivée",
-      "ssoLoginFailed": "Échec de la connexion SSO",
-      "passkeyLoginFailed": "Échec de l'authentification avec clé d'accès",
+      "generalError": "Cela n’a pas fonctionné. Réessayez.",
+      "invalidCredentials": "Le nom d’utilisateur ou le mot de passe est faux.",
+      "invalidTwoFactor": "Le code est faux ou a expiré.",
+      "internalAuthDisabled": "La connexion par mot de passe est désactivée.",
+      "ssoLoginFailed": "Ce service de connexion n’a pas pu être joint.",
+      "passkeyLoginFailed": "La connexion avec la clé d’accès n’a pas fonctionné.",
       "accountLocked": "Ce compte est verrouillé. Demandez à un administrateur de le déverrouiller."
     },
     "passkeyErrors": {
-      "signInCancelled": "Aucune clé d'accès n'a été utilisée. Si cet appareil n'a pas encore de clé d'accès pour INFRA-W, connectez-vous autrement et ajoutez-en une sous Paramètres → Compte.",
-      "registerCancelled": "La clé d'accès n'a pas été créée : la demande a été annulée ou refusée par le navigateur.",
-      "alreadyRegistered": "Cet appareil possède déjà une clé d'accès pour votre compte.",
-      "insecure": "Les clés d'accès fonctionnent uniquement en HTTPS et avec un nom d'hôte, pas avec une adresse IP.",
-      "unsupported": "Ce navigateur ne peut pas utiliser de clés d'accès ici. Il faut HTTPS et un navigateur récent.",
-      "unknown": "Cette clé d'accès n'est plus enregistrée dans INFRA-W. Connectez-vous autrement et ajoutez-en une nouvelle sous Paramètres → Compte."
+      "signInCancelled": "Aucune clé d’accès n’a été utilisée. Si cet appareil n’a pas encore de clé d’accès pour INFRA-W, connectez-vous autrement et ajoutez-en une sous Paramètres → Compte.",
+      "registerCancelled": "La clé d’accès n’a pas été créée : la demande a été annulée ou refusée par le navigateur.",
+      "alreadyRegistered": "Cet appareil possède déjà une clé d’accès pour votre compte.",
+      "insecure": "Les clés d’accès fonctionnent uniquement en HTTPS et avec un nom d’hôte, pas avec une adresse IP.",
+      "unsupported": "Ce navigateur ne peut pas utiliser de clés d’accès ici. Il faut HTTPS et un navigateur récent.",
+      "unknown": "Cette clé d’accès n’est plus enregistrée dans INFRA-W. Connectez-vous autrement et ajoutez-en une nouvelle sous Paramètres → Compte."
     },
     "passkeyPrompt": {
       "title": "Se connecter avec votre empreinte la prochaine fois ?",
-      "description": "Cet appareil peut vous connecter à INFRA-W avec Touch ID, Windows Hello ou son verrouillage d'écran au lieu d'un mot de passe. La configuration ne demande qu'un geste.",
-      "setUp": "Configurer la clé d'accès",
+      "description": "Cet appareil peut vous connecter à INFRA-W avec Touch ID, Windows Hello ou son verrouillage d’écran au lieu d’un mot de passe. La configuration ne demande qu’un geste.",
+      "setUp": "Configurer la clé d’accès",
       "notNow": "Plus tard",
-      "done": "Clé d'accès ajoutée. Elle sera disponible à la prochaine connexion."
+      "done": "Clé d’accès ajoutée. Elle sera disponible à la prochaine connexion."
     },
     "vault": {
       "unlock": {
@@ -141,12 +130,12 @@
       },
       "setup": {
         "title": "Configurer votre coffre",
-        "description": "Choisissez une phrase secrète de récupération. Elle déverrouille le coffre sur tous les appareils. INFRA-W ne peut pas la retrouver pour vous : sans elle, et sans clé d'accès qui déverrouille le coffre, les mots de passe et clés enregistrés sont perdus.",
+        "description": "Choisissez une phrase secrète de récupération. Elle déverrouille le coffre sur tous les appareils. INFRA-W ne peut pas la retrouver pour vous : sans elle, et sans clé d’accès qui déverrouille le coffre, les mots de passe et clés enregistrés sont perdus.",
         "submit": "Configurer le coffre"
       },
       "change": {
         "title": "Changer la phrase secrète de récupération",
-        "description": "La nouvelle phrase secrète remplace l'actuelle sur tous les appareils.",
+        "description": "La nouvelle phrase secrète remplace l’actuelle sur tous les appareils.",
         "submit": "Changer la phrase secrète"
       },
       "passphrase": "Phrase secrète de récupération",
@@ -155,64 +144,88 @@
       "tooShort": "Au moins {{count}} caractères.",
       "mismatch": "Les phrases secrètes ne correspondent pas.",
       "keepSafe": "Conservez-la dans votre gestionnaire de mots de passe.",
-      "wrongPassphrase": "La phrase secrète est incorrecte.",
-      "wrongPasskey": "Cette clé d'accès ne déverrouille pas le coffre.",
-      "unlockWithPasskey": "Déverrouiller avec une clé d'accès"
-    },
-    "messages": {
-      "invitationAccepted": "Invitation acceptée",
-      "invitationDeclined": "Invitation refusée",
-      "invitationError": "L'invitation n'a pas été traitée",
-      "organizationDeleted": "Organisation supprimée avec succès",
-      "organizationDeleteError": "Échec de la suppression de l'organisation",
-      "leftOrganization": "Tu as quitté l'organisation",
-      "leaveOrganizationError": "Échec de la sortie de l'organisation"
+      "wrongPassphrase": "La phrase secrète est fausse.",
+      "wrongPasskey": "Cette clé d’accès ne déverrouille pas le coffre.",
+      "unlockWithPasskey": "Déverrouiller avec une clé d’accès"
     },
     "warning": "Avertissement",
     "info": "Information",
     "notifications": "Notifications",
     "errorPage": {
       "notFoundTitle": "Page introuvable",
-      "notFoundText": "La page que vous cherchez n'existe pas ou a été déplacée.",
-      "errorTitle": "Une erreur s'est produite",
-      "errorText": "Une erreur inattendue s'est produite. Actualisez la page ou revenez à l'espace de travail.",
-      "refresh": "Actualiser la page",
-      "home": "Aller à l'espace de travail",
-      "copyError": "Copier l'erreur",
+      "notFoundText": "Cette page n’existe pas ou a été déplacée.",
+      "errorTitle": "Une erreur s’est produite",
+      "errorText": "Rechargez la page ou revenez à l’espace de travail.",
+      "refresh": "Recharger la page",
+      "home": "Aller à l’espace de travail",
+      "copyError": "Copier l’erreur",
       "copied": "Copié"
     },
     "requestErrors": {
-      "network": "Erreur réseau",
-      "cancelled": "Téléversement annulé",
-      "timeout": "Délai de téléversement dépassé",
-      "status": "La requête a échoué (HTTP {{status}})"
+      "status": "Le serveur a répondu par une erreur (HTTP {{status}})."
     },
     "hints": {
-      "password": "Au moins {{count}} caractères."
+      "password": "Au moins {{count}} caractères.",
+      "keepStored": "Laisser vide pour garder la valeur enregistrée"
     },
     "impersonation": {
-      "banner": "Vous travaillez en tant que {{user}} pour le compte de {{admin}}.",
+      "banner": "Vous travaillez en tant que {{user}}, connecté par {{admin}}.",
       "return": "Revenir à mon compte"
     },
-    "copied": "Copié dans le presse-papiers",
-    "copyFailed": "Impossible de copier dans le presse-papiers"
+    "copied": "Copié.",
+    "copyFailed": "La copie n’a pas fonctionné.",
+    "credentials": {
+      "types": {
+        "password": "Mot de passe",
+        "ssh": "Clé SSH",
+        "passbolt": "Mot de passe depuis Passbolt"
+      },
+      "authentication": "Se connecter avec",
+      "sshKey": "Fichier de clé privée",
+      "passphrase": "Phrase secrète de la clé"
+    },
+    "search": "Rechercher…",
+    "unsavedChanges": "Modifications non enregistrées",
+    "unsaved": {
+      "title": "Fermer sans enregistrer ?",
+      "text": "Vos modifications seront perdues.",
+      "keepEditing": "Continuer",
+      "close": "Fermer sans enregistrer"
+    },
+    "moreActions": "Autres actions pour {{name}}",
+    "editName": "Modifier {{name}}",
+    "deleteName": "Supprimer {{name}} ?",
+    "addName": "Ajouter {{name}}",
+    "turnOnName": "Activer ou désactiver {{name}}",
+    "cannotBeUndone": "C’est définitif.",
+    "saveFirst": "Enregistrez d’abord vos modifications.",
+    "signOut": {
+      "title": "Se déconnecter ?",
+      "text": "Les terminaux ouverts sont fermés, sauf si vous êtes encore connecté sur un autre appareil."
+    },
+    "units": {
+      "minutes": "minutes",
+      "hours": "heures",
+      "days": "jours"
+    },
+    "dialog": "Boîte de dialogue",
+    "closeDialog": "Fermer la boîte de dialogue",
+    "missing": "Il manque encore : {{names}}",
+    "yes": "Oui",
+    "no": "Non"
   },
   "audit": {
     "page": {
-      "title": "Journaux d'audit",
-      "subtitle": "Suivre et surveiller toutes les activités de votre infrastructure"
-    },
-    "errors": {
-      "failedToLoadData": "Échec du chargement des données d'audit",
-      "failedToLoadLogs": "Échec du chargement des journaux d'audit"
+      "title": "Journal d’audit",
+      "subtitle": "Qui a fait quoi, et quand."
     },
     "filters": {
       "organization": "Organisation",
       "action": "Action",
       "actor": "Acteur",
-      "startDate": "Date de début",
-      "endDate": "Date de fin",
-      "clearAll": "Tout effacer",
+      "startDate": "Du",
+      "endDate": "Au",
+      "clearAll": "Effacer les filtres",
       "options": {
         "allActions": "Toutes les actions",
         "allOrganizations": "Toutes",
@@ -224,16 +237,12 @@
     },
     "table": {
       "headers": {
-        "timestamp": "Horodatage",
+        "timestamp": "Heure",
         "action": "Action",
         "actor": "Acteur",
         "resource": "Ressource",
         "organization": "Organisation",
         "details": "Détails"
-      },
-      "noLogs": {
-        "title": "Aucun journal d'audit n'a été trouvé",
-        "subtitle": "Essayez d'ajuster vos filtres ou revenez plus tard."
       },
       "expandedDetails": {
         "connectionReason": "Raison de la connexion",
@@ -245,14 +254,17 @@
         "user": "Utilisateur #{{id}}",
         "organization": "Org #{{id}}"
       },
-      "replayRecording": "Lire l'enregistrement de la session"
+      "replayRecording": "Ouvrir l’enregistrement",
+      "empty": "Rien d’enregistré pour l’instant",
+      "emptyFiltered": "Rien ne correspond à ces filtres",
+      "emptyHint": "Les connexions et les modifications apparaissent ici."
     },
     "categories": {
       "connections": "Connexions aux serveurs",
       "files": "Opérations sur les fichiers",
       "servers": "Gestion des serveurs",
       "identities": "Gestion des identités",
-      "passwords": "Collage du mot de passe",
+      "passwords": "Mots de passe collés",
       "folders": "Gestion des dossiers",
       "scripts": "Exécution de scripts",
       "signIn": "Connexion",
@@ -272,11 +284,11 @@
         "share_start": "Session partagée",
         "share_stop": "Partage arrêté",
         "share_update": "Droits du partage modifiés",
-        "power": "Action d'alimentation VM",
+        "power": "Machine virtuelle démarrée ou arrêtée",
         "wake": "Wake-on-LAN envoyé"
       },
       "file": {
-        "upload": "Fichier téléversé",
+        "upload": "Fichier envoyé",
         "download": "Fichier téléchargé",
         "create": "Fichier créé",
         "delete": "Fichier supprimé",
@@ -295,9 +307,9 @@
         "credentials_access": "Mot de passe collé"
       },
       "folder_mgmt": {
-        "create": "Dossier d'inventaire créé",
-        "update": "Dossier d'inventaire modifié",
-        "delete": "Dossier d'inventaire supprimé"
+        "create": "Dossier d’inventaire créé",
+        "update": "Dossier d’inventaire modifié",
+        "delete": "Dossier d’inventaire supprimé"
       },
       "script": {
         "execute": "Script exécuté"
@@ -306,7 +318,7 @@
         "sign_in": "Connecté",
         "sign_in_failed": "Échec de connexion",
         "sign_out": "Déconnecté",
-        "impersonate": "Connecté en tant qu'utilisateur",
+        "impersonate": "Connecté en tant qu’utilisateur",
         "session_revoke": "Appareil déconnecté par un administrateur",
         "token_create": "Jeton d’API créé",
         "token_revoke": "Jeton d’API révoqué",
@@ -322,7 +334,7 @@
         "password_reset": "Mot de passe réinitialisé",
         "lock": "Compte verrouillé",
         "unlock": "Compte déverrouillé",
-        "mfa_reset": "Authentification à deux facteurs réinitialisée"
+        "mfa_reset": "Double authentification réinitialisée"
       },
       "organization": {
         "member_invite": "Membre invité",
@@ -334,9 +346,9 @@
         "member_role": "Rôle d’un membre modifié"
       },
       "auth_provider": {
-        "create": "Méthode de connexion ajoutée",
-        "update": "Méthode de connexion modifiée",
-        "delete": "Méthode de connexion supprimée"
+        "create": "Mode de connexion ajouté",
+        "update": "Mode de connexion modifié",
+        "delete": "Mode de connexion supprimé"
       },
       "settings": {
         "update": "Paramètres système modifiés"
@@ -356,15 +368,15 @@
         "forget": "Clé d’hôte oubliée"
       },
       "integration": {
-        "removals_apply": "Suppressions d’intégration retenues appliquées"
+        "removals_apply": "Serveurs en attente de retrait retirés"
       }
     },
     "player": {
       "title": "Enregistrement de session",
-      "loading": "Chargement de l'enregistrement...",
-      "failed": "L'enregistrement n'a pas pu être lu.",
-      "play": "Lire l'enregistrement",
-      "pause": "Mettre l'enregistrement en pause",
+      "loading": "Chargement de l’enregistrement…",
+      "failed": "L’enregistrement n’a pas pu être lu.",
+      "play": "Lire l’enregistrement",
+      "pause": "Mettre l’enregistrement en pause",
       "back": "Reculer de 10 secondes",
       "forward": "Avancer de 10 secondes",
       "enterFullscreen": "Plein écran",
@@ -381,7 +393,7 @@
       "newPath": "Nouveau chemin",
       "destination": "Destination",
       "mode": "Permissions",
-      "username": "Nom d'utilisateur",
+      "username": "Nom d’utilisateur",
       "accountId": "ID du compte",
       "role": "Rôle",
       "method": "Méthode",
@@ -391,17 +403,17 @@
       "type": "Type",
       "protocol": "Protocole",
       "providerId": "ID du stockage",
-      "power": "Action d'alimentation",
+      "power": "Action d’alimentation",
       "macAddress": "Adresse MAC",
       "writable": "Les spectateurs peuvent saisir",
-      "left": "A quitté l'organisation",
-      "endedImpersonation": "« Se connecter en tant que » terminé",
+      "left": "A quitté l’organisation",
+      "endedImpersonation": "Fin de « Se connecter en tant que »",
       "sessionDuration": "Durée de la session",
-      "recordingType": "Type d'enregistrement",
+      "recordingType": "Type d’enregistrement",
       "hasRecording": "Enregistré",
       "recordingDeletedAt": "Enregistrement supprimé",
       "identityName": "Identité",
-      "identityType": "Type d'identité",
+      "identityType": "Type d’identité",
       "importSource": "Importé depuis",
       "serverId": "ID du serveur",
       "scope": "Accès",
@@ -438,157 +450,101 @@
       "failed": "Le journal d’audit n’a pas pu être exporté."
     },
     "retention": {
-      "label": "Conserver les entrées",
+      "label": "Garder les entrées",
       "forever": "Sans limite",
       "days_one": "{{count}} jour",
       "days_other": "{{count}} jours",
       "years_one": "{{count}} an",
       "years_other": "{{count}} ans",
       "saved": "Durée de conservation des entrées d’audit : {{period}}.",
-      "confirm": "Conserver les entrées d’audit pendant {{period}} ? Les entrées plus anciennes sont supprimées définitivement maintenant, puis chaque jour. Exportez-les d’abord si vous en avez besoin."
-    }
+      "confirm": "Les entrées plus anciennes sont supprimées maintenant, puis chaque jour. Exportez-les d’abord si vous en avez encore besoin.",
+      "confirmTitle": "Garder les entrées {{period}} ?",
+      "confirmAction": "Supprimer les anciennes entrées"
+    },
+    "loadFailed": "Le journal d’audit n’a pas pu être chargé."
   },
   "snippets": {
     "page": {
-      "title": "Bribes",
-      "subtitle": "Gère tes extraits de commandes pour y accéder rapidement dans les terminaux.",
-      "addSnippet": "Ajouter un extrait",
+      "subtitle": "Des commandes à insérer dans n’importe quel terminal.",
       "personal": "Personnel",
-      "tabs": {
-        "snippets": "Bribes"
-      },
-      "searchPlaceholder": "Rechercher…",
-      "noMatch": "Aucun résultat pour cette recherche.",
-      "searchLabel": "Rechercher un nom, une description ou du code"
+      "searchLabel": "Rechercher un nom, une description ou du code",
+      "add": "Ajouter un snippet",
+      "tab": "Snippets"
     },
     "list": {
-      "empty": "Tu n'as pas encore de snippets. Crée ton premier !",
-      "actions": {
-        "edit": "Modifier l'extrait",
-        "delete": "Supprimer l'extrait"
-      },
-      "confirmDelete": "Supprimer le snippet « {{name}} » ?"
+      "empty": "Aucun snippet pour l’instant",
+      "emptyHint": "Enregistrez une commande que vous utilisez souvent et insérez-la dans un terminal en deux clics.",
+      "noMatch": "Aucun résultat",
+      "delete": "Supprimer le snippet",
+      "systems_one": "{{count}} système",
+      "systems_other": "{{count}} systèmes"
     },
     "dialog": {
-      "title": {
-        "create": "Créer un extrait",
-        "edit": "Modifier l'extrait"
-      },
-      "fields": {
-        "name": "Nom",
-        "description": "Description (facultatif)",
-        "command": "Commande",
-        "osFilter": "Système d'exploitation compatible"
-      },
-      "placeholders": {
-        "name": "Nom de l'extrait",
-        "description": "Qu'est-ce que cela commande ?",
-        "command": "Saisis ta commande",
-        "osFilter": "Tous les systèmes d'exploitation"
-      },
-      "actions": {
-        "cancel": "Annuler",
-        "create": "Créer",
-        "save": "Sauvegarde"
-      }
+      "code": "Commande",
+      "osFilter": "Proposé sur",
+      "allSystems": "Tous les systèmes",
+      "required": "Saisissez un nom et une commande.",
+      "loadFailed": "Le snippet n’a pas pu être chargé.",
+      "saveFailed": "Le snippet n’a pas pu être enregistré."
     },
     "messages": {
-      "success": {
-        "created": "L'extrait a été créé avec succès",
-        "updated": "L'extrait a été mis à jour avec succès",
-        "deleted": "L'extrait a été supprimé avec succès"
-      },
-      "errors": {
-        "required": "Le nom et la commande sont obligatoires",
-        "loadFailed": "Échec du chargement des données du snippet",
-        "saveFailed": "L'enregistrement de l'extrait a échoué",
-        "deleteFailed": "Échec de la suppression de l'extrait",
-        "reorderFailed": "Impossible de réorganiser le snippet"
-      }
+      "added": "Snippet ajouté.",
+      "saved": "Snippet enregistré.",
+      "deleted": "Snippet supprimé.",
+      "deleteFailed": "Le snippet n’a pas pu être supprimé.",
+      "reorderFailed": "Le nouvel ordre n’a pas pu être enregistré."
     }
   },
   "scripts": {
     "page": {
-      "subtitle": "Gère tes scripts d'automatisation pour les tâches du serveur.",
-      "addScript": "Ajouter un script",
-      "tabs": {
-        "scripts": "Scripts"
-      }
+      "subtitle": "Des scripts qu’INFRA-W exécute sur un serveur en vous guidant.",
+      "add": "Ajouter un script",
+      "tab": "Scripts"
     },
     "execution": {
       "progressPanel": {
-        "steps": "Les étapes"
+        "steps": "Étapes"
       },
       "status": {
-        "running": "Courir",
+        "running": "En cours",
         "completed": "Terminé",
         "error": "Erreur"
-      }
+      },
+      "preparing": "Préparation…",
+      "script": "Script"
     },
     "list": {
-      "empty": "Vous n'avez pas encore de scripts. Créez votre premier script!",
-      "actions": {
-        "edit": "Éditer le script",
-        "delete": "Supprimer le script"
-      },
-      "confirmDelete": "Supprimer le script « {{name}} » ?"
-    },
-    "dialog": {
-      "title": {
-        "create": "Créer un script",
-        "edit": "Éditer le script"
-      },
-      "scriptDetails": "Détails du script",
-      "scriptContent": "Contenu du script",
-      "helpTip": "Utilisez les directives @INFRA-W: pour les fonctionnalités interactives",
-      "fields": {
-        "name": "Nom",
-        "description": "Description",
-        "osFilter": "Système d'exploitation compatible"
-      },
-      "placeholders": {
-        "name": "Nom du script",
-        "description": "Que fait ce script ?",
-        "osFilter": "Tous les systèmes d'exploitation"
-      },
-      "actions": {
-        "cancel": "Annuler",
-        "create": "Créer",
-        "update": "Mise à jour",
-        "creating": "Créer...",
-        "updating": "Mise à jour..."
-      },
-      "errors": {
-        "nameRequired": "Le nom du script est obligatoire",
-        "descriptionRequired": "La description du script est nécessaire",
-        "contentRequired": "Le contenu du script est nécessaire",
-        "createFailed": "La création du script a échoué",
-        "updateFailed": "Échec de la mise à jour du script"
-      }
-    },
-    "messages": {
-      "success": {
-        "created": "Script créé avec succès",
-        "updated": "Le script a été mis à jour avec succès",
-        "deleted": "Script supprimé avec succès"
-      },
-      "errors": {
-        "loadFailed": "Échec du chargement des données du script",
-        "deleteFailed": "Échec de la suppression du script",
-        "reorderFailed": "Impossible de réorganiser le script"
-      }
+      "empty": "Aucun script pour l’instant",
+      "emptyHint": "Un script s’exécute pas à pas sur un serveur et peut vous poser des questions en chemin.",
+      "delete": "Supprimer le script"
     },
     "menu": {
-      "searchPlaceholder": "Recherche des scripts...",
-      "noScripts": "Aucun script n'est disponible. Créez-en dans la section Scripts.",
-      "noMatch": "Aucun script ne correspond à ta recherche.",
-      "selectIdentity": "Sélectionne l'identité"
+      "searchPlaceholder": "Rechercher un script…",
+      "noScripts": "Aucun script pour ce serveur. Ajoutez-en un sous Snippets.",
+      "noMatch": "Aucun résultat.",
+      "selectIdentity": "Choisir une identité"
     },
     "run": {
-      "title": "Exécuter sur un hôte",
-      "titleFor": "Exécuter {{name}} sur un hôte",
-      "searchPlaceholder": "Rechercher des hôtes…",
-      "noHosts": "Aucun hôte ne convient à ce script. Les scripts s’exécutent sur des hôtes SSH avec une identité, dans l’organisation du script et avec un système d’exploitation compatible."
+      "title": "Exécuter sur un serveur",
+      "titleFor": "Exécuter {{name}} sur un serveur",
+      "searchPlaceholder": "Rechercher un serveur…",
+      "noHosts": "Aucun serveur ne convient à ce script. Il faut SSH, une identité, la même organisation et un système compatible.",
+      "action": "Exécuter"
+    },
+    "dialog": {
+      "code": "Script",
+      "codeHint": "Les lignes qui commencent par @INFRA-W: montrent l’avancement ou demandent une saisie pendant l’exécution.",
+      "osFilter": "Fonctionne sur",
+      "allSystems": "Tous les systèmes",
+      "required": "Saisissez un nom et un script.",
+      "loadFailed": "Le script n’a pas pu être chargé.",
+      "saveFailed": "Le script n’a pas pu être enregistré."
+    },
+    "messages": {
+      "added": "Script ajouté.",
+      "saved": "Script enregistré.",
+      "deleted": "Script supprimé.",
+      "deleteFailed": "Le script n’a pas pu être supprimé."
     }
   },
   "settings": {
@@ -596,7 +552,7 @@
       "account": "Compte",
       "terminal": "Terminal",
       "fileManager": "Gestionnaire de fichiers",
-      "keymaps": "Raccourcis",
+      "keymaps": "Raccourcis clavier",
       "identities": "Identités",
       "vault": "Coffre",
       "sessions": "Appareils connectés",
@@ -604,95 +560,85 @@
       "users": "Utilisateurs",
       "authentication": "Authentification",
       "integrations": "Intégrations",
-      "monitoring": "Vérifications d'état",
-      "backup": "Stockage",
-      "preferences": "Préférences",
+      "monitoring": "Vérifications d’état",
+      "backup": "Sauvegarde",
+      "preferences": "Général",
       "hostKeys": "Clés d’hôte",
       "apiTokens": "Jetons d’API",
       "notifications": "Notifications"
     },
     "account": {
-      "accountName": "Nom du compte",
       "firstName": "Prénom",
       "lastName": "Nom de famille",
-      "twoFactor": "Authentification à deux facteurs",
-      "twoFactorActive": "Actif",
-      "twoFactorInactive": "Inactif",
-      "twoFactorDescription": "Ajoute une couche de sécurité supplémentaire à ton compte en activant l'authentification à deux facteurs.",
-      "enable2FA": "Activer 2FA",
-      "disable2FA": "Désactiver 2FA",
-      "changePassword": "Modifier le mot de passe",
-      "changePasswordDescription": "Choisis ici un nouveau mot de passe sécurisé pour ton compte.",
-      "changePasswordButton": "Modifier le mot de passe",
+      "twoFactor": "Double authentification",
       "twoFactorDialog": {
-        "title": "Activer 2FA",
-        "description": "Scannez le code avec votre application d'authentification ou saisissez <span class=\"totp-code\">{{secret}}</span> manuellement.",
-        "codePlaceholder": "Entrez le code 2FA",
-        "enableButton": "Activer"
+        "title": "Activer la double authentification",
+        "description": "Scannez le code avec une application d’authentification, ou saisissez la clé. Entrez ensuite les six chiffres que montre l’application.",
+        "code": "Code de l’application",
+        "loadFailed": "Le code n’a pas pu être chargé.",
+        "serverTime": "L’horloge du serveur indique {{time}}. Si votre téléphone affiche une autre heure, les codes ne correspondent pas."
       },
       "passkeys": {
-        "sectionTitle": "Clés d'accès",
-        "sectionDescription": "Utilisez les clés d'accès pour une connexion plus rapide et plus sécurisée sans mot de passe.",
-        "addButton": "Ajouter une clé d'accès",
-        "addDialogTitle": "Ajouter une clé d'accès",
-        "addDialogDescription": "Donnez un nom à votre clé pour vous aider à l'identifier ultérieurement.",
-        "namePlaceholder": "Nom de la clé d'accès",
-        "defaultName": "Ma clé d'accès",
-        "confirmDelete": "Êtes-vous sûr de vouloir supprimer cette clé d'accès ?",
-        "createdAt": "Créé le {{date}}",
-        "registerError": "Impossible d'enregistrer la clé d'accès. Veuillez réessayer.",
-        "noPasskeys": "Aucune clé d'accès enregistrée pour le moment",
-        "rename": "Renommer",
-        "delete": "Supprimer"
+        "sectionTitle": "Clés d’accès",
+        "sectionDescription": "Connectez-vous avec votre empreinte, votre visage ou une clé de sécurité au lieu du mot de passe.",
+        "addButton": "Ajouter une clé d’accès",
+        "addDialogDescription": "Le nom vous dira plus tard de quel appareil il s’agit. Ensuite, votre navigateur demande votre empreinte, votre visage ou votre code PIN.",
+        "defaultName": "Ma clé d’accès",
+        "name": "Nom",
+        "empty": "Aucune clé d’accès pour l’instant",
+        "deleteConfirm": "Vous ne pourrez plus vous connecter avec elle. Si elle déverrouille votre coffre, elle ne le fera plus non plus.",
+        "deleteAction": "Supprimer la clé d’accès",
+        "addedAt": "Ajoutée le {{date}}",
+        "loadFailed": "Les clés d’accès n’ont pas pu être chargées."
       },
-      "signInSecurity": "Sécurité de connexion"
+      "name": "Nom",
+      "changeName": "Changer votre nom",
+      "noName": "Pour l’instant, seulement le nom d’utilisateur {{username}}",
+      "change": "Modifier",
+      "password": "Mot de passe",
+      "passwordHint": "Vos autres appareils sont ensuite déconnectés.",
+      "twoFactorOn": "Activée. En plus du mot de passe, il faut un code de votre application.",
+      "twoFactorOff": "Désactivée. Votre mot de passe suffit pour vous connecter.",
+      "turnOn": "Activer",
+      "turnOff": "Désactiver",
+      "twoFactorTurnOn": "Activer la double authentification",
+      "twoFactorTurnOff": "Désactiver la double authentification",
+      "twoFactorOffTitle": "Désactiver la double authentification ?",
+      "twoFactorOffConfirm": "Votre mot de passe suffit alors pour vous connecter. Pour la réactiver, vous configurez à nouveau votre application."
     },
     "passwordChange": {
-      "title": "Modifier le mot de passe",
-      "description": "Utilisez au moins 12 caractères. Vos autres appareils sont déconnectés après la modification.",
+      "title": "Changer le mot de passe",
+      "description": "Vos autres appareils sont ensuite déconnectés.",
       "newPassword": "Nouveau mot de passe",
-      "confirmPassword": "Confirmer le nouveau mot de passe",
-      "changePasswordButton": "Modifier le mot de passe",
-      "resetDescription": "L'utilisateur est déconnecté sur tous les appareils et se connecte avec le nouveau mot de passe.",
+      "confirmPassword": "Répéter le nouveau mot de passe",
+      "resetDescription": "{{name}} est déconnecté de tous ses appareils et se connecte désormais avec ce mot de passe.",
       "currentPassword": "Mot de passe actuel",
       "tooShort": "Le nouveau mot de passe doit comporter au moins {{count}} caractères.",
       "mismatch": "Les mots de passe ne correspondent pas.",
-      "success": "Mot de passe modifié. Vos autres appareils ont été déconnectés.",
-      "resetSuccess": "Mot de passe réinitialisé. L'utilisateur a été déconnecté sur tous les appareils."
+      "success": "Mot de passe modifié. Vos autres appareils sont déconnectés.",
+      "resetSuccess": "Mot de passe défini. L’utilisateur est déconnecté de tous ses appareils.",
+      "resetTitle": "Définir un mot de passe pour {{name}}",
+      "resetAction": "Définir le mot de passe"
     },
     "organizations": {
-      "createOrganization": "Créer une organisation",
-      "noOrganizations": "Vous n'avez pas encore d'organisation.",
-      "noOrganizationsDescription": "Créez en un pour commencer à collaborer avec votre équipe.",
-      "invite": "Invitation",
-      "delete": "Effacer",
+      "createOrganization": "Ajouter une organisation",
+      "invite": "Inviter",
+      "delete": "Supprimer",
       "leave": "Quitter",
       "members": "Membres",
-      "auditSettings": "Paramètres d'audit",
+      "auditSettings": "Paramètres d’audit",
       "pendingInvitations": "Invitations en attente",
-      "invitedBy": "Invité par : {{name}}",
-      "deleteConfirmation": "Cela supprime définitivement l’organisation avec ses serveurs, dossiers, identités, extraits, scripts et intégrations, et retire tous les membres. Cette action est irréversible.",
-      "leaveConfirmation": "Êtes-vous sûr de vouloir quitter cette organisation ?",
+      "invitedBy": "Invité par {{name}}",
       "dialog": {
-        "title": "Créer une organisation",
         "fields": {
           "name": "Nom",
-          "namePlaceholder": "Nom de l'organisation",
-          "description": "Description (facultatif)",
-          "descriptionPlaceholder": "Brève description de votre organisation"
-        },
-        "actions": {
-          "cancel": "Annuler",
-          "create": "Créer"
+          "description": "Description (facultatif)"
         },
         "messages": {
-          "nameRequired": "Le nom de l'organisation est obligatoire",
-          "createSuccess": "Organisation créée avec succès",
-          "createFailed": "Échec de la création d'une organisation",
-          "updateSuccess": "Organisation mise à jour.",
-          "updateFailed": "L’organisation n’a pas pu être mise à jour."
-        },
-        "editTitle": "Modifier l’organisation"
+          "createSuccess": "Organisation ajoutée.",
+          "updateSuccess": "Organisation enregistrée.",
+          "saveFailed": "L’organisation n’a pas pu être enregistrée."
+        }
       },
       "roles": {
         "owner": "Propriétaire",
@@ -700,264 +646,269 @@
         "manager": "Gestionnaire"
       },
       "invitationPending": "Invitation en attente",
-      "memberRemoved": "Membre retiré",
-      "memberRemoveFailed": "Le membre n'a pas pu être retiré",
-      "removeMemberConfirm": "Retirer {{name}} de cette organisation ?",
+      "memberRemoved": "{{name}} retiré.",
+      "memberRemoveFailed": "Le membre n’a pas pu être retiré.",
       "inviteDialog": {
-        "title": "Inviter un membre",
-        "subtitle": "Invitez un utilisateur à rejoindre {{name}}.",
-        "username": "Nom d'utilisateur",
-        "placeholder": "Rechercher un utilisateur…",
-        "send": "Envoyer l'invitation",
-        "sent": "Invitation envoyée",
-        "failed": "L'invitation n'a pas pu être envoyée",
-        "usernameRequired": "Saisissez un nom d'utilisateur"
+        "title": "Inviter quelqu’un dans {{name}}",
+        "username": "Nom d’utilisateur",
+        "send": "Envoyer l’invitation",
+        "sent": "Invitation envoyée.",
+        "failed": "L’invitation n’a pas pu être envoyée.",
+        "hint": "La personne doit avoir un compte sur cet INFRA-W et accepter l’invitation."
       },
       "audit": {
-        "save": "Enregistrer les paramètres",
-        "saved": "Paramètres d'audit enregistrés",
-        "saveFailed": "Les paramètres d'audit n'ont pas pu être enregistrés",
-        "loadFailed": "Les paramètres d'audit n'ont pas pu être chargés",
+        "saved": "Paramètres enregistrés.",
+        "saveFailed": "Les paramètres n’ont pas pu être enregistrés.",
+        "loadFailed": "Les paramètres n’ont pas pu être chargés.",
         "groups": {
           "recording": {
-            "title": "Enregistrement des sessions",
-            "description": "Enregistrez les sessions terminal et bureau à distance pour les relire."
+            "title": "Enregistrement",
+            "description": "Les enregistrements se lisent dans le journal d’audit."
           },
           "connection": {
-            "title": "Exigences de connexion",
-            "description": "Définissez ce que les utilisateurs doivent fournir avant de se connecter."
+            "title": "Connexion"
           },
           "activity": {
-            "title": "Journal d'activité",
-            "description": "Choisissez les activités écrites dans le journal d'audit."
+            "title": "Journal d’audit",
+            "description": "Les activités qui y sont inscrites."
           },
           "sharing": {
-            "title": "Partage de session",
-            "description": "Les liens de partage permettent à des personnes sans compte de regarder une session sur les serveurs de cette organisation."
+            "title": "Partage de sessions",
+            "description": "Avec un lien, des personnes sans compte peuvent regarder une session."
           }
         },
         "enableSessionRecording": {
           "title": "Enregistrer les sessions",
-          "description": "Enregistrez les sessions SSH, Telnet, RDP et VNC pour les relire plus tard."
+          "description": "SSH, Telnet, RDP et VNC"
         },
         "recordingRetentionDays": {
-          "title": "Conservation des enregistrements (jours)",
-          "description": "Durée de conservation des enregistrements avant suppression automatique (1-365 jours)."
+          "title": "Garder les enregistrements",
+          "description": "Ensuite, ils sont supprimés. De 1 à 365 jours."
         },
         "requireConnectionReason": {
-          "title": "Exiger un motif de connexion",
-          "description": "Les utilisateurs doivent indiquer un motif avant de se connecter à un serveur."
+          "title": "Demander un motif",
+          "description": "Les membres le saisissent avant de se connecter. Il figure dans le journal d’audit."
         },
         "allowMemberPastePassword": {
           "title": "Les membres peuvent coller les mots de passe partagés",
-          "description": "« Coller le mot de passe » dans le menu du terminal saisit le mot de passe d'une identité partagée dans le terminal, où il peut devenir visible. Désactivé, seuls le propriétaire et les gestionnaires peuvent l'utiliser."
+          "description": "« Coller le mot de passe » saisit le mot de passe d’une identité partagée dans le terminal, où il peut devenir visible. Si c’est désactivé, seuls le propriétaire et les gestionnaires peuvent le faire."
         },
         "enableFileOperationAudit": {
-          "title": "Opérations sur les fichiers",
-          "description": "Envois, téléchargements, suppressions et renommages via SFTP."
+          "title": "Fichiers",
+          "description": "Envoyer, télécharger, supprimer et renommer dans le gestionnaire de fichiers"
         },
         "enableServerConnectionAudit": {
-          "title": "Connexions aux serveurs",
-          "description": "Connexions et déconnexions SSH, SFTP et Proxmox."
+          "title": "Connexions",
+          "description": "SSH, SFTP et Proxmox"
         },
         "enableIdentityManagementAudit": {
-          "title": "Gestion des identités",
-          "description": "Création, modification et suppression d'identités."
+          "title": "Identités",
+          "description": "Ajouter, modifier et supprimer"
         },
         "enableIdentityCredentialsAccessAudit": {
-          "title": "Collage du mot de passe",
-          "description": "Utilisation de l'action de collage du mot de passe."
+          "title": "Mots de passe collés",
+          "description": "Qui a utilisé « Coller le mot de passe »"
         },
         "enableServerManagementAudit": {
-          "title": "Gestion des serveurs",
-          "description": "Création, modification et suppression des configurations de serveur."
+          "title": "Serveurs",
+          "description": "Ajouter, modifier et supprimer"
         },
         "enableFolderManagementAudit": {
-          "title": "Gestion des dossiers",
-          "description": "Création, modification et suppression de dossiers."
+          "title": "Dossiers",
+          "description": "Ajouter, modifier et supprimer"
         },
         "enableScriptExecutionAudit": {
-          "title": "Exécution de scripts",
-          "description": "Exécution de scripts et de tâches d'automatisation."
+          "title": "Scripts",
+          "description": "Qui a exécuté quel script, et où"
         },
         "allowSessionSharing": {
           "title": "Autoriser les liens de partage",
-          "description": "Les membres peuvent partager leurs sessions par un lien."
+          "description": "Les membres peuvent partager leurs propres sessions."
         },
         "allowWritableSharing": {
-          "title": "Autoriser la saisie par lien de partage",
-          "description": "Les spectateurs peuvent être autorisés à saisir ; désactivé, les liens sont toujours en lecture seule."
+          "title": "Autoriser la saisie",
+          "description": "Si c’est désactivé, les personnes avec un lien peuvent seulement regarder."
         },
         "shareMaxHours": {
-          "title": "Durée maximale d’un lien (heures)",
-          "description": "Les liens cessent de fonctionner au plus tard après cette durée (1–168 heures)."
+          "title": "Durée maximale des liens",
+          "description": "De 1 à 168 heures"
         }
       },
       "removeMember": "Retirer le membre",
-      "acceptInvitation": "Accepter l'invitation",
-      "declineInvitation": "Refuser l'invitation",
-      "edit": "Modifier l’organisation",
+      "acceptInvitation": "Accepter",
+      "declineInvitation": "Refuser",
       "makeManager": "Nommer gestionnaire",
-      "makeMember": "Rétrograder en membre",
-      "makeManagerFor": "Nommer {{name}} gestionnaire",
-      "makeMemberFor": "Rétrograder {{name}} en membre",
+      "makeMember": "Nommer simple membre",
       "transferOwnership": "Transférer la propriété",
-      "transferOwnershipTo": "Transférer la propriété à {{name}}",
-      "transferConfirm": "Faire de {{name}} le propriétaire de cette organisation ? Vous devenez gestionnaire et ne pouvez plus la supprimer ni changer les rôles.",
-      "ownershipTransferred": "La propriété a été transférée.",
+      "transferConfirm": "Vous devenez gestionnaire. Vous ne pouvez alors plus supprimer l’organisation ni changer les rôles.",
+      "ownershipTransferred": "Propriété transférée.",
       "transferFailed": "La propriété n’a pas pu être transférée.",
-      "roleChanged": "Le rôle a été modifié.",
+      "roleChanged": "Rôle modifié.",
       "roleChangeFailed": "Le rôle n’a pas pu être modifié.",
-      "removeMemberFor": "Retirer {{name}}",
       "exportAudit": "Exporter le journal d’audit",
-      "exportAuditFor": "Exporter le journal d’audit de {{name}}"
+      "empty": "Aucune organisation pour l’instant",
+      "emptyHint": "Dans une organisation, une équipe partage serveurs, identités, snippets et scripts.",
+      "loadFailed": "Les organisations n’ont pas pu être chargées.",
+      "membersLoadFailed": "Les membres n’ont pas pu être chargés.",
+      "invitationAccepted": "Vous êtes maintenant membre.",
+      "invitationDeclined": "Invitation refusée.",
+      "invitationFailed": "Votre réponse n’a pas pu être enregistrée.",
+      "deleteTitle": "Supprimer {{name}} ?",
+      "deleteConfirm": "Ses serveurs, dossiers, identités, snippets, scripts et intégrations sont supprimés, et tous les membres perdent l’accès. C’est définitif.",
+      "deleteAction": "Supprimer l’organisation",
+      "deleted": "{{name}} supprimée.",
+      "deleteFailed": "L’organisation n’a pas pu être supprimée.",
+      "leaveTitle": "Quitter {{name}} ?",
+      "leaveConfirm": "Vous perdez l’accès aux serveurs et aux identités. Pour revenir, il faut une nouvelle invitation.",
+      "leaveAction": "Quitter l’organisation",
+      "left": "Vous avez quitté {{name}}.",
+      "leaveFailed": "Vous n’avez pas pu quitter l’organisation.",
+      "transferTitle": "Faire de {{name}} le propriétaire ?",
+      "removeTitle": "Retirer {{name}} ?",
+      "removeConfirm": "{{name}} perd l’accès aux serveurs et aux identités de cette organisation."
     },
     "users": {
-      "title": "{{count}} utilisateurs",
-      "createNewUser": "Créer un nouvel utilisateur",
-      "searchPlaceholder": "Cherche des utilisateurs...",
-      "twoFactorEnabled": "2FA activé",
-      "twoFactorDisabled": "2FA désactivé",
-      "noUsers": "Aucun utilisateur trouvé",
-      "noUsersDescription": "Crée un nouvel utilisateur pour commencer.",
-      "noSearchResults": "Aucun utilisateur trouvé",
-      "noSearchResultsDescription": "Essaie d'ajuster ta requête de recherche.",
+      "createNewUser": "Ajouter un utilisateur",
+      "searchPlaceholder": "Rechercher un utilisateur…",
       "table": {
         "user": "Utilisateur",
         "role": "Rôle",
-        "twoFactor": "2FA",
-        "actions": "Actions utilisateur"
+        "twoFactor": "Double authentification"
       },
       "roles": {
-        "admin": "Admin",
+        "admin": "Administrateur",
         "user": "Utilisateur"
-      },
-      "contextMenu": {
-        "changePassword": "Modifier le mot de passe",
-        "promoteToAdmin": "Promouvoir à l'administration",
-        "demoteToUser": "Rétrograde à l'utilisateur",
-        "deleteUser": "Supprimer l'utilisateur",
-        "loginAsUser": "Connecte-toi en tant qu'utilisateur",
-        "deleteConfirm": "Cela supprime définitivement l’utilisateur et toutes ses données personnelles. Les organisations qu’il possède passent à un gestionnaire ou au membre le plus ancien ; une organisation dont il est le seul membre est supprimée.",
-        "promoteConfirm": "L'utilisateur sera ainsi promu au rang d'administrateur.",
-        "demoteConfirm": "Cela rétrogradera l'utilisateur à un utilisateur normal.",
-        "loginAsConfirm": "Se connecter en tant que {{name}} ? Vous travaillez en tant que cet utilisateur jusqu'à ce que vous reveniez à votre compte. Cette action est enregistrée dans le journal d'audit.",
-        "lockUser": "Verrouiller le compte",
-        "unlockUser": "Déverrouiller le compte",
-        "lockConfirm": "Verrouiller {{name}} ? Le compte est déconnecté partout et ne peut plus se connecter jusqu’à son déverrouillage. Ses données sont conservées.",
-        "unlockConfirm": "Déverrouiller {{name}} ? Le compte peut à nouveau se connecter.",
-        "resetSecondFactor": "Réinitialiser l’authentification à deux facteurs",
-        "resetSecondFactorConfirm": "Réinitialiser l’authentification à deux facteurs de {{name}} ? La configuration de l’application d’authentification et toutes les clés d’accès sont supprimées ; l’utilisateur peut en configurer de nouvelles après s’être connecté avec son mot de passe."
       },
       "locked": "Verrouillé",
       "passkeys_one": "{{count}} clé d’accès",
       "passkeys_other": "{{count}} clés d’accès",
-      "messages": {
-        "locked": "{{name}} est verrouillé.",
-        "unlocked": "{{name}} est déverrouillé.",
-        "secondFactorReset": "L’authentification à deux facteurs de {{name}} a été réinitialisée."
-      },
       "sessions": {
         "title": "Appareils connectés",
-        "description": "Tous les navigateurs connectés à cette instance. Déconnecter un appareil met fin à sa session ; l’utilisateur peut se reconnecter, sauf si le compte est verrouillé.",
-        "empty": "Personne n’est connecté.",
-        "signedOut": "L’appareil a été déconnecté.",
-        "openedBy": "Ouverte par {{name}} avec « Se connecter en tant que »",
-        "deletedAccount": "Compte supprimé"
+        "description": "Tous les navigateurs connectés. Une personne déconnectée ici peut se reconnecter, sauf si son compte est verrouillé.",
+        "empty": "Personne n’est connecté",
+        "signedOut": "Appareil déconnecté.",
+        "openedBy": "Ouvert par {{name}} avec « Se connecter en tant que cet utilisateur »",
+        "deletedAccount": "Compte supprimé",
+        "loadFailed": "Les appareils connectés n’ont pas pu être chargés."
       },
       "tokens": {
         "title": "Jetons d’API",
-        "description": "Jetons de tous les utilisateurs. Un jeton révoqué cesse aussitôt de fonctionner, de même que ceux des comptes verrouillés.",
-        "empty": "Personne n’a créé de jeton d’API."
+        "description": "Les jetons de tous les utilisateurs. Ceux des comptes verrouillés ne fonctionnent pas.",
+        "empty": "Aucun jeton d’API pour l’instant",
+        "loadFailed": "Les jetons d’API n’ont pas pu être chargés."
+      },
+      "count_one": "{{count}} utilisateur",
+      "count_other": "{{count}} utilisateurs",
+      "loadFailed": "Les utilisateurs n’ont pas pu être chargés.",
+      "noMatch": "Aucun utilisateur trouvé",
+      "noMatchHint": "Essayez un autre nom.",
+      "twoFactorOn": "Activée",
+      "twoFactorOff": "Désactivée",
+      "actions": {
+        "setPassword": "Définir le mot de passe",
+        "promote": "Nommer administrateur",
+        "demote": "Repasser en utilisateur normal",
+        "resetTwoFactor": "Réinitialiser la double authentification",
+        "lock": "Verrouiller le compte",
+        "unlock": "Déverrouiller le compte",
+        "signInAs": "Se connecter en tant que cet utilisateur",
+        "delete": "Supprimer l’utilisateur"
+      },
+      "confirm": {
+        "promoteTitle": "Nommer {{name}} administrateur ?",
+        "promote": "Les administrateurs gèrent tous les utilisateurs, les paramètres et les sauvegardes.",
+        "demoteTitle": "Repasser {{name}} en utilisateur normal ?",
+        "demote": "Le compte garde ses serveurs et ses identités, mais ne peut plus gérer INFRA-W.",
+        "resetTwoFactorTitle": "Réinitialiser la double authentification de {{name}} ?",
+        "resetTwoFactor": "L’application d’authentification et toutes les clés d’accès sont retirées. Après une connexion par mot de passe, l’utilisateur peut en configurer de nouvelles.",
+        "lockTitle": "Verrouiller {{name}} ?",
+        "lock": "L’utilisateur est déconnecté partout et ne peut plus se connecter tant que vous ne déverrouillez pas le compte. Toutes les données restent.",
+        "unlockTitle": "Déverrouiller {{name}} ?",
+        "unlock": "L’utilisateur peut de nouveau se connecter.",
+        "signInAsTitle": "Se connecter en tant que {{name}} ?",
+        "signInAs": "Vous travaillez sous ce compte jusqu’à ce que vous reveniez au vôtre. Le journal d’audit l’enregistre.",
+        "deleteTitle": "Supprimer {{name}} ?",
+        "delete": "Le compte et tous les serveurs, identités et snippets personnels sont supprimés. Les organisations de cet utilisateur passent à un gestionnaire ou au plus ancien membre ; une organisation sans autre membre est supprimée. C’est définitif."
+      },
+      "messages": {
+        "promote": "{{name}} est maintenant administrateur.",
+        "demote": "{{name}} est maintenant un utilisateur normal.",
+        "resetTwoFactor": "La double authentification de {{name}} est réinitialisée.",
+        "lock": "{{name}} est verrouillé.",
+        "unlock": "{{name}} est déverrouillé.",
+        "delete": "{{name}} a été supprimé."
       }
     },
-    "userDialog": {
-      "title": "Créer un nouvel utilisateur",
-      "firstName": "Prénom",
-      "lastName": "Nom de famille",
-      "username": "Nom d'utilisateur",
-      "password": "Mot de passe",
-      "firstNamePlaceholder": "Prénom",
-      "lastNamePlaceholder": "Nom de famille",
-      "usernamePlaceholder": "Nom d'utilisateur",
-      "passwordPlaceholder": "Mot de passe",
-      "create": "Créer",
-      "errorOccurred": "Une erreur s'est produite"
-    },
     "sessions": {
-      "lastActivity": "Dernière activité : {{date}} de {{ip}}",
-      "currentSession": "Session en cours",
-      "logout": "Se déconnecter",
-      "revoke": "Déconnecter",
+      "lastActivity": "Dernière activité le {{date}} depuis {{ip}}",
+      "currentSession": "Cet appareil",
       "browserOn": "{{browser}} {{version}} sur {{os}} {{osVersion}}",
-      "signedIn": "Connecté : {{date}}",
+      "signedIn": "Connecté le {{date}}",
       "signOutOthers": "Déconnecter tous les autres appareils",
       "othersSignedOut_one": "{{count}} autre appareil déconnecté.",
-      "othersSignedOut_other": "{{count}} autres appareils déconnectés."
+      "othersSignedOut_other": "{{count}} autres appareils déconnectés.",
+      "signOut": "Déconnecter",
+      "signOutOthersTitle": "Déconnecter tous les autres appareils ?",
+      "signOutOthersConfirm": "Seul ce navigateur reste connecté.",
+      "loadFailed": "Les appareils connectés n’ont pas pu être chargés."
     },
     "keymaps": {
       "resetAll": "Réinitialiser tout",
       "actions": {
         "search": {
-          "title": "Recherche",
-          "description": "Ouvre l'entrée de recherche"
+          "title": "Rechercher un serveur",
+          "description": "Va au champ de recherche au-dessus de la liste des serveurs"
         },
         "quickaction": {
-          "title": "Action rapide",
-          "description": "Ouvre le menu d'action rapide"
+          "title": "Recherche rapide",
+          "description": "Trouve serveurs, snippets et pages depuis n’importe où"
         },
         "snippets": {
-          "title": "Bribes",
-          "description": "Ouvre la boîte de dialogue des snippets"
+          "title": "Snippets",
+          "description": "Ouvre les snippets dans un terminal"
         },
         "keyboardshortcuts": {
-          "title": "Raccourcis clavier",
-          "description": "Ouvre le menu des raccourcis clavier"
+          "title": "Envoyer une combinaison de touches",
+          "description": "Pour les touches que le navigateur garde pour lui, sur un bureau à distance"
         },
         "broadcast": {
-          "title": "Mode diffusion",
-          "description": "Basculer le mode de diffusion lors de l'utilisation de la vue fractionnée"
+          "title": "Écrire dans tous les terminaux",
+          "description": "En vue partagée, envoie votre saisie à chaque terminal"
         },
         "copy": {
-          "title": "Copie",
-          "description": "Copie le texte sélectionné dans le presse-papiers"
+          "title": "Copier",
+          "description": "Copie le texte sélectionné dans un terminal"
         },
         "fullscreen": {
           "title": "Plein écran",
-          "description": "Basculer en mode plein écran"
+          "description": "Affiche seulement la session"
         }
       },
       "recorder": {
         "pressKeys": "Appuyez sur les touches… (Échap pour annuler)",
-        "save": "Sauvegarde",
-        "cancel": "Annuler",
-        "reset": "Remise à zéro"
+        "reset": "Réinitialiser le raccourci : {{name}}",
+        "change": "Modifier le raccourci : {{name}}"
       },
       "messages": {
-        "updateSuccess": "Keybind mis à jour avec succès",
-        "updateFailed": "Échec de la mise à jour du keybind",
-        "resetSuccess": "Réinitialisation de la combinaison de touches par défaut",
-        "resetFailed": "Échec de la réinitialisation du keybind",
-        "resetAllSuccess": "Tous les raccourcis clavier sont réinitialisés aux valeurs par défaut.",
-        "resetAllFailed": "Échec de la réinitialisation des raccourcis clavier"
+        "updateSuccess": "Raccourci modifié.",
+        "updateFailed": "Le raccourci n’a pas pu être modifié.",
+        "resetSuccess": "Raccourci réinitialisé.",
+        "resetFailed": "Le raccourci n’a pas pu être réinitialisé.",
+        "resetAllSuccess": "Tous les raccourcis sont réinitialisés.",
+        "resetAllFailed": "Les raccourcis n’ont pas pu être réinitialisés.",
+        "loadFailed": "Les raccourcis n’ont pas pu être chargés."
       },
-      "enable": "Activer {{name}}"
+      "resetAllTitle": "Réinitialiser tous les raccourcis ?",
+      "resetAllConfirm": "Chaque raccourci retrouve ses touches d’origine."
     },
     "terminal": {
-      "title": "Terminal",
       "font": {
-        "title": "Police",
-        "description": "Personnaliser la famille de polices et la taille de votre terminal.",
-        "fontFamily": "Famille de polices",
+        "fontFamily": "Police",
         "fontSize": "Taille de la police"
       },
       "cursor": {
-        "title": "Curseur",
-        "description": "Personnalisez l'apparence et le comportement du curseur de votre terminal.",
-        "cursorStyle": "Style de curseur",
+        "cursorStyle": "Curseur",
         "cursorBlinking": "Curseur clignotant",
-        "enabled": "Activé",
-        "disabled": "Désactivé",
         "styles": {
           "block": "Bloc",
           "underline": "Souligné",
@@ -965,8 +916,7 @@
         }
       },
       "theme": {
-        "title": "Thème",
-        "description": "Choisissez un thème de couleur pour votre terminal.",
+        "title": "Couleurs",
         "default": "Par défaut"
       },
       "preview": {
@@ -975,131 +925,108 @@
     },
     "fileManager": {
       "defaultView": {
-        "title": "Mode d'affichage par défaut",
-        "description": "Choisis la présentation par défaut lors de l'ouverture du gestionnaire de fichiers.",
-        "list": "Vue de la liste",
-        "grid": "Vue en grille"
+        "title": "Afficher les fichiers en",
+        "list": "Liste",
+        "grid": "Grille"
       },
       "thumbnails": {
-        "title": "Vignettes d'images",
-        "description": "Affiche les vignettes des images dans la grille. Cela utilise une bande passante supplémentaire pour générer les aperçus."
+        "title": "Aperçu des images",
+        "description": "Montre de petites images dans la grille. Le serveur doit pour cela charger chaque image."
       },
       "hiddenFiles": {
         "title": "Fichiers cachés",
-        "description": "Contrôle la visibilité des fichiers et dossiers cachés (noms commençant par un point)."
+        "description": "Fichiers et dossiers dont le nom commence par un point"
       },
       "deleteConfirmation": {
-        "title": "Confirmation de suppression",
-        "description": "Demande une confirmation avant de supprimer des fichiers et des dossiers."
+        "title": "Demander avant de supprimer",
+        "description": "Si c’est désactivé, un clic suffit pour supprimer des fichiers."
       },
       "dragDropAction": {
-        "title": "Action de glisser-déposer",
-        "description": "Action par défaut lorsque tu fais glisser des fichiers vers un nouvel emplacement.",
+        "title": "En glissant des fichiers",
+        "description": "Ce qui se passe quand vous déposez des fichiers sur un autre dossier",
         "move": "Déplacer",
-        "copy": "Copie",
-        "ask": "Demande"
+        "copy": "Copier",
+        "ask": "Demander"
       }
     },
     "authentication": {
-      "internalProviderName": "Internal Authentication",
-      "addProvider": "Ajouter un fournisseur",
+      "internalProviderName": "Nom d’utilisateur et mot de passe",
+      "addProvider": "Ajouter OpenID",
       "addLdapProvider": "Ajouter LDAP",
-      "system": "Système",
-      "systemDescription": "Authentification par nom d'utilisateur et mot de passe",
-      "deleteConfirm": "Cela supprimera définitivement ce fournisseur d'authentification.",
+      "system": "Intégré",
+      "systemDescription": "Des comptes qu’INFRA-W gère lui-même",
+      "deleteConfirm": "Les utilisateurs ne peuvent plus se connecter ainsi. Leurs comptes et leurs données restent.",
       "errors": {
-        "deleteProvider": "Erreur de suppression du fournisseur",
-        "toggleProvider": "Erreur dans le changement de fournisseur"
+        "deleteProvider": "La suppression n’a pas fonctionné.",
+        "toggleProvider": "L’activation ou la désactivation n’a pas fonctionné.",
+        "loadProviders": "Les modes de connexion n’ont pas pu être chargés."
       },
       "providerDialog": {
-        "createTitle": "Ajouter un fournisseur d'authentification",
-        "editTitle": "Modifier le fournisseur d'authentification",
         "fields": {
-          "displayName": "Nom d'affichage",
-          "displayNamePlaceholder": "par exemple : le SSO de l'entreprise",
-          "issuerUrl": "URL de l'émetteur",
-          "issuerUrlPlaceholder": "https://auth.company.com",
-          "clientId": "ID du client",
-          "clientIdPlaceholder": "ID du client",
-          "clientSecret": "Secret du client",
-          "clientSecretPlaceholder": "Secret du client",
-          "clientSecretPlaceholderEdit": "Laisser vide pour garder existant",
-          "redirectUri": "Rediriger l'URI",
-          "redirectUriPlaceholder": "https://your-domain.com/api/oidc/callback",
-          "scope": "Champ d'application",
-          "scopePlaceholder": "profil openid",
-          "usernameAttribute": "Attribut du nom d'utilisateur",
-          "usernameAttributePlaceholder": "nom d'utilisateur préféré",
-          "firstNameAttribute": "Attribut du prénom",
-          "firstNameAttributePlaceholder": "prénom",
-          "lastNameAttribute": "Attribut du nom de famille",
-          "lastNameAttributePlaceholder": "nom_de_famille",
-          "groupsClaim": "Revendication des groupes",
-          "groupsClaimPlaceholder": "groups",
-          "adminGroups": "Groupes d’administrateurs (un par ligne)",
-          "adminGroupsPlaceholder": "infra-admins",
-          "organizationGroups": "Organisations par groupe",
+          "clientId": "ID client",
+          "clientSecret": "Secret client",
+          "redirectUri": "Adresse de redirection",
+          "scope": "Scope",
+          "usernameAttribute": "Nom d’utilisateur",
+          "firstNameAttribute": "Prénom",
+          "lastNameAttribute": "Nom de famille",
+          "groupsClaim": "Champ des groupes",
+          "adminGroups": "Administrateurs",
+          "organizationGroups": "Organisations",
           "mappingGroup": "Groupe",
           "removeMapping": "Supprimer la correspondance",
-          "addMapping": "Ajouter une correspondance"
+          "addMapping": "Ajouter une correspondance",
+          "name": "Nom",
+          "nameHint": "Affiché sur le bouton de la page de connexion",
+          "issuer": "Adresse (issuer)",
+          "redirectUriHint": "Saisissez la même adresse dans votre service de connexion.",
+          "groupsClaimHint": "Laisser vide pour ignorer les groupes.",
+          "adminGroupsHint": "Un groupe par ligne. Ses membres deviennent administrateurs, tous les autres utilisateurs normaux. Si le champ est vide, INFRA-W ne change pas les rôles.",
+          "organizationGroupsHint": "Les membres d’un groupe rejoignent l’organisation. INFRA-W ne les en retire jamais."
         },
-        "advanced": {
-          "show": "Afficher les paramètres avancés",
-          "hide": "Cacher les paramètres avancés"
+        "add": "Ajouter OpenID",
+        "saveFailed": "L’enregistrement n’a pas fonctionné.",
+        "pages": {
+          "provider": "Service",
+          "users": "Utilisateurs",
+          "groups": "Groupes"
         },
-        "actions": {
-          "addProvider": "Ajouter un fournisseur",
-          "saveChanges": "Sauvegarder les changements"
-        },
-        "messages": {
-          "saveFailed": "Échec de l'enregistrement du fournisseur"
-        },
-        "groups": {
-          "title": "Correspondance des groupes",
-          "description": "Lit les groupes de l’utilisateur dans une revendication du jeton à chaque connexion. Les groupes d’administrateurs déterminent le rôle (sans eux, il reste inchangé) ; les groupes d’organisation ajoutent l’utilisateur aux organisations mais ne l’en retirent jamais. Ajoutez la portée qui fournit la revendication (souvent « groups »)."
-        }
+        "usersDescription": "Les champs qu’INFRA-W lit quand il crée un compte. Les valeurs par défaut conviennent à la plupart des services.",
+        "groupsDescription": "INFRA-W lit les groupes à chaque connexion. Le scope doit les contenir, il s’appelle souvent « groups »."
       },
       "ldapDialog": {
-        "createTitle": "Ajouter un fournisseur LDAP",
-        "editTitle": "Modifier le fournisseur LDAP",
         "fields": {
-          "displayName": "Nom d'affichage",
-          "displayNamePlaceholder": "par exemple, LDAP de l'entreprise",
-          "host": "Hôte",
-          "hostPlaceholder": "ldap.company.com",
-          "port": "Port",
-          "bindDN": "Lier le DN",
-          "bindDNPlaceholder": "cn=admin,dc=company,dc=com",
-          "bindPassword": "Lier le mot de passe",
-          "bindPasswordPlaceholder": "Lier le mot de passe",
-          "bindPasswordPlaceholderEdit": "Laisse en blanc pour conserver l'existant",
-          "baseDN": "Base DN",
-          "baseDNPlaceholder": "dc=company,dc=com",
-          "userSearchFilter": "Filtre de recherche de l'utilisateur",
-          "userSearchFilterPlaceholder": "(uid={{username}}) ou (sAMAccountName={{username}})",
-          "useTLS": "Utilise TLS/SSL",
-          "usernameAttribute": "Attribut du nom d'utilisateur",
-          "usernameAttributePlaceholder": "uid",
-          "emailAttribute": "Attribut de l'email",
-          "emailAttributePlaceholder": "courrier",
-          "firstNameAttribute": "Attribut du prénom",
-          "firstNameAttributePlaceholder": "nom donné",
-          "lastNameAttribute": "Attribut du nom de famille",
-          "lastNameAttributePlaceholder": "sn",
+          "bindDN": "Lire avec le compte",
+          "bindPassword": "Mot de passe de ce compte",
+          "baseDN": "Chercher les utilisateurs dans",
+          "userSearchFilter": "Filtre",
+          "useTLS": "Chiffrer la connexion",
           "organizations": "Organisations",
-          "organizationsPlaceholder": "Sélectionner des organisations",
-          "adminGroupDNs": "DN des groupes admin",
-          "adminGroupDNsPlaceholder": "Un DN par ligne, ex. cn=admins,ou=groups,dc=company,dc=com",
-          "groupSearchBaseDN": "Base DN de recherche de groupes",
-          "groupSearchBaseDNPlaceholder": "ou=groups,dc=company,dc=com",
-          "groupSearchFilter": "Filtre de recherche de groupes",
-          "groupSearchFilterPlaceholder": "(member={{dn}})",
-          "groupNameAttribute": "Attribut du nom du groupe",
-          "groupNameAttributePlaceholder": "cn",
-          "groupMemberAttribute": "Attribut membre du groupe",
-          "groupMemberAttributePlaceholder": "member",
-          "connectionTimeoutMs": "Délai de connexion (ms)",
-          "searchTimeoutMs": "Délai de recherche (ms)"
+          "adminGroupDNs": "Administrateurs",
+          "groupSearchBaseDN": "Chercher les groupes dans",
+          "groupSearchFilter": "Filtre des groupes",
+          "groupNameAttribute": "Champ du nom de groupe",
+          "groupMemberAttribute": "Champ des membres",
+          "connectionTimeoutMs": "Attendre la connexion",
+          "searchTimeoutMs": "Attendre une recherche",
+          "name": "Nom",
+          "nameHint": "Affiché dans la liste des modes de connexion",
+          "server": "Serveur",
+          "useTLSHint": "LDAPS, normalement sur le port 636. INFRA-W doit connaître l’autorité de certification.",
+          "bindDNHint": "Un compte qui a seulement le droit de lire l’annuaire",
+          "baseDNHint": "Base DN",
+          "userSearchFilterHint": "{{username}} représente le nom saisi.",
+          "usernameAttr": "Nom d’utilisateur",
+          "emailAttr": "E-mail",
+          "firstNameAttr": "Prénom",
+          "lastNameAttr": "Nom de famille",
+          "organizationsHint": "Toute personne qui se connecte ainsi les rejoint.",
+          "noOrganization": "Aucune",
+          "adminGroupDNsHint": "Un DN de groupe par ligne. Les membres deviennent administrateurs.",
+          "groupSearchBaseDNHint": "Laisser vide pour utiliser le base DN.",
+          "groupSearchFilterHint": "{{dn}} représente le DN de l’utilisateur.",
+          "connectionTimeoutMsHint": "En millisecondes",
+          "searchTimeoutMsHint": "En millisecondes"
         },
         "summary": {
           "organizations_one": "{{count}} organisation liée",
@@ -1107,158 +1034,106 @@
           "adminGroups_one": "{{count}} groupe admin",
           "adminGroups_other": "{{count}} groupes admin"
         },
-        "advanced": {
-          "show": "Afficher les paramètres avancés",
-          "hide": "Cacher les paramètres avancés"
-        },
-        "actions": {
-          "addProvider": "Ajouter un fournisseur",
-          "saveChanges": "Sauvegarder les changements",
-          "testConnection": "Connexion de test",
-          "testing": "Test...",
-          "testUsers": "Tester les utilisateurs",
-          "testingUsers": "Test des utilisateurs..."
-        },
-        "messages": {
-          "saveFailed": "N'a pas réussi à sauvegarder le fournisseur",
-          "saveFirst": "Sauvegarde d'abord le fournisseur pour tester la connexion",
-          "testSuccess": "Test de connexion réussi",
-          "testFailed": "Le test de connexion a échoué",
-          "testUsersSuccess": "Test de découverte des utilisateurs terminé",
-          "testUsersFailed": "Le test de découverte des utilisateurs a échoué"
-        },
-        "diagnostics": {
-          "connectionTitle": "Diagnostic de connexion",
-          "usersTitle": "Diagnostic de découverte des utilisateurs",
-          "host": "Hôte",
-          "port": "Port",
-          "tls": "TLS",
-          "baseDN": "Base DN",
-          "bindDN": "Bind DN",
-          "durationMs": "Durée (ms)",
-          "searchProbe": "Sonde de recherche",
-          "searchSampleCount": "Nombre d'échantillons",
-          "rawEntries": "Entrées brutes",
-          "usersFound": "Utilisateurs trouvés",
-          "adminCandidates": "Candidats admin",
-          "limit": "Limite",
-          "matchedUsers": "Utilisateurs trouvés",
-          "adminUsers": "Utilisateurs marqués admin",
-          "noUsers": "Aucun utilisateur trouvé",
-          "noAdminUsers": "Aucun candidat admin trouvé",
-          "success": "Succès",
-          "failed": "Échec",
-          "notRun": "Non exécuté",
-          "enabled": "Activé",
-          "disabled": "Désactivé"
-        },
         "preset": {
-          "title": "Commencer avec un modèle d'annuaire",
-          "description": "Appliquez une configuration de départ, puis adaptez le serveur et l'identité de liaison à votre annuaire.",
+          "title": "Partir d’un modèle",
+          "description": "Remplit les valeurs habituelles de votre annuaire.",
+          "domain": "Domaine",
+          "apply": "Remplir",
+          "invalidDomain": "Saisissez un domaine comme corp.example.com."
+        },
+        "add": "Ajouter LDAP",
+        "activation": "Il reste désactivé jusqu’à ce que vous l’activiez dans la liste. Testez d’abord la connexion.",
+        "testUsers": "Tester les utilisateurs",
+        "saveFailed": "L’enregistrement n’a pas fonctionné.",
+        "pages": {
           "directory": "Annuaire",
-          "domain": "Domaine de l'annuaire",
-          "apply": "Appliquer les valeurs par défaut",
-          "help": "Les deux modèles utilisent LDAPS (636). Créez un compte de service dédié en lecture seule, saisissez son mot de passe et faites confiance à l'autorité de certification de votre annuaire sur le serveur INFRA-W. Les groupes d'administrateurs restent vides jusqu'à ce que vous les attribuiez.",
-          "activation": "Les nouveaux fournisseurs sont enregistrés désactivés. Testez la connexion, vérifiez les correspondances des utilisateurs et administrateurs, puis activez le fournisseur dans Authentification.",
-          "invalidDomain": "Saisissez un domaine d'annuaire tel que corp.example.com."
+          "users": "Utilisateurs",
+          "groups": "Groupes",
+          "advanced": "Avancé",
+          "result": "Résultat du test"
+        },
+        "result": {
+          "connectionWorks": "La connexion fonctionne.",
+          "connectionFailed": "La connexion ne fonctionne pas.",
+          "usersRead": "Les utilisateurs ont été lus.",
+          "server": "Serveur",
+          "tls": "Chiffrée",
+          "on": "Oui",
+          "off": "Non",
+          "bindDN": "Compte",
+          "baseDN": "Base DN",
+          "search": "Recherche d’essai",
+          "searchWorks_one": "Fonctionne, {{count}} entrée trouvée",
+          "searchWorks_other": "Fonctionne, {{count}} entrées trouvées",
+          "searchFailed": "Ne fonctionne pas",
+          "searchNotRun": "Pas exécutée",
+          "duration": "Durée",
+          "users": "Utilisateurs ({{count}})",
+          "noUsers": "Aucun utilisateur trouvé. Vérifiez le base DN et le filtre.",
+          "administrators": "Administrateurs ({{count}})",
+          "noAdministrators": "Aucun n’est administrateur."
         }
       },
-      "editProvider": "Modifier le fournisseur",
-      "deleteProvider": "Supprimer le fournisseur",
-      "enableProvider": "Activer {{name}}",
-      "providers": "Méthodes de connexion",
+      "deleteProvider": "Supprimer",
+      "providers": "Modes de connexion",
       "sessions": {
-        "title": "Sessions de connexion",
-        "description": "Les utilisateurs sont déconnectés après une période sans activité et après une durée maximale de session. Les modifications s'appliquent en moins d'une minute.",
-        "sessionIdleHours": "Déconnexion après inactivité",
-        "sessionIdleHoursDescription": "Le travail dans un terminal, un bureau à distance ou le gestionnaire de fichiers compte comme activité.",
-        "sessionMaxDays": "Durée maximale de session",
-        "sessionMaxDaysDescription": "Les utilisateurs se reconnectent après ce délai, même s'ils sont actifs.",
-        "hours": "heures",
-        "days": "jours",
-        "save": "Enregistrer",
-        "saved": "Paramètres des sessions de connexion enregistrés.",
-        "loadFailed": "Impossible de charger les paramètres des sessions de connexion.",
-        "saveFailed": "Impossible d'enregistrer les paramètres des sessions de connexion."
-      }
+        "title": "Combien de temps les utilisateurs restent connectés",
+        "description": "Les modifications prennent effet en moins d’une minute.",
+        "sessionIdleHours": "Déconnecter après une pause de",
+        "sessionIdleHoursDescription": "Un terminal, un bureau à distance ou le gestionnaire de fichiers ouvert compte comme activité.",
+        "sessionMaxDays": "Déconnecter au plus tard après",
+        "sessionMaxDaysDescription": "Vaut aussi pour les utilisateurs actifs en permanence.",
+        "saved": "Enregistré.",
+        "loadFailed": "Ces paramètres n’ont pas pu être chargés.",
+        "saveFailed": "Ces paramètres n’ont pas pu être enregistrés."
+      },
+      "switchTitle": "Activer {{name}} ?",
+      "switchConfirm": "Cela désactive : {{others}}. Un seul de ces modes peut être activé. Assurez-vous qu’un administrateur peut se connecter avec {{name}}.",
+      "switchAction": "Activer"
     },
     "monitoring": {
-      "loading": "Chargement des paramètres de surveillance...",
-      "saveSettings": "Sauvegarder les réglages",
-      "saveSuccess": "Paramètres de surveillance enregistrés avec succès",
       "seconds": "secondes",
-      "statusChecker": {
-        "enable": {
-          "title": "Activer le vérificateur d'état",
-          "description": "Vérifie automatiquement si les serveurs sont en ligne ou hors ligne. Si cette option est désactivée, tous les serveurs seront marqués comme étant en ligne."
-        },
-        "interval": {
-          "title": "Intervalle de vérification",
-          "description": "Fréquence de vérification de l'état du serveur (10-300 secondes)"
-        }
-      },
-      "errors": {
-        "loadSettings": "Échec du chargement des paramètres de surveillance",
-        "saveSettings": "Échec de l'enregistrement des paramètres de surveillance"
-      }
+      "enabled": "Vérifier les serveurs",
+      "enabledDescription": "Si c’est désactivé, tous les serveurs passent pour en ligne.",
+      "interval": "Toutes les",
+      "intervalDescription": "De 10 à 300 secondes",
+      "saved": "Enregistré.",
+      "saveFailed": "Ces paramètres n’ont pas pu être enregistrés.",
+      "loadFailed": "Ces paramètres n’ont pas pu être chargés."
     },
     "identities": {
-      "createIdentity": "Créer une identité",
+      "createIdentity": "Ajouter une identité",
       "personal": "Personnel",
-      "noUsername": "Pas de nom d'utilisateur",
+      "noUsername": "Pas de nom d’utilisateur",
       "sshKey": "Clé SSH",
       "password": "Mot de passe",
       "passbolt": "Passbolt",
-      "editIdentity": "Modifier l'identité",
-      "deleteIdentity": "Supprimer l'identité",
-      "noIdentitiesDescription": "Créez votre première identité pour commencer avec les connexions de serveur",
-      "noSharedIdentities": "Cette organisation n'a pas encore d'identités partagées. Son propriétaire et ses gestionnaires peuvent en ajouter.",
-      "deleteConfirm": "Êtes-vous sûr de vouloir supprimer \"{{name}}\" ? Cette action ne peut pas être annulée et supprimera cette identité de tous les serveurs qui l'utilisent.",
-      "deleteSuccess": "Identité supprimée avec succès",
-      "deleteError": "Échec de la suppression de l'identité",
+      "deleteIdentity": "Supprimer l’identité",
+      "deleteConfirm": "Elle est retirée de tous les serveurs qui l’utilisent. C’est définitif.",
+      "deleteSuccess": "Identité supprimée.",
       "dialog": {
-        "createTitle": "Créer une nouvelle identité",
-        "editTitle": "Modifier l'identité",
         "fields": {
-          "name": "Nom d'identité",
-          "namePlaceholder": "Saisis le nom de l'identité",
-          "username": "Nom d'utilisateur",
-          "usernamePlaceholder": "Nom d'utilisateur (facultatif)",
-          "authType": "Type d'authentification",
-          "password": "Mot de passe",
-          "passwordPlaceholder": "Saisis le mot de passe",
-          "passwordPlaceholderEdit": "Laissez vide pour conserver le mot de passe actuel",
-          "sshKey": "Clé privée SSH",
-          "passphrase": "Phrase de passe (facultatif)",
-          "passphrasePlaceholder": "Saisir la phrase d'authentification (facultatif)",
-          "passphrasePlaceholderEdit": "Laisser vide pour conserver le mot de passe actuel",
-          "passboltEntry": "Entrée Passbolt",
-          "passboltEntryPlaceholder": "Adresse ou ID de l'entrée dans Passbolt"
-        },
-        "authTypes": {
-          "password": "Mot de passe",
-          "ssh": "Clé SSH",
-          "passbolt": "Mot de passe depuis Passbolt"
-        },
-        "actions": {
-          "cancel": "Annuler",
-          "create": "Créer une identité",
-          "update": "Mise à jour de l'identité"
+          "passboltEntry": "Entrée dans Passbolt",
+          "passboltEntryHint": "Collez l’adresse ou l’ID de l’entrée."
         },
         "messages": {
-          "nameRequired": "Le nom de l'identité est obligatoire",
-          "passwordRequired": "Le mot de passe est nécessaire",
-          "sshKeyRequired": "Une clé SSH est nécessaire",
-          "passboltEntryRequired": "Saisissez l'adresse ou l'ID de l'entrée Passbolt",
-          "createSuccess": "Identité créée avec succès",
-          "updateSuccess": "L'identité a été mise à jour avec succès",
-          "createFailed": "Échec de la création de l'identité",
-          "updateFailed": "Échec de la mise à jour de l'identité"
+          "nameRequired": "Saisissez un nom.",
+          "passwordRequired": "Saisissez un mot de passe.",
+          "sshKeyRequired": "Choisissez un fichier de clé.",
+          "passboltEntryRequired": "Saisissez l’adresse ou l’ID de l’entrée Passbolt.",
+          "createSuccess": "Identité ajoutée.",
+          "updateSuccess": "Identité enregistrée.",
+          "usernameRequired": "Saisissez un nom d’utilisateur.",
+          "saveFailed": "L’identité n’a pas pu être enregistrée."
         }
-      }
+      },
+      "empty": "Aucune identité pour l’instant",
+      "emptyHint": "Une identité est un nom d’utilisateur avec un mot de passe ou une clé. Vous la choisissez en ajoutant un serveur.",
+      "emptyMemberHint": "Le propriétaire et les gestionnaires de cette organisation peuvent en ajouter.",
+      "deleteFailed": "L’identité n’a pas pu être supprimée."
     },
     "vault": {
-      "description": "Le coffre chiffre vos identités personnelles avec une clé qu'INFRA-W ne conserve pas. Vous le déverrouillez une fois par connexion ; sans cela, ni un administrateur ni une copie de la base de données ne peuvent lire vos mots de passe et clés. Les identités des organisations ne sont pas concernées.",
+      "description": "Sans votre phrase secrète, ni un administrateur ni quelqu’un avec une copie de la base de données ne peut lire vos mots de passe et vos clés. Vous déverrouillez le coffre une fois après la connexion. Les identités des organisations n’y sont pas.",
       "status": "État",
       "state": {
         "off": "Désactivé",
@@ -1268,23 +1143,23 @@
       "setUp": "Configurer le coffre",
       "unlock": "Déverrouiller",
       "lock": "Verrouiller maintenant",
-      "offHint": "Non configuré. Vos identifiants personnels sont chiffrés uniquement avec la clé du serveur.",
+      "offHint": "Vos identités personnelles sont chiffrées seulement avec la clé du serveur.",
       "needsHttps": "Le coffre nécessite HTTPS. Ouvrez INFRA-W via son adresse HTTPS pour le configurer.",
       "passphrase": "Phrase secrète de récupération",
-      "passphraseHint": "Déverrouille le coffre sur tout appareil et tout navigateur.",
+      "passphraseHint": "Déverrouille le coffre sur chaque appareil.",
       "changePassphrase": "Changer",
       "passbolt": {
         "title": "Passbolt",
-        "description": "Les identités peuvent prendre leur mot de passe dans Passbolt au lieu de le stocker ici. INFRA-W se connecte à Passbolt en votre nom, avec votre clé Passbolt conservée dans ce coffre, et ne lit que les entrées auxquelles des identités renvoient.",
+        "description": "Les identités peuvent prendre leur mot de passe dans Passbolt au lieu de l’enregistrer ici. INFRA-W ne lit que les entrées que vos identités utilisent.",
         "server": "Serveur Passbolt",
-        "serverDescription": "Adresse du Passbolt que les utilisateurs de cet INFRA-W peuvent lier. Visible uniquement par les administrateurs.",
-        "fingerprint": "Clé du serveur {{fingerprint}}. Comparez-la avec l'empreinte affichée par Passbolt.",
+        "serverDescription": "Les utilisateurs de cet INFRA-W peuvent y lier leur compte. Seuls les administrateurs voient ce réglage.",
+        "fingerprint": "Clé du serveur {{fingerprint}}. Comparez-la avec l’empreinte affichée par Passbolt.",
         "serverSaved": "Serveur Passbolt enregistré.",
         "serverRemoved": "Serveur Passbolt supprimé.",
         "notLinked": "Aucun compte Passbolt lié",
         "linkHint": "Liez votre compte pour utiliser des identités dont le mot de passe est dans Passbolt.",
         "unlockFirst": "Déverrouillez le coffre pour lier votre compte Passbolt.",
-        "linkedAs": "Lié en tant qu'utilisateur Passbolt {{userId}}",
+        "linkedAs": "Lié en tant qu’utilisateur Passbolt {{userId}}",
         "keyFingerprint": "Clé {{fingerprint}}",
         "link": "Lier le compte",
         "unlink": "Dissocier",
@@ -1292,174 +1167,160 @@
         "unlinked": "Compte Passbolt dissocié.",
         "dialog": {
           "title": "Lier votre compte Passbolt",
-          "description": "Votre clé privée et sa phrase secrète sont stockées dans votre coffre et utilisées uniquement lorsqu'il est déverrouillé. Elles ouvrent toutes les entrées Passbolt que vous pouvez voir ; un utilisateur Passbolt distinct pour INFRA-W, avec seulement les entrées nécessaires partagées, limite cela.",
+          "description": "Votre clé privée et sa phrase secrète sont stockées dans votre coffre et utilisées uniquement lorsqu’il est déverrouillé. Elles ouvrent toutes les entrées Passbolt que vous pouvez voir ; un utilisateur Passbolt distinct pour INFRA-W, avec seulement les entrées nécessaires partagées, limite cela.",
           "userId": "ID utilisateur Passbolt ou adresse de votre page utilisateur",
-          "userIdHint": "Dans Passbolt, sous Utilisateurs, sélectionnez-vous : l'adresse se termine par votre ID.",
+          "userIdHint": "Dans Passbolt, sous Utilisateurs, sélectionnez-vous : l’adresse se termine par votre ID.",
           "privateKey": "Fichier de clé privée",
           "privateKeyHint": "Dans Passbolt : Profil → Inspecteur de clés → Privée.",
-          "passphrase": "Phrase secrète de la clé",
-          "submit": "Lier"
-        }
+          "passphrase": "Phrase secrète de la clé"
+        },
+        "serverSaveFailed": "Le serveur Passbolt n’a pas pu être enregistré.",
+        "serverLoadFailed": "Le serveur Passbolt n’a pas pu être chargé.",
+        "unlinkTitle": "Dissocier votre compte Passbolt ?",
+        "unlinkConfirm": "Les identités dont le mot de passe vient de Passbolt ne fonctionnent plus jusqu’à ce que vous liiez à nouveau le compte."
       },
-      "passkeys": "Clés d'accès",
-      "passkeysDescription": "Une clé d'accès qui déverrouille le coffre l'ouvre avec votre empreinte, y compris au moment où vous vous connectez avec elle.",
+      "passkeys": "Clés d’accès",
+      "passkeysDescription": "Une clé d’accès peut déverrouiller le coffre, aussi au moment où vous vous connectez avec elle.",
       "passkeyUnlocks": "Déverrouille le coffre",
-      "passkeySignInOnly": "Connexion uniquement",
+      "passkeySignInOnly": "Seulement pour la connexion",
       "usePasskey": "Utiliser pour déverrouiller",
       "stopPasskey": "Ne plus déverrouiller",
-      "noPasskeys": "Aucune clé d'accès pour l'instant. Ajoutez-en une sous Compte pour déverrouiller avec votre empreinte.",
+      "noPasskeys": "Aucune clé d’accès pour l’instant",
       "removeTitle": "Supprimer le coffre",
       "disable": "Désactiver le coffre",
-      "disableDescription": "Vos identifiants personnels repassent sous la clé du serveur et un compte Passbolt lié est dissocié. Le coffre doit être déverrouillé.",
+      "disableDescription": "Vos identités sont de nouveau chiffrées avec la clé du serveur, et Passbolt est dissocié. Le coffre doit être déverrouillé.",
       "reset": "Réinitialiser le coffre",
-      "resetDescription": "En cas de phrase secrète perdue. Le coffre ainsi que les mots de passe et clés qu'il contient sont supprimés ; vos identités restent et doivent recevoir à nouveau leurs secrets.",
-      "disableConfirm": "Désactiver le coffre ? Vos identifiants personnels seront chiffrés uniquement avec la clé du serveur.",
-      "resetConfirm": "Réinitialiser le coffre ? Les mots de passe et clés de toutes vos identités personnelles seront supprimés et ne pourront pas être restaurés.",
+      "resetDescription": "Si vous avez perdu la phrase secrète. Les mots de passe et les clés du coffre sont supprimés.",
+      "disableConfirm": "Vos identités personnelles ne sont alors chiffrées qu’avec la clé du serveur. Votre compte Passbolt est dissocié.",
+      "resetConfirm": "Les mots de passe et les clés de toutes vos identités personnelles sont supprimés. Les identités restent, et vous saisissez à nouveau leurs mots de passe. C’est définitif.",
       "enabled": "Le coffre est configuré et déverrouillé.",
-      "passphraseChanged": "La phrase secrète de récupération a été changée.",
-      "passkeyAdded": "Cette clé d'accès déverrouille désormais le coffre.",
-      "passkeyRemoved": "Cette clé d'accès ne déverrouille plus le coffre.",
-      "passkeyUnsupported": "Cette clé d'accès ne peut pas déverrouiller un coffre. Celles conservées dans le trousseau iCloud ou le Gestionnaire de mots de passe Google le peuvent.",
-      "disabled": "Le coffre a été désactivé.",
-      "resetDone": "Le coffre a été réinitialisé."
+      "passphraseChanged": "Phrase secrète modifiée.",
+      "passkeyAdded": "Cette clé d’accès déverrouille désormais le coffre.",
+      "passkeyRemoved": "Cette clé d’accès ne déverrouille plus le coffre.",
+      "passkeyUnsupported": "Cette clé d’accès ne peut pas déverrouiller un coffre. Celles conservées dans le trousseau iCloud ou le Gestionnaire de mots de passe Google le peuvent.",
+      "disabled": "Coffre désactivé.",
+      "resetDone": "Coffre réinitialisé.",
+      "noPasskeysHint": "Ajoutez-en une sous Compte pour déverrouiller le coffre avec votre empreinte.",
+      "disableTitle": "Désactiver le coffre ?",
+      "resetTitle": "Réinitialiser le coffre ?"
     },
     "integrations": {
-      "empty": "Aucune intégration configurée pour le moment.",
-      "lastSync": "Dernière synchronisation",
-      "lastMessage": "Dernier message",
-      "confirmDelete": "Es-tu sûr de vouloir supprimer l'intégration \"{{name}}\" ?",
-      "actions": {
-        "edit": "Modifier",
-        "test": "Tester",
-        "sync": "Synchroniser maintenant",
-        "delete": "Supprimer",
-        "addProxmox": "Ajouter Proxmox",
-        "addNetbox": "Ajouter NetBox"
-      },
-      "messages": {
-        "deleted": "Intégration supprimée avec succès",
-        "actionSuccess": "Action d'intégration terminée avec succès"
-      },
-      "errors": {
-        "loadFailed": "Échec du chargement des intégrations",
-        "actionFailed": "Échec de l'action d'intégration",
-        "deleteFailed": "Échec de la suppression de l'intégration"
-      }
+      "empty": "Aucune intégration pour l’instant",
+      "lastSync": "Dernière synchronisation le {{date}}",
+      "emptyHint": "Connectez NetBox ou Proxmox, et leurs serveurs apparaissent dans votre inventaire.",
+      "loadFailed": "Les intégrations n’ont pas pu être chargées.",
+      "syncNow": "Synchroniser",
+      "neverSynced": "Pas encore synchronisée",
+      "syncDone": "{{name}} est à jour.",
+      "testDone": "La connexion à {{name}} fonctionne.",
+      "syncFailed": "{{name}} n’a pas pu être synchronisée.",
+      "testFailed": "La connexion à {{name}} ne fonctionne pas.",
+      "delete": "Supprimer l’intégration",
+      "deleteNetboxConfirm": "Ses serveurs restent dans l’inventaire, mais ne sont plus mis à jour.",
+      "deleteProxmoxConfirm": "Ses serveurs et dossiers disparaissent de l’inventaire. Rien ne change sur Proxmox.",
+      "deleted": "{{name}} supprimée.",
+      "deleteFailed": "{{name}} n’a pas pu être supprimée."
     },
     "backup": {
-      "loading": "Chargement des paramètres de stockage...",
       "storage": {
-        "title": "Stockage",
-        "description": "Affiche l'utilisation du disque pour tes données INFRA-W.",
+        "title": "Espace utilisé",
         "database": "Base de données",
         "recordings": "Enregistrements",
         "logs": "Journaux",
         "total": "Total",
-        "browse": "Parcourir les fichiers"
+        "browse": "Afficher les fichiers : {{name}}",
+        "download": "Télécharger {{name}}"
       },
-      "backupsSection": {
-        "title": "Sauvegardes",
-        "description": "Configure les fournisseurs de sauvegarde et planifie des sauvegardes automatiques."
-      },
-      "addProvider": "Ajouter un fournisseur",
-      "editProvider": "Modifier le fournisseur",
-      "providerName": "Nom du fournisseur",
-      "providerNamePlaceholder": "Ma sauvegarde",
+      "addProvider": "Ajouter un emplacement",
+      "providerName": "Nom",
       "providerType": "Type",
       "providerTypes": {
-        "local": "Local",
-        "smb": "Part de PME",
+        "local": "Dossier sur le serveur",
+        "smb": "Partage SMB",
         "webdav": "WebDAV"
       },
-      "localPath": "Chemin de sauvegarde",
-      "localPathPlaceholder": "/chemin/vers/sauvegarde",
-      "smbShare": "Part de PME",
-      "smbSharePlaceholder": "\\\\N - partage",
-      "smbFolder": "Dossier (optionnel)",
-      "smbFolderPlaceholder": "sauvegardes",
-      "smbUsername": "Nom d'utilisateur",
-      "smbUsernamePlaceholder": "utilisateur",
-      "smbPassword": "Mot de passe",
-      "smbPasswordPlaceholder": "mot de passe",
+      "localPath": "Dossier sur le serveur INFRA-W",
+      "smbShare": "Partage SMB",
       "smbDomain": "Domaine (facultatif)",
-      "smbDomainPlaceholder": "GROUPE DE TRAVAIL",
       "webdavUrl": "URL du serveur",
-      "webdavUrlPlaceholder": "https://cloud.example.com/remote.php/dav/files/user",
-      "webdavFolder": "Dossier (facultatif)",
-      "webdavFolderPlaceholder": "sauvegardes",
-      "webdavUsername": "Nom d'utilisateur",
-      "webdavUsernamePlaceholder": "utilisateur",
-      "webdavPassword": "Mot de passe",
-      "webdavPasswordPlaceholder": "mot de passe",
-      "passwordUnchanged": "Laisse vide pour rester à jour",
       "schedule": {
         "title": "Sauvegarde automatique",
-        "disabled": "Désactivé",
         "hourly": "Toutes les heures",
         "every6h": "Toutes les 6 heures",
         "every12h": "Toutes les 12 heures",
-        "daily": "Quotidiennement",
-        "weekly": "Hebdomadaire"
+        "daily": "Tous les jours",
+        "weekly": "Toutes les semaines",
+        "interval": "Fréquence",
+        "off": "Désactivée"
       },
       "retention": {
-        "title": "Politique de conservation"
+        "title": "Garder",
+        "description": "Les sauvegardes automatiques plus anciennes sont supprimées.",
+        "backups_one": "la dernière sauvegarde",
+        "backups_other": "les {{count}} dernières sauvegardes"
       },
-      "backups": "sauvegardes",
-      "includes": {
-        "title": "Inclure dans les sauvegardes",
-        "database": "Base de données",
-        "recordings": "Enregistrements",
-        "logs": "Journaux"
-      },
-      "providers": "Fournisseurs",
-      "saveSettings": "Sauvegarder les paramètres",
-      "noProvidersDescription": "Ajoute un fournisseur de sauvegarde pour commencer à créer des sauvegardes.",
-      "backupList": "Sauvegardes - {{name}}",
-      "loadingBackups": "Chargement des sauvegardes...",
-      "noBackups": "Aucune sauvegarde n'a été trouvée",
-      "restoreConfirm": "Es-tu sûr de vouloir restaurer \"{{name}}\" ? Cela écrasera tes données actuelles et redémarrera le serveur.",
-      "deleteProviderConfirm": "Es-tu sûr de vouloir supprimer \"{{name}}\" ? Cela ne supprimera pas les sauvegardes existantes.",
-      "providerCreated": "Création d'un fournisseur de sauvegarde",
-      "providerUpdated": "Mise à jour du fournisseur de sauvegarde",
-      "providerDeleted": "Fournisseur de sauvegarde supprimé",
-      "backupCreated": "Sauvegarde créée avec succès",
-      "restoreStarted": "La restauration a commencé, le serveur va redémarrer",
-      "saveSuccess": "Les paramètres ont été sauvegardés avec succès",
+      "providers": "Emplacements de sauvegarde",
+      "backupList": "Sauvegardes dans {{name}}",
+      "noBackups": "Aucune sauvegarde ici pour l’instant",
+      "restoreConfirm": "Tout ce qui se trouve maintenant dans INFRA-W est remplacé par cette sauvegarde. Le serveur redémarre et toutes les sessions se terminent.",
+      "deleteProviderConfirm": "INFRA-W n’y enregistre plus de sauvegardes. Celles qui s’y trouvent restent.",
+      "providerCreated": "{{name}} ajouté.",
+      "providerUpdated": "{{name}} enregistré.",
+      "providerDeleted": "{{name}} supprimé. Les sauvegardes qu’il contient sont toujours là.",
+      "backupCreated": "Sauvegarde enregistrée dans {{name}}.",
+      "restoreStarted": "Restauration en cours. INFRA-W redémarre maintenant.",
       "errors": {
-        "loadFailed": "Échec du chargement des paramètres de sauvegarde",
-        "saveFailed": "L'enregistrement des paramètres a échoué",
-        "deleteFailed": "Échec de la suppression",
-        "backupFailed": "Échec de la création de la sauvegarde",
-        "loadBackupsFailed": "Échec du chargement des sauvegardes",
-        "restoreFailed": "Échec de la restauration de la sauvegarde",
-        "nameRequired": "Le nom du fournisseur est obligatoire"
+        "loadFailed": "Les paramètres n’ont pas pu être chargés.",
+        "saveFailed": "Les paramètres n’ont pas pu être enregistrés.",
+        "deleteFailed": "L’emplacement n’a pas pu être supprimé.",
+        "backupFailed": "La sauvegarde n’a pas fonctionné.",
+        "loadBackupsFailed": "Les sauvegardes n’ont pas pu être chargées.",
+        "restoreFailed": "La sauvegarde n’a pas pu être restaurée.",
+        "providerSaveFailed": "L’emplacement n’a pas pu être enregistré.",
+        "loadStorageFailed": "L’espace utilisé n’a pas pu être chargé.",
+        "loadFilesFailed": "Les fichiers n’ont pas pu être chargés.",
+        "deleteFileFailed": "Le fichier n’a pas pu être supprimé."
       },
-      "noFiles": "Aucun fichier trouvé",
-      "createBackup": "Créer une sauvegarde maintenant",
-      "deleteProvider": "Supprimer le fournisseur",
-      "confirmDeleteFile": "Supprimer « {{name}} » ? Cette action est irréversible."
+      "noFiles": "Aucun fichier",
+      "deleteProvider": "Supprimer l’emplacement",
+      "saved": "Paramètres enregistrés.",
+      "deleteFile": "Supprimer le fichier",
+      "includes": "Contenu",
+      "noProviders": "Aucun emplacement de sauvegarde",
+      "noProvidersHint": "Les sauvegardes ont besoin d’un dossier, d’un partage SMB ou d’une adresse WebDAV comme destination.",
+      "folder": "Dossier (facultatif)",
+      "username": "Nom d’utilisateur",
+      "password": "Mot de passe",
+      "backUpNow": "Sauvegarder maintenant",
+      "restoreTitle": "Restaurer la sauvegarde du {{date}} ?",
+      "restoreAction": "Restaurer la sauvegarde"
     },
     "preferences": {
-      "themeLabel": "Thème",
-      "appearanceDescription": "Choisissez votre thème préféré. Suivez les paramètres de votre système et ajustez en fonction de l'heure de la journée.",
-      "themeAuto": "Auto",
-      "themeLight": "Clair",
-      "themeDark": "Sombre",
-      "themeOled": "OLED",
+      "themeLabel": "Apparence",
+      "appearanceDescription": "Les couleurs du terminal se règlent sous Terminal.",
       "language": "Langue",
-      "languageDescription": "Choisis la langue que tu préfères pour l'interface.",
-      "sessionSynchronization": "Synchronisation des sessions",
-      "sessionSyncAcrossDevices": "À travers les appareils",
-      "sessionSyncSameBrowser": "Même navigateur",
-      "sessionSyncSameTab": "Même onglet",
-      "sessionSyncAcrossDevicesDesc": "Les sessions seront disponibles sur tous les appareils et synchronisées.",
-      "sessionSyncSameBrowserDesc": "Les sessions se synchroniseront pour la session de l'utilisateur actuel.",
-      "sessionSyncSameTabDesc": "Les sessions se synchroniseront dans l'onglet de ton navigateur"
+      "sessionSynchronization": "Sessions ouvertes",
+      "themes": {
+        "auto": "Auto",
+        "light": "Clair",
+        "dark": "Sombre",
+        "oled": "OLED"
+      },
+      "sessionSyncModes": {
+        "across_devices": "Sur tous les appareils",
+        "same_browser": "Dans ce navigateur",
+        "same_tab": "Seulement dans le même onglet"
+      },
+      "sessionSyncHints": {
+        "across_devices": "Vous voyez vos sessions ouvertes sur chaque appareil où vous vous connectez.",
+        "same_browser": "Vous voyez vos sessions ouvertes dans tous les onglets de ce navigateur.",
+        "same_tab": "Vous ne voyez une session que dans l’onglet où vous l’avez ouverte."
+      }
     },
     "hostKeys": {
-      "search": "Rechercher un hôte, un serveur ou une empreinte",
-      "empty": "Aucun hôte SSH n’a encore été connecté.",
-      "noMatch": "Aucun résultat pour cette recherche.",
+      "search": "Rechercher un serveur ou une empreinte…",
+      "empty": "Aucune clé d’hôte pour l’instant",
+      "noMatch": "Aucun résultat",
       "changed": "Clé modifiée",
       "servers": "Serveurs : {{names}}",
       "noServers": "Plus aucun serveur n’utilise cette adresse",
@@ -1467,17 +1328,19 @@
       "presented": "Présentée le {{date}} : {{type}} {{fingerprint}}",
       "seen": "Vue la première fois le {{first}}, la dernière fois le {{last}}",
       "accept": "Accepter la nouvelle clé",
-      "acceptConfirm": "Approuver la nouvelle clé de {{host}} ? Acceptez-la seulement si vous savez pourquoi elle a changé, par exemple après une réinstallation.",
-      "accepted": "La nouvelle clé de {{host}} est approuvée.",
+      "acceptConfirm": "Acceptez-la seulement si vous savez pourquoi elle a changé, par exemple parce que le serveur a été réinstallé. Sinon, quelqu’un écoute peut-être.",
       "forget": "Oublier la clé",
-      "forgetFor": "Oublier la clé de {{host}}",
-      "forgetConfirm": "Oublier la clé de {{host}} ? La prochaine connexion approuve la clé que l’hôte présentera.",
-      "forgotten": "La clé de {{host}} a été oubliée."
+      "forgetConfirm": "La prochaine connexion fait confiance à n’importe quelle clé que montre ce serveur.",
+      "emptyHint": "La clé d’un serveur apparaît ici après sa première connexion SSH.",
+      "loadFailed": "Les clés d’hôte n’ont pas pu être chargées.",
+      "acceptTitle": "Faire confiance à la nouvelle clé de {{host}} ?",
+      "acceptDone": "La nouvelle clé de {{host}} est acceptée.",
+      "forgetTitle": "Oublier la clé de {{host}} ?",
+      "forgetDone": "Clé de {{host}} oubliée."
     },
     "apiTokens": {
       "create": "Créer un jeton",
-      "createButton": "Créer",
-      "empty": "Vous n’avez aucun jeton d’API.",
+      "empty": "Aucun jeton d’API pour l’instant",
       "name": "Nom",
       "namePlaceholder": "Par exemple : export d’inventaire CI",
       "access": "Accès",
@@ -1490,515 +1353,328 @@
       "days_other": "{{count}} jours",
       "limits": "Un jeton agit avec vos droits. Il ne peut pas modifier les mots de passe, les seconds facteurs, les connexions ni les jetons, ni ouvrir de terminal. Envoyez-le dans l’en-tête « Authorization: Bearer <jeton> ».",
       "createdTitle": "Copiez votre jeton maintenant",
-      "createdHint": "Le jeton n’est affiché qu’une seule fois. Enregistrez-le dans votre gestionnaire de mots de passe ou dans l’outil qui l’utilise.",
+      "createdHint": "Il n’est affiché que cette fois. Enregistrez-le dans votre gestionnaire de mots de passe ou dans l’outil qui l’utilise.",
       "tokenValue": "Jeton d’API",
       "copy": "Copier le jeton",
       "revoke": "Révoquer",
-      "revokeConfirm": "Révoquer le jeton « {{name}} » ? Les outils qui l’utilisent cessent immédiatement de fonctionner.",
-      "revoked": "Le jeton « {{name}} » a été révoqué.",
+      "revokeConfirm": "Les scripts et outils qui utilisent ce jeton cessent aussitôt de fonctionner.",
+      "revoked": "{{name}} n’est plus valable.",
       "expired": "Expiré",
       "details": "{{prefix}}… · créé le {{created}} · expire le {{expires}}",
       "lastUsed": "Dernière utilisation {{date}}",
-      "neverUsed": "Jamais utilisé"
+      "neverUsed": "Jamais utilisé",
+      "emptyHint": "Avec un jeton, un script ou un outil utilise INFRA-W avec vos droits.",
+      "loadFailed": "Les jetons d’API n’ont pas pu être chargés.",
+      "revokeTitle": "Révoquer {{name}} ?"
     },
     "notifications": {
       "url": "URL du webhook",
-      "urlDescription": "Reçoit un POST JSON par événement. Le champ « text » convient aux récepteurs de type Slack (Slack, Mattermost, Google Chat) ; ntfy, Gotify, n8n ou les workflows Teams peuvent lire le reste. Vide désactive les notifications.",
+      "urlDescription": "Reçoit un message JSON à chaque événement. Fonctionne avec Slack, Mattermost, Google Chat, ntfy, Gotify, n8n et les workflows Teams. Vide, les notifications sont désactivées.",
       "secret": "Secret de signature",
-      "secretDescription": "Facultatif. Chaque requête porte alors « X-INFRA-W-Signature: sha256=… », le HMAC-SHA256 du corps, pour que le récepteur vérifie qu’elle vient d’INFRA-W.",
-      "secretKept": "Enregistré – laisser vide pour le conserver",
-      "secretNone": "Aucun secret",
-      "removeSecret": "Supprimer le secret enregistré",
-      "eventsTitle": "Événements",
-      "eventsDescription": "Les événements envoyés.",
+      "secretDescription": "Facultatif. Chaque message est alors signé (en-tête X-INFRA-W-Signature, HMAC-SHA256), et le destinataire peut vérifier d’où il vient.",
+      "secretNone": "Aucun enregistré",
+      "removeSecret": "Retirer le secret enregistré",
+      "eventsTitle": "Envoyer un message quand",
       "events": {
-        "backupFailed": "Une sauvegarde planifiée a échoué",
-        "integrationSyncFailed": "Une synchronisation d’intégration a échoué",
-        "integrationRemovalsHeld": "Une synchronisation NetBox a retenu des suppressions pour vérification",
-        "hostsOffline": "Des hôtes ne répondent plus (contrôles d’état)",
-        "hostsOnline": "Des hôtes sont de nouveau joignables"
+        "backupFailed": "une sauvegarde planifiée échoue",
+        "integrationSyncFailed": "une intégration ne peut pas être synchronisée",
+        "integrationRemovalsHeld": "une synchronisation NetBox veut retirer beaucoup de serveurs et vous attend",
+        "hostsOffline": "des serveurs ne sont plus joignables",
+        "hostsOnline": "des serveurs sont de nouveau joignables"
       },
       "sendTest": "Envoyer un test",
-      "testSent": "Le webhook a accepté la notification de test.",
-      "testFailed": "La notification de test n’a pas pu être remise.",
-      "saved": "Paramètres de notification enregistrés.",
-      "saveFailed": "Les paramètres de notification n’ont pas pu être enregistrés."
+      "testSent": "Le destinataire a accepté le message d’essai.",
+      "testFailed": "Le message d’essai n’a pas pu être remis.",
+      "saved": "Enregistré.",
+      "saveFailed": "Ces paramètres n’ont pas pu être enregistrés.",
+      "saveBeforeTest": "Enregistrez d’abord, puis testez.",
+      "loadFailed": "Ces paramètres n’ont pas pu être chargés."
+    },
+    "groups": {
+      "account": "Votre compte",
+      "preferences": "Préférences",
+      "access": "Utilisateurs et accès",
+      "infrastructure": "Infrastructure",
+      "system": "Système"
+    },
+    "unavailablePage": "Page indisponible",
+    "navigation": "Pages des paramètres",
+    "releaseNotes": "Les nouveautés de cette version",
+    "unavailablePageDescription": "Elle n’existe pas, ou seuls les administrateurs peuvent l’ouvrir.",
+    "descriptions": {
+      "sessions": "Tous les navigateurs connectés avec votre compte.",
+      "identities": "Des noms d’utilisateur avec un mot de passe ou une clé, pour vous connecter aux serveurs.",
+      "vault": "Chiffre vos identités personnelles avec une phrase secrète que vous seul connaissez.",
+      "apiTokens": "Pour les scripts et outils qui utilisent INFRA-W avec vos droits.",
+      "terminal": "L’apparence des sessions SSH et Telnet.",
+      "users": "Toutes les personnes qui peuvent se connecter à cet INFRA-W.",
+      "organizations": "Des équipes qui partagent serveurs, identités, snippets et scripts.",
+      "authentication": "Comment les utilisateurs se connectent, et pour combien de temps.",
+      "integrations": "Reprend les serveurs de NetBox ou de Proxmox et les tient à jour.",
+      "monitoring": "INFRA-W vérifie régulièrement si vos serveurs sont joignables.",
+      "notifications": "Envoie un message à un webhook quand quelque chose demande votre attention.",
+      "hostKeys": "INFRA-W fait confiance à la clé d’un serveur à la première connexion. Si elle change, le serveur est bloqué jusqu’à ce que vous acceptiez la nouvelle ici.",
+      "backup": "Ce qu’INFRA-W enregistre, et où vont les copies."
     }
   },
   "share": {
     "errors": {
-      "unableToConnect": "Impossible de se connecter",
-      "failedToJoin": "Impossible de rejoindre la session"
+      "unableToConnect": "Ce lien ne fonctionne pas",
+      "failedToJoin": "La session est terminée ou le lien a expiré."
     },
     "sessionEnded": {
       "title": "Session terminée",
-      "description": "La session partagée a été fermée"
+      "description": "La session partagée a été fermée."
     },
-    "windowTitle": "{{name}} (partagé) - INFRA-W"
+    "windowTitle": "{{name}} (partagé) – INFRA-W"
   },
   "servers": {
     "tags": {
       "title": "Tags",
-      "createNewTag": "Créer une nouvelle étiquette",
-      "tagName": "Nom de l'étiquette",
-      "create": "Créer",
-      "filterByTags": "Filtrer par étiquettes",
-      "clearAll": "Tout effacer",
-      "noTagsCreated": "Aucun tag n'a encore été créé",
-      "editTag": "Éditer l'étiquette",
-      "deleteTag": "Supprimer le tag"
+      "filterByTags": "Filtrer par tags",
+      "clearAll": "Effacer",
+      "noTagsCreated": "Aucun tag pour l’instant. Un clic droit sur un serveur permet d’en ajouter un.",
+      "add": "Ajouter un tag"
     },
     "contextMenu": {
-      "createFolder": "Créer un dossier",
-      "deleteFolder": "Supprimer le dossier",
-      "renameFolder": "Renommer un dossier",
-      "new": "Nouveau",
-      "sshServer": "Serveur SSH",
-      "telnetServer": "Serveur Telnet",
-      "rdpServer": "Serveur RDP",
-      "vncServer": "Serveur VNC",
-      "import": "Importation",
-      "pve": "PVE",
-      "netbox": "NetBox",
       "sshConfig": "Configuration SSH",
-      "connect": "Connecte-toi",
-      "quickConnect": "Connexion rapide",
-      "openSFTP": "Ouvrir SFTP",
-      "runScript": "Exécuter le script",
-      "editServer": "Editer le serveur",
-      "editIntegration": "Modifier l'intégration",
-      "duplicateServer": "Serveur de duplication",
+      "connect": "Se connecter",
+      "runScript": "Exécuter un script…",
+      "editIntegration": "Modifier l’intégration",
       "pasteIdentityPassword": "Coller le mot de passe",
-      "deleteServer": "Supprimer le serveur",
-      "wakeOnLan": "Wake-on-LAN",
-      "shutdown": "Arrêt",
-      "stop": "Arrêter",
+      "wakeOnLan": "Réveiller",
+      "shutdown": "Éteindre",
+      "stop": "Forcer l’arrêt",
       "start": "Démarrer",
       "resumeSession": "Reprendre la session",
       "newFolderName": "Nouveau dossier",
-      "deleteFolderConfirm": "Supprimer ce dossier ? Les serveurs qu'il contient sont également supprimés. Cette action est irréversible.",
-      "deleteServerConfirm": "Supprimer {{name}} ? Cette action est irréversible.",
-      "duplicated": "{{name}} dupliqué.",
-      "unknownIdentity": "Identité {{id}}"
-    },
-    "directConnect": {
-      "identitySource": "Source d'identité",
-      "manual": "Identifiants manuels",
-      "savedIdentity": "Identité enregistrée",
-      "identitySelection": "Sélectionner une identité",
-      "identityPlaceholder": "Choisir une identité",
-      "personalIdentity": "Personnelle",
-      "organizationIdentity": "Organisation",
-      "usingIdentity": "Identité utilisée : {{name}}",
-      "messages": {
-        "identityRequired": "Veuillez sélectionner une identité",
-        "noIdentitiesAvailable": "Aucune identité compatible n'est disponible pour cette connexion.",
-        "sshIdentityHint": "Conseil : pour les connexions par clé SSH, ajoutez votre clé comme identité personnelle et utilisez l'identité enregistrée pour un accès rapide et réutilisable.",
-        "usernameRequired": "Saisissez un nom d'utilisateur",
-        "passwordRequired": "Saisissez un mot de passe",
-        "sshKeyRequired": "Sélectionnez une clé SSH"
-      }
+      "duplicated": "{{name}} a été dupliqué.",
+      "unknownIdentity": "Identité {{id}}",
+      "addFolder": "Ajouter un dossier",
+      "addFrom": "Ajouter depuis",
+      "connectAs": "Se connecter en tant que…",
+      "duplicate": "Dupliquer",
+      "fileManager": "Gestionnaire de fichiers"
     },
     "tabs": {
       "contextMenu": {
-        "popOut": "Pop Out",
-        "readOnly": "Lecture seule",
-        "readWrite": "Read & Write",
-        "copyShareLink": "Copy Share Link",
-        "changePermissions": "Change Permissions",
-        "stopSharing": "Stop Sharing",
-        "duplicate": "Dupliquer",
-        "openFileManager": "Gestionnaire de fichiers",
-        "hibernateSession": "Mettre en veille",
-        "closeSession": "Déconnecter",
-        "shareReadOnly": "Partager en lecture seule",
-        "shareWritable": "Partager avec saisie",
+        "popOut": "Ouvrir dans une fenêtre",
+        "readOnly": "Regarder",
+        "readWrite": "Regarder et écrire",
+        "copyShareLink": "Copier le lien",
+        "changePermissions": "Droits des spectateurs",
+        "stopSharing": "Arrêter le partage",
+        "shareReadOnly": "Partager pour regarder",
+        "shareWritable": "Partager pour écrire",
         "forHours_one": "Pendant {{count}} heure",
         "forHours_other": "Pendant {{count}} heures",
-        "linkValidUntil": "Lien valable jusqu’à {{time}}"
+        "linkValidUntil": "Lien valable jusqu’au {{time}}",
+        "pause": "Mettre en pause",
+        "disconnect": "Déconnecter"
       },
-      "closeSession": "Fermer la session",
       "splitView": {
-        "enable": "Activer la vue partagée",
-        "disable": "Désactiver la vue partagée"
+        "enable": "Vue partagée",
+        "disable": "Quitter la vue partagée"
       },
       "messages": {
-        "sharedReadOnly": "Lien de partage copié. Toute personne disposant du lien peut regarder cette session jusqu’à {{time}}.",
-        "sharedWritable": "Lien de partage copié. Toute personne disposant du lien peut regarder cette session et y saisir du texte jusqu’à {{time}}.",
-        "nowReadOnly": "Les spectateurs peuvent désormais seulement regarder.",
-        "nowWritable": "Les spectateurs peuvent désormais saisir dans cette session.",
+        "sharedReadOnly": "Lien copié. Toute personne qui l’a peut regarder cette session jusqu’au {{time}}.",
+        "sharedWritable": "Lien copié. Toute personne qui l’a peut regarder cette session et y écrire jusqu’au {{time}}.",
+        "nowReadOnly": "Les spectateurs peuvent maintenant seulement regarder.",
+        "nowWritable": "Les spectateurs peuvent maintenant écrire dans cette session.",
         "sharingStopped": "Partage arrêté. Le lien ne fonctionne plus.",
-        "linkCopied": "Lien de partage copié."
+        "linkCopied": "Lien copié."
       }
     },
     "wol": {
-      "successDescription": "Paquet magique envoyé à {{name}}",
-      "errorDescription": "Échec de l'envoi du paquet magique"
+      "successDescription": "Signal de réveil envoyé à {{name}}. Le démarrage peut prendre une minute.",
+      "errorDescription": "Le signal de réveil n’a pas pu être envoyé."
     },
     "messages": {
-      "fillRequiredFields": "Remplis tous les champs obligatoires",
-      "serverCreated": "Le serveur a été créé avec succès",
-      "serverUpdated": "Le serveur a été mis à jour avec succès",
-      "createFailed": "Échec de la création du serveur",
-      "updateFailed": "Échec de la mise à jour du serveur",
-      "createIdentityFailed": "Échec de la création de l'identité",
-      "updateIdentityFailed": "Échec de la mise à jour de l'identité",
-      "connectionFailed": "La connexion au serveur n'a pas pu être établie.",
-      "serverUnavailable": "Ce serveur n'est plus disponible. Actualisez l'inventaire et réessayez.",
-      "connectionFailedReason": "{{name}} : {{message}}"
+      "connectionFailed": "La connexion n’a pas fonctionné.",
+      "serverUnavailable": "Ce serveur n’existe plus.",
+      "connectionFailedReason": "{{name}} : {{message}}",
+      "resumeFailed": "La session n’a pas pu être reprise.",
+      "pauseFailed": "La session n’a pas pu être mise en pause.",
+      "disconnectFailed": "La session n’a pas pu être fermée.",
+      "duplicateFailed": "La session n’a pas pu être dupliquée.",
+      "sessionGone": "Cette session n’est plus ouverte. Vous pouvez en démarrer une autre dans l’espace de travail."
     },
     "dialog": {
-      "addServer": "Ajouter un serveur",
-      "addProtocolServer": "Ajoute le serveur {{protocol}}",
-      "editServer": "Modifier le serveur",
-      "tabs": {
-        "details": "Détails",
-        "identities": "Identités",
-        "settings": "Paramètres"
-      },
-      "actions": {
-        "save": "Sauvegarde",
-        "create": "Créer"
-      },
       "fields": {
         "name": "Nom",
-        "icon": "Icône",
-        "serverIp": "Hôte",
         "port": "Port",
         "protocol": "Protocole",
-        "username": "Nom d'utilisateur",
-        "password": "Mot de passe",
-        "nodeName": "Nom du nœud",
+        "nodeName": "Nœud Proxmox",
         "vmid": "ID VM",
-        "macAddress": "Adresse MAC",
-        "wakeOnLanBroadcast": "Adresse de diffusion Wake-on-LAN",
-        "wakeOnLanBroadcastHint": "Vide envoie à 255.255.255.255, qui reste dans le réseau d’INFRA-W. Pour un hôte d’un autre sous-réseau, saisissez l’adresse de diffusion de ce sous-réseau (par exemple 10.0.5.255) ; le routeur doit la transmettre."
-      },
-      "placeholders": {
-        "serverName": "Nom du serveur",
-        "serverIp": "Nom d'hôte ou IP",
-        "port": "Port",
-        "username": "Nom d'utilisateur",
-        "password": "Mot de passe",
-        "nodeName": "Nom du nœud",
-        "vmid": "ID VM",
-        "macAddress": "AA:BB:CC:DD:EE:FF"
-      },
-      "settings": {
-        "jumpHosts": {
-          "title": "Hôtes de saut",
-          "description": "Se connecter par le biais de serveurs intermédiaires pour atteindre ce serveur cible.",
-          "addButton": "Ajouter un hôte de saut",
-          "removeTooltip": "Retire l'hôte de saut",
-          "noServersAvailable": "Aucun serveur SSH n'est disponible pour les hôtes de saut. Crée d'abord des serveurs SSH."
-        },
-        "wakeOnLan": {
-          "title": "Activer le Wake-On-LAN",
-          "description": "Permet de réveiller ce serveur à distance en utilisant son adresse MAC"
-        },
-        "keyboardLayout": {
-          "title": "Disposition du clavier",
-          "description": "Sélectionne la disposition du clavier à utiliser pour cette connexion."
-        },
-        "display": {
-          "title": "Paramètres d'affichage",
-          "description": "Configure la profondeur des couleurs et le comportement de redimensionnement pour l'affichage à distance",
-          "colorDepth": "Profondeur couleur",
-          "resizeMethod": "Méthode de redimensionnement",
-          "colorDepths": {
-            "auto": "Automatique",
-            "8": "256 couleurs (8 bits)",
-            "16": "Haute densité (16 bits)",
-            "24": "Couleurs vraies (24 bits)",
-            "32": "Couleurs vraies (32 bits)"
-          },
-          "resizeMethods": {
-            "display-update": "Mise à jour de l'affichage (recommandé)",
-            "reconnect": "Reconnecter",
-            "none": "Aucun"
-          }
-        },
-        "performance": {
-          "title": "Paramètres de performance",
-          "description": "Activer/désactiver les effets visuels pouvant affecter les performances sur les connexions plus lentes",
-          "enableWallpaper": "Activer le fond d'écran",
-          "enableWallpaperDesc": "Afficher le fond d'écran du bureau sur le système distant",
-          "enableTheming": "Activer le thème",
-          "enableThemingDesc": "Utilise un thème personnalisé pour les fenêtres et les commandes sur le système distant",
-          "enableFontSmoothing": "Activer le lissage des polices",
-          "enableFontSmoothingDesc": "Rendre le texte avec des bords lisses pour une meilleure lisibilité",
-          "enableFullWindowDrag": "Activer le glissement de la fenêtre complète",
-          "enableFullWindowDragDesc": "Affiche le contenu des fenêtres lorsque tu les fais glisser",
-          "enableDesktopComposition": "Activer la composition du bureau",
-          "enableDesktopCompositionDesc": "Active les fenêtres transparentes et les effets visuels",
-          "enableMenuAnimations": "Activer les animations de menu",
-          "enableMenuAnimationsDesc": "Active les animations d'ouverture et de fermeture des menus"
-        },
-        "audio": {
-          "enableAudio": "Activer l'audio",
-          "enableAudioDesc": "Diffusez de l'audio depuis le système distant vers votre navigateur"
-        },
-        "terminal": {
-          "title": "Compatibilité des terminaux",
-          "description": "Ajuste le comportement des touches en fonction des différents types de terminaux",
-          "backspace": "Retour en arrière",
-          "delete": "Effacer",
-          "functionKeys": "Touches de fonction"
-        },
-        "noSettings": "Aucun paramètre supplémentaire n'est disponible pour ce type d'entrée.",
-        "certificate": {
-          "title": "Certificat épinglé",
-          "placeholder": "Empreinte SHA-1 ou SHA-256",
-          "description": "Sans empreinte, le certificat du serveur n’est pas vérifié. Avec une empreinte (l’empreinte numérique Windows convient), seul ce certificat est accepté ; séparez-en plusieurs par des virgules."
-        }
+        "address": "Adresse",
+        "addressHint": "Nom ou adresse IP",
+        "portHint": "{{protocol}} utilise normalement {{port}}"
       },
       "identities": {
-        "organizationIdentities": "Identités des organisations",
-        "personalIdentities": "Identités personnelles",
-        "orgDescription": "Partagées avec tous les membres de l'organisation. Tout le monde peut utiliser ces identités.",
-        "personalDescription": "Elles ne sont visibles que par toi. Les autres membres de l'organisation ne peuvent pas les voir.",
-        "identityName": "Nom d'identité",
-        "username": "Nom d'utilisateur",
-        "authentication": "Authentification",
-        "passwordField": "Mot de passe",
-        "userPassword": "Mot de passe",
-        "sshKey": "Clé SSH",
-        "sshPrivateKey": "Clé privée SSH",
-        "passphrase": "Phrase de passe (facultatif)",
-        "new": "Nouveau",
-        "removeIdentity": "Supprimer l'identité",
-        "unlinkIdentity": "Déconnecter l'identité",
-        "moveToOrg": "Passer à l'organisation",
-        "availableToLink": "Disponible pour établir un lien",
-        "noOrgIdentities": "Pas d'identité d'organisation. Créez-en une que vous partagerez avec tous les membres.",
-        "noPersonalIdentities": "Pas d'identité personnelle. Créez-en une pour votre usage privé."
-      }
-    },
-    "proxmoxDialog": {
-      "title": {
-        "import": "Importer Proxmox VE",
-        "edit": "Editer Proxmox VE"
+        "new": "Nouvelle identité",
+        "empty": "Aucune identité pour l’instant. INFRA-W demande alors le nom d’utilisateur et le mot de passe à chaque connexion.",
+        "usedFirst": "utilisée en premier",
+        "unnamed": "Sans nom",
+        "noUsername": "Pas de nom d’utilisateur",
+        "availableTo": "Qui peut l’utiliser",
+        "scopes": {
+          "organization": "Toute l’organisation",
+          "personal": "Vous seul"
+        },
+        "share": "Partager avec l’organisation",
+        "chooseSaved": "Ajouter une identité enregistrée…"
       },
-      "fields": {
-        "name": "Nom",
-        "serverIp": "Serveur-IP",
-        "port": "Port",
-        "username": "Nom d'utilisateur",
-        "password": "Mot de passe"
+      "display": {
+        "colorDepths": {
+          "8": "256 couleurs (8 bits)",
+          "16": "Haute densité (16 bits)",
+          "24": "Couleurs vraies (24 bits)",
+          "32": "Couleurs vraies (32 bits)",
+          "auto": "Automatique"
+        },
+        "colorDepth": "Profondeur de couleur",
+        "colorDepthHint": "Moins de couleurs, c’est plus rapide sur une connexion lente.",
+        "resizeMethods": {
+          "display-update": "Adapter l’écran",
+          "reconnect": "Se reconnecter",
+          "none": "Ne rien faire"
+        },
+        "resize": "Quand la fenêtre change de taille",
+        "keyboardLayout": "Clavier",
+        "keyboardLayoutHint": "Le même que sur l’ordinateur distant",
+        "sound": "Lire le son"
       },
-      "placeholders": {
-        "name": "Nom",
-        "serverIp": "Serveur-IP",
-        "port": "Port",
-        "username": "Nom d'utilisateur (par exemple root@pam)",
-        "password": "Mot de passe"
+      "added": "{{name}} ajouté.",
+      "saved": "{{name}} enregistré.",
+      "saveFailed": "Le serveur n’a pas pu être enregistré.",
+      "loadFailed": "Le serveur n’a pas pu être chargé.",
+      "pages": {
+        "connection": "Connexion",
+        "identities": "Identités",
+        "jumpHosts": "Hôtes de rebond",
+        "display": "Affichage",
+        "performance": "Performances",
+        "advanced": "Avancé"
       },
-      "actions": {
-        "import": "Importation",
-        "edit": "Enregistrer"
+      "missing": {
+        "name": "Saisissez un nom.",
+        "address": "Saisissez une adresse.",
+        "port": "Saisissez un port entre 1 et 65535.",
+        "vmid": "Saisissez l’ID de la VM."
       },
-      "messages": {
-        "created": "Intégration de Proxmox créée avec succès",
-        "updated": "Intégration de Proxmox mise à jour avec succès",
-        "createFailed": "Échec de la création de l'intégration Proxmox",
-        "updateFailed": "Échec de la mise à jour de l'intégration Proxmox"
-      }
-    },
-    "netboxDialog": {
-      "title": {
-        "import": "Importer NetBox",
-        "edit": "Modifier NetBox"
+      "jumpHosts": {
+        "description": "INFRA-W se connecte en passant par ces serveurs, de haut en bas.",
+        "noServers": "Seul un autre serveur SSH peut servir d’hôte de rebond, et il n’y en a pas encore.",
+        "add": "Ajouter un hôte de rebond",
+        "remove": "Retirer l’hôte de rebond {{number}}"
       },
-      "fields": {
-        "apiUrl": "URL API NetBox",
-        "apiToken": "Jeton API",
-        "verifyTls": "Vérifier les certificats TLS",
-        "syncIntervalMinutes": "Intervalle de synchronisation (minutes)",
-        "includeDeviceRoles": "Inclure les rôles d'appareils",
-        "excludeDeviceRoles": "Exclure les rôles d'appareils",
-        "includeVmRoles": "Inclure les rôles VM",
-        "excludeVmRoles": "Exclure les rôles VM",
-        "includeTags": "Inclure les tags",
-        "excludeTags": "Exclure les tags",
-        "defaultProtocol": "Protocole par défaut",
-        "defaultPort": "Port par défaut",
-        "protocolRules": "Règles de protocole (de haut en bas)",
-        "targetType": "Type de cible",
-        "conditionType": "Type de condition",
-        "conditionValue": "Valeur de condition",
-        "customFieldKey": "Clé du champ personnalisé",
-        "customFieldValue": "Valeur du champ personnalisé",
-        "protocol": "Protocole",
-        "port": "Port"
+      "performance": {
+        "description": "Sur une connexion lente, il est utile de désactiver ces options.",
+        "enableWallpaper": "Fond d’écran",
+        "enableTheming": "Style Windows",
+        "enableFontSmoothing": "Lissage des polices",
+        "enableFullWindowDrag": "Contenu des fenêtres pendant le déplacement",
+        "enableDesktopComposition": "Effets de transparence",
+        "enableMenuAnimations": "Menus animés"
       },
-      "tlsEnabled": "Activé",
-      "tlsDisabled": "Désactivé",
-      "rulesHelper": "Les règles sont évaluées de haut en bas. Exemple : type de condition \"Label/Tag\", valeur \"rdp\", protocole d'action \"RDP\". Le protocole par défaut est utilisé seulement si aucune règle ne correspond.",
-      "matchTypes": {
-        "label": "Étiquette/Tag",
-        "deviceRole": "Rôle d'appareil",
-        "vmRole": "Rôle VM",
-        "platform": "Plateforme",
-        "nameIncludes": "Le nom contient",
-        "customField": "Champ personnalisé"
-      },
-      "placeholders": {
-        "apiUrl": "https://netbox.example.com",
-        "apiToken": "Jeton API NetBox",
-        "csv": "Valeurs séparées par des virgules",
-        "matchValue": "ex. rdp",
-        "customFieldKey": "Clé du champ personnalisé",
-        "customFieldValue": "Valeur du champ personnalisé"
-      },
-      "actions": {
-        "addRule": "Ajouter une règle",
-        "removeRule": "Supprimer la règle"
-      },
-      "targetTypes": {
-        "any": "Tous",
-        "device": "Appareil",
-        "vm": "VM"
-      }
-    },
-    "integrationMessages": {
-      "loadFailed": "Impossible de charger les détails d'intégration",
-      "syncFailed": "La synchronisation d'intégration a échoué",
-      "operationFailed": "L'opération d'intégration a échoué",
-      "operationSucceeded": "Opération d'intégration réussie",
-      "testConnection": "Tester la connexion",
-      "syncNow": "Synchroniser maintenant",
-      "saveFirst": "Veuillez d'abord enregistrer l'intégration.",
-      "lastSyncAt": "Dernière synchronisation : {{date}}",
-      "neverSynced": "Pas encore synchronisé",
-      "previewSync": "Aperçu",
-      "previewTitle": "Aperçu de la synchronisation",
-      "previewSummary": "Une synchronisation créerait {{create}} serveurs, en mettrait à jour {{update}} et en supprimerait {{remove}}.",
-      "preview": {
-        "create": "Nouveaux",
-        "remove": "Plus dans NetBox"
-      },
-      "previewMore": "et {{count}} autres",
-      "removalsNeedReview": "Ces suppressions sont retenues : une synchronisation ne supprime plus de 5 serveurs (et plus de 10 %), ou tous, qu’une fois appliquées ici.",
-      "reviewRemovals": "Vérifier les suppressions retenues",
-      "applyRemovals": "Appliquer {{count}} suppressions",
-      "applyRemovalsConfirm": "Supprimer {{count}} serveurs qui ne sont plus dans NetBox ? Leurs sessions se terminent et ils disparaissent de l’inventaire."
-    },
-    "connectionReasonDialog": {
-      "title": "Raison de la connexion requise",
-      "reasonLabel": "Merci de fournir une raison pour la connexion à... <strong>{{serverName}}</strong>:",
-      "placeholder": "Saisis la raison de cette connexion...",
-      "characterCount": "{{count}}/500",
-      "actions": {
-        "cancel": "Annuler",
-        "connect": "Connecte-toi"
+      "advanced": {
+        "wakeOnLan": "Wake-on-LAN",
+        "wakeOnLanHint": "Ajoute « Réveiller » au menu de ce serveur.",
+        "macAddress": "Adresse MAC",
+        "broadcast": "Adresse de diffusion",
+        "broadcastHint": "Nécessaire seulement si le serveur est dans un autre réseau qu’INFRA-W, par exemple 10.0.5.255. Le routeur doit transmettre le signal.",
+        "backspaceMode": "La touche Retour arrière envoie",
+        "deleteMode": "La touche Suppr envoie",
+        "functionKeyMode": "Touches de fonction",
+        "certificate": "Certificat de confiance",
+        "certificateHint": "Empreinte SHA-1 ou SHA-256, plusieurs séparées par des virgules. Sans empreinte, INFRA-W ne vérifie pas le certificat du serveur."
       }
     },
     "sshConfigImport": {
-      "title": "Importer la configuration SSH",
-      "configContent": {
-        "label": "Contenu de la configuration SSH",
-        "placeholder": "Colle ici le contenu de ta configuration SSH..."
-      },
-      "keyFiles": {
-        "label": "Fichiers de clés SSH ({{count}} trouvés)",
-        "userLabel": "Utilisateur : {{username}}",
-        "uploaded": "✓ Téléchargé",
-        "uploadButton": "Télécharger"
-      },
-      "actions": {
-        "cancel": "Annuler",
-        "import": "Importation",
-        "importing": "Importer..."
-      },
-      "messages": {
-        "noContent": "Fournis le contenu de la configuration SSH",
-        "noFolder": "Aucun dossier sélectionné",
-        "uploadSuccess": "Clé {{name}} téléchargée avec succès",
-        "uploadFailed": "Échec du téléchargement de la clé {{name}}",
-        "importFailed": "Échec de l'importation de la configuration SSH"
-      }
+      "title": "Ajouter des serveurs depuis une configuration SSH",
+      "hint": "Chaque Host devient un serveur. Les entrées avec un joker (*) sont ignorées, tout comme les serveurs qui existent déjà dans ce dossier.",
+      "content": "Contenu de ~/.ssh/config",
+      "noHosts": "Aucun serveur trouvé. Un serveur commence par une ligne comme « Host web-01 ».",
+      "keysHint": "Ces serveurs utilisent une clé. Envoyez-la, et elle est enregistrée comme identité.",
+      "upload": "Envoyer",
+      "uploadName": "Envoyer {{name}}",
+      "uploaded": "Envoyée",
+      "uploadFailed": "{{name}} n’a pas pu être envoyée.",
+      "add_one": "Ajouter {{count}} serveur",
+      "add_other": "Ajouter {{count}} serveurs",
+      "addNone": "Ajouter des serveurs",
+      "added_one": "{{count}} serveur ajouté.",
+      "added_other": "{{count}} serveurs ajoutés.",
+      "skipped_one": "{{count}} existe déjà.",
+      "skipped_other": "{{count}} existent déjà.",
+      "failed_one": "{{count}} n’a pas pu être ajouté.",
+      "failed_other": "{{count}} n’ont pas pu être ajoutés.",
+      "addFailed": "Les serveurs n’ont pas pu être ajoutés."
     },
     "fileManager": {
       "createFile": {
-        "title": "Créer un fichier",
+        "title": "Ajouter un fichier",
         "placeholder": "Nom du fichier"
       },
       "createFolder": {
-        "title": "Créer un dossier",
+        "title": "Ajouter un dossier",
         "placeholder": "Nom du dossier"
       },
       "fileEditor": {
-        "loading": "Chargement...",
-        "saveSuccess": "Fichier sauvegardé avec succès",
-        "saveFailed": "Échec de l'enregistrement du fichier",
-        "unsavedChanges": "Tu as des modifications non enregistrées. Es-tu sûr de vouloir fermer ce fichier ?",
-        "loadFailed": "Le fichier n'a pas pu être ouvert",
-        "unsaved": "Non enregistré"
+        "saveSuccess": "Fichier enregistré.",
+        "saveFailed": "Le fichier n’a pas pu être enregistré.",
+        "loadFailed": "Le fichier n’a pas pu être ouvert."
       },
       "contextMenu": {
-        "download": "Télécharger",
-        "rename": "Renommer",
-        "delete": "Effacer",
-        "copy": "Copie",
+        "copy": "Copier",
         "paste": "Coller",
-        "edit": "Éditer",
         "preview": "Aperçu",
-        "moveHere": "Déplace-toi ici",
-        "copyHere": "Copie ici",
-        "bigFileConfirm": "Ce fichier a une taille de {{size}} MB. Es-tu sûr de vouloir le modifier ?",
-        "deleteConfirm": "Es-tu sûr de vouloir supprimer \"{{name}}\" ? Cette action ne peut pas être annulée.",
+        "moveHere": "Déplacer ici",
+        "copyHere": "Copier ici",
         "selectAll": "Sélectionner tout",
-        "insertSnippet": "Insérer un extrait",
+        "insertSnippet": "Insérer un snippet",
         "sendCtrlC": "Envoyer Ctrl+C",
         "clearTerminal": "Effacer le terminal",
         "properties": "Propriétés",
-        "openTerminal": "Ouvre le terminal ici",
+        "openTerminal": "Ouvrir un terminal ici",
         "downloadFolder": "Télécharger le dossier",
         "copyPath": "Copier le chemin"
       },
       "properties": {
         "general": "Généralités",
         "permissions": "Permissions",
-        "checksum": "Somme de contrôle",
-        "folder": "Dossier",
-        "file": "Fichier",
-        "path": "Lieu de travail",
+        "path": "Chemin",
         "size": "Taille",
-        "calculateSize": "Calculer",
         "owner": "Propriétaire",
         "group": "Groupe",
         "modified": "Modifié",
-        "accessed": "Accessible",
-        "calculating": "Calculer...",
+        "accessed": "Dernier accès",
         "calculate": "Calculer",
-        "byteCount": "{{value}} octets"
-      },
-      "permissions": {
-        "owner": "Propriétaire",
-        "group": "Groupe",
         "others": "Autres",
         "read": "Lire",
         "write": "Ecris",
         "execute": "Exécuter",
         "octal": "Octal",
-        "preview": "Aperçu",
-        "apply": "Appliquer"
+        "pages": {
+          "general": "Général",
+          "permissions": "Autorisations",
+          "checksums": "Sommes de contrôle"
+        },
+        "bytes": "{{value}} octets"
       },
       "filePreview": {
-        "cannotPreview": "Impossible de prévisualiser le fichier",
-        "videoNotSupported": "Ton navigateur ne prend pas en charge la lecture des vidéos",
-        "audioNotSupported": "Ton navigateur ne prend pas en charge la lecture audio",
+        "cannotPreview": "Ce fichier n’a pas d’aperçu",
+        "videoNotSupported": "Votre navigateur ne peut pas lire cette vidéo.",
+        "audioNotSupported": "Votre navigateur ne peut pas lire ce fichier audio.",
         "zoom": "Zoom",
         "fitToWindow": "Ajuster à la fenêtre"
       },
       "selection": {
-        "itemsSelected": "{{count}} éléments sélectionnés",
-        "filesSelected": "{{count}} fichier(s) sélectionné(s)",
-        "foldersSelected": "{{count}} dossier(s) sélectionné(s)",
         "clearSelection": "Effacer la sélection",
-        "download": "Télécharger",
-        "delete": "Effacer",
-        "deleteConfirm": "Es-tu sûr de vouloir supprimer le(s) article(s) {{count}} ?"
+        "selected_one": "{{count}} sélectionné",
+        "selected_other": "{{count}} sélectionnés",
+        "deleteTitle_one": "Supprimer {{count}} élément ?",
+        "deleteTitle_other": "Supprimer {{count}} éléments ?"
       },
       "header": {
         "name": "Nom",
@@ -2010,173 +1686,221 @@
         "sortedDescending": "{{column}}, tri décroissant"
       },
       "actionBar": {
-        "enterDirectory": "Saisis le chemin du répertoire...",
-        "hiddenDirectories": "{{count}} répertoires cachés",
-        "switchToGrid": "Passer à l'affichage en grille",
-        "switchToList": "Passer à l'affichage de la liste",
+        "enterDirectory": "Saisir un chemin…",
+        "hiddenDirectories": "{{count}} autres dossiers",
+        "switchToGrid": "Afficher en grille",
+        "switchToList": "Afficher en liste",
         "back": "Précédent",
         "forward": "Suivant",
         "up": "Dossier parent",
         "upload": "Envoyer",
-        "uploadFiles": "Téléverser des fichiers",
-        "uploadFolder": "Téléverser un dossier"
+        "uploadFiles": "Envoyer des fichiers",
+        "uploadFolder": "Envoyer un dossier"
       },
       "upload": {
         "progress": "Envoi {{done}} sur {{total}} · {{sent}} sur {{size}}",
-        "cancel": "Annuler l'envoi"
+        "cancel": "Annuler l’envoi"
       },
       "item": {
         "link": "lien",
-        "actions": "Actions pour {{name}}"
+        "actions": "Autres actions pour {{name}}"
       },
       "states": {
-        "loading": "Chargement des fichiers...",
-        "accessDenied": "Accès refusé",
+        "loading": "Chargement des fichiers…",
         "emptyFolder": "Ce dossier est vide",
-        "dropFilesHint": "Dépose les fichiers ici pour les télécharger",
-        "loadFailed": "Le dossier n'a pas pu être chargé",
-        "connectionError": "La connexion au serveur a échoué",
-        "dropToUpload": "Déposez les fichiers pour les téléverser"
+        "dropFilesHint": "Glissez des fichiers ici pour les envoyer",
+        "loadFailed": "Ce dossier n’a pas pu être ouvert",
+        "connectionError": "La connexion au serveur est interrompue.",
+        "dropToUpload": "Relâchez pour envoyer"
       },
       "toast": {
-        "uploadFailed": "Le téléchargement a échoué : {{message}}",
+        "uploadFailed": "L’envoi n’a pas fonctionné : {{message}}",
         "uploadDone_one": "{{count}} élément envoyé",
         "uploadDone_other": "{{count}} éléments envoyés",
-        "uploadPartly": "{{uploaded}} envoyés, {{failed}} en échec. {{name}} : {{message}}",
+        "uploadPartly": "{{uploaded}} envoyés, {{failed}} non. {{name}} : {{message}}",
         "uploadCancelled": "Envoi annulé. {{uploaded}} éléments sur {{total}} ont été envoyés.",
         "uploadStopped": "Envoi arrêté après des erreurs répétées ({{message}}). {{uploaded}} éléments sur {{total}} ont été envoyés.",
-        "connectionLost": "Connexion SFTP perdue. Reconnecte-toi s'il te plaît.",
-        "error": "Une erreur s'est produite"
-      }
+        "connectionLost": "La connexion du gestionnaire de fichiers est interrompue. Ouvrez-le à nouveau.",
+        "error": "Cela n’a pas fonctionné."
+      },
+      "bigFile": {
+        "title": "Ouvrir quand même {{name}} ?",
+        "text": "Le fichier fait {{size}}. L’éditeur peut devenir lent.",
+        "open": "Ouvrir"
+      },
+      "deleteFileText": "Les fichiers supprimés ne peuvent pas être restaurés.",
+      "deleteFolderText": "Tout le contenu du dossier est aussi supprimé et ne peut pas être restauré."
     },
     "terminalActions": {
-      "menuTitle": "Actions terminales",
-      "snippets": "Bribes",
-      "keyboardShortcuts": "Raccourcis clavier",
-      "broadcasting": "Radiodiffusion",
+      "menuTitle": "Autres actions pour cette session",
+      "keyboardShortcuts": "Envoyer une combinaison de touches",
+      "broadcasting": "Écrire dans tous les terminaux",
       "fullScreen": "Plein écran",
-      "exitFullScreen": "Quitter le mode plein écran",
-      "badgeOn": "ON"
+      "exitFullScreen": "Quitter le plein écran",
+      "stopBroadcasting": "Ne plus écrire dans tous les terminaux"
     },
     "snippetsMenu": {
-      "search": "Rechercher des snippets...",
-      "empty": "Aucun snippet pour l'instant. Créez-en sur la page Snippets.",
-      "noMatch": "Aucun snippet ne correspond à votre recherche."
+      "search": "Rechercher un snippet…",
+      "empty": "Aucun snippet pour l’instant. Ajoutez-en un sur la page Snippets.",
+      "noMatch": "Aucun résultat."
     },
     "keyboardShortcutsMenu": {
-      "search": "Rechercher des raccourcis...",
-      "noMatch": "Aucun raccourci ne correspond à votre recherche."
+      "search": "Rechercher une combinaison…",
+      "noMatch": "Aucun résultat."
     },
     "scriptDialogs": {
-      "inputRequired": "Saisie requise",
-      "selectOption": "Choisissez une option",
-      "confirmAction": "Confirmer l'action",
-      "enterValue": "Saisissez une valeur",
-      "passwordPlaceholder": "Saisissez le mot de passe...",
-      "valuePlaceholder": "Saisissez une valeur...",
-      "yes": "Oui",
-      "no": "Non",
-      "submit": "Envoyer",
-      "copyMessage": "Copier le message",
       "copyAll": "Tout copier",
       "copyValue": "Copier {{name}}",
-      "openInNewTab": "Ouvrir dans un nouvel onglet",
-      "noSummary": "Aucune donnée de synthèse",
-      "noTable": "Aucune donnée de tableau",
+      "noSummary": "Le script a envoyé un résumé vide.",
+      "noTable": "Le script a envoyé un tableau vide.",
       "copyAsText": "Copier en texte",
-      "copyAsCsv": "Copier en CSV"
+      "copyAsCsv": "Copier en CSV",
+      "stopScript": "Arrêter le script"
     },
     "signInPrompt": {
-      "title": "Connexion à {{name}}",
-      "continue": "Continuer"
+      "title": "Connexion à {{name}}"
+    },
+    "integrationDialog": {
+      "targetTypes": {
+        "any": "Appareils, VM",
+        "device": "Appareil",
+        "vm": "VM"
+      },
+      "matchTypes": {
+        "label": "Tag",
+        "deviceRole": "Rôle d’appareil",
+        "vmRole": "Rôle VM",
+        "platform": "Plateforme",
+        "nameIncludes": "Le nom contient",
+        "customField": "Champ personnalisé"
+      },
+      "pages": {
+        "connection": "Connexion",
+        "filter": "Quels serveurs",
+        "protocols": "Protocoles",
+        "sync": "Synchronisation"
+      },
+      "address": "Adresse",
+      "apiToken": "Jeton d’API",
+      "apiTokenHint": "Un jeton en lecture seule suffit.",
+      "verifyTls": "Vérifier le certificat",
+      "verifyTlsHint": "À désactiver seulement si NetBox utilise un certificat qu’INFRA-W ne connaît pas.",
+      "syncEvery": "Synchroniser toutes les",
+      "filterHint": "Laissez un champ vide pour tout reprendre. Séparez plusieurs noms par des virgules.",
+      "deviceRoles": "Rôles des appareils",
+      "vmRoles": "Rôles des machines virtuelles",
+      "tags": "Tags",
+      "only": "Seulement ceux-ci",
+      "skip": "Pas ceux-ci",
+      "defaultProtocol": "Se connecter avec",
+      "defaultProtocolHint": "Pour tous les serveurs sans règle propre",
+      "rules": "Exceptions",
+      "rulesHint": "La première règle qui convient décide.",
+      "addRule": "Ajouter une règle",
+      "removeRule": "Retirer la règle {{number}}",
+      "ruleValue": "Valeur",
+      "fieldName": "Nom du champ",
+      "added": "{{name}} ajoutée.",
+      "saved": "{{name}} enregistrée.",
+      "savedWithoutSync": "{{name}} est enregistrée, mais la première synchronisation n’a pas fonctionné : {{message}}",
+      "saveFailed": "L’intégration n’a pas pu être enregistrée.",
+      "loadFailed": "L’intégration n’a pas pu être chargée.",
+      "connectionWorks": "La connexion fonctionne.",
+      "connectionFailed": "La connexion ne fonctionne pas.",
+      "lastSync": "Dernière synchronisation le {{date}}",
+      "neverSynced": "Pas encore synchronisée",
+      "syncNow": "Synchroniser",
+      "syncDone": "L’inventaire est à jour.",
+      "syncFailed": "La synchronisation n’a pas fonctionné.",
+      "preview": "Aperçu",
+      "previewSummary": "{{create}} nouveaux, {{update}} modifiés, {{remove}} retirés",
+      "previewCreate": "Nouveaux",
+      "previewRemove": "Retirés",
+      "more": "et {{count}} autres",
+      "removalsHeld": "Le retrait vous attend s’il touche plus de 5 serveurs et plus de 10 %, ou tous.",
+      "applyRemovals_one": "Retirer {{count}} serveur",
+      "applyRemovals_other": "Retirer {{count}} serveurs",
+      "applyRemovalsTitle_one": "Retirer {{count}} serveur ?",
+      "applyRemovalsTitle_other": "Retirer {{count}} serveurs ?",
+      "applyRemovalsConfirm": "Ils ne sont plus dans NetBox. Leurs sessions se terminent, et ils disparaissent de l’inventaire."
+    },
+    "delete": {
+      "server": {
+        "text": "Le serveur disparaît de l’inventaire. Ses identités et le journal d’audit restent. C’est définitif.",
+        "action": "Supprimer le serveur"
+      },
+      "folder": {
+        "text": "Tous les serveurs et dossiers qu’il contient sont aussi supprimés. C’est définitif.",
+        "action": "Supprimer le dossier"
+      },
+      "tag": {
+        "action": "Supprimer le tag",
+        "text": "Le tag disparaît de tous les serveurs. Les serveurs eux-mêmes restent."
+      }
+    },
+    "directConnect": {
+      "title": "Se connecter à {{name}}",
+      "source": "Se connecter en tant que",
+      "sources": {
+        "saved": "Identité enregistrée",
+        "manual": "Quelqu’un d’autre, une seule fois"
+      },
+      "identity": "Identité",
+      "chooseIdentity": "Choisir une identité…",
+      "noIdentities": "Vous n’avez aucune identité qui convient à ce serveur.",
+      "notSaved": "Utilisé pour cette connexion seulement, sans être enregistré.",
+      "missing": {
+        "identity": "Choisissez une identité.",
+        "username": "Saisissez un nom d’utilisateur.",
+        "password": "Saisissez un mot de passe.",
+        "sshKey": "Choisissez un fichier de clé."
+      }
+    },
+    "connectionReasonDialog": {
+      "reason": "Pourquoi vous connectez-vous ?",
+      "hint": "Inscrit dans le journal d’audit. {{count}} caractères au maximum."
     }
-  },
-  "welcome": {
-    "recentConnections": "Connexions récentes"
   },
   "workspace": {
-    "title": "Accès à l'infrastructure",
-    "subtitle": "Vos serveurs. Un seul espace de travail.",
     "inventory": "Inventaire",
     "addServer": "Ajouter un serveur",
-    "connectNetbox": "Connecter NetBox",
-    "manageIntegrations": "Gérer les intégrations",
-    "searchHosts": "Rechercher des hôtes…",
+    "searchHosts": "Rechercher un serveur…",
     "connectHost": "Se connecter à {{name}} via {{protocol}}",
     "noAddress": "Aucune adresse",
-    "online": "En ligne",
-    "offline": "Hors ligne",
-    "unknown": "Non vérifié",
-    "disabled": "Désactivé",
-    "noMatches": "Aucun hôte correspondant",
-    "noHosts": "Commencez par votre infrastructure",
-    "addHostsHint": "Ajoutez un serveur ou connectez NetBox pour synchroniser votre inventaire.",
-    "connectHint": "Sélectionnez un hôte pour vous connecter. Clic droit pour plus d'actions.",
-    "resumeSessions": "Reprendre les sessions",
-    "suspended": "Session suspendue",
-    "loadingHistory": "Chargement des connexions récentes…",
-    "historyError": "Les connexions récentes n'ont pas pu être chargées.",
-    "retry": "Réessayer",
-    "noHistory": "Vos connexions récentes apparaîtront ici après votre première session.",
-    "sessionPolicy": "Enregistrement des sessions",
-    "recordingPolicy": "L'enregistrement dépend de la politique de chaque organisation. Consultez l'historique des accès et relisez les enregistrements disponibles dans Audit.",
-    "viewAudit": "Ouvrir l'audit et les enregistrements",
-    "toggleNavigation": "Afficher ou masquer l'inventaire",
+    "noMatches": "Aucun résultat.",
+    "connectHint": "Cliquez sur un serveur pour vous connecter. Un clic droit montre plus d’actions.",
+    "historyError": "Les connexions récentes n’ont pas pu être chargées.",
+    "noHistory": "Les serveurs auxquels vous vous connectez apparaissent ici.",
+    "toggleNavigation": "Afficher ou masquer l’inventaire",
     "navigation": "Navigation principale",
-    "toggleTheme": "Basculer thème clair / sombre",
+    "toggleTheme": "Passer du clair au sombre",
     "lockVault": "Verrouiller le coffre",
     "unlockVault": "Déverrouiller le coffre",
-    "liveInventory": "Inventaire connecté",
-    "reconnecting": "Inventaire déconnecté",
-    "inventoryHint": "Utilisez + pour ajouter un serveur. Clic droit pour les dossiers et importations.",
-    "loginSubtitle": "Connectez-vous à votre espace de travail d'infrastructure."
-  },
-  "enterprise": {
-    "workspace": "Espace de travail",
-    "overview": "Vue d'ensemble",
-    "settingsNavigation": "Navigation des paramètres",
-    "dialog": "Boîte de dialogue",
-    "closeDialog": "Fermer la boîte de dialogue",
-    "unavailablePage": "Page indisponible",
-    "unavailablePageDescription": "Cette page de paramètres n'existe pas ou nécessite un accès administrateur.",
-    "groups": {
-      "account": "Votre compte",
-      "preferences": "Préférences",
-      "access": "Accès et identité",
-      "infrastructure": "Infrastructure",
-      "system": "Système"
+    "reconnecting": "Pas de mise à jour en direct, reconnexion…",
+    "inventoryHint": "Avec +, vous ajoutez un serveur. Un clic droit propose les dossiers et les imports.",
+    "status": {
+      "online": "En ligne",
+      "offline": "Hors ligne",
+      "unknown": "Non vérifié",
+      "disabled": "Désactivé"
     },
-    "groupDescriptions": {
-      "account": "Votre profil, la sécurité de connexion, les identifiants et les sessions du navigateur.",
-      "preferences": "L'apparence et le comportement de l'espace de travail, du terminal et du gestionnaire de fichiers.",
-      "access": "Contrôlez qui peut se connecter et à quelle infrastructure.",
-      "infrastructure": "Connectez des sources d'inventaire et définissez les outils de votre équipe.",
-      "system": "Gardez le service sous surveillance et vos données récupérables."
+    "recentConnections": "Connexions récentes",
+    "serverCount_one": "{{count}} serveur",
+    "serverCount_other": "{{count}} serveurs",
+    "counts": {
+      "online_one": "{{count}} en ligne",
+      "online_other": "{{count}} en ligne",
+      "offline_one": "{{count}} hors ligne",
+      "offline_other": "{{count}} hors ligne",
+      "unknown_one": "{{count}} non vérifié",
+      "unknown_other": "{{count}} non vérifiés",
+      "disabled_one": "{{count}} désactivé",
+      "disabled_other": "{{count}} désactivés"
     },
-    "descriptions": {
-      "overview": "Votre compte et vos préférences, ainsi que les paramètres d'accès, d'infrastructure et de système pour les administrateurs.",
-      "authentication": "Configurez les fournisseurs de connexion. Démarrez rapidement avec FreeIPA ou Microsoft Active Directory.",
-      "users": "Gérez les comptes utilisateurs et l'accès administrateur.",
-      "organizations": "Définissez les membres des équipes, l'accès aux serveurs et les politiques d'enregistrement.",
-      "integrations": "Connectez NetBox et Proxmox, puis gérez la synchronisation de l'inventaire.",
-      "monitoring": "Configurez la façon dont INFRA-W vérifie si vos serveurs sont en ligne.",
-      "backup": "Configurez les destinations de sauvegarde et restaurez les données.",
-      "account": "Gérez votre profil et la sécurité de connexion.",
-      "identities": "Gérez les identifiants utilisés pour se connecter à l'infrastructure.",
-      "sessions": "Navigateurs et appareils connectés à votre compte.",
-      "terminal": "Personnalisez votre console SSH : polices, couleurs et curseur.",
-      "fileManager": "Choisissez comment les fichiers distants sont affichés et gérés.",
-      "keymaps": "Configurez les raccourcis clavier des sessions à distance.",
-      "preferences": "Apparence, langue et comportement des sessions ouvertes.",
-      "hostKeys": "Clés d’hôte SSH, approuvées à la première connexion. Un hôte qui présente une autre clé est bloqué jusqu’à ce que vous l’acceptiez ici.",
-      "apiTokens": "Jetons personnels pour les scripts et outils qui utilisent l’API INFRA-W avec vos droits.",
-      "vault": "Protégez vos identifiants personnels avec une clé que vous seul pouvez déverrouiller.",
-      "notifications": "Un webhook informé des sauvegardes et synchronisations en échec et des hôtes injoignables."
-    },
-    "about": {
-      "title": "À propos de cette installation",
-      "description": "La version d'INFRA-W qui tourne sur ce serveur.",
-      "releaseNotes": "Notes de version sur GitHub"
-    }
+    "pausedSessions_one": "{{count}} session en pause",
+    "pausedSessions_other": "{{count}} sessions en pause",
+    "allServers": "Tous les serveurs",
+    "noServers": "Aucun serveur pour l’instant",
+    "noServersHint": "Ajoutez votre premier serveur. Vous pouvez aussi les reprendre de NetBox, de Proxmox ou d’une configuration SSH."
   }
 }

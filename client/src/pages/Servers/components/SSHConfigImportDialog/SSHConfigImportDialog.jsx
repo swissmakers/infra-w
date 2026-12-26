@@ -1,257 +1,90 @@
-import { DialogProvider } from "@/common/components/Dialog";
-import "./styles.sass";
-import { useContext, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { mdiFileDocumentOutline, mdiKey, mdiFileUploadOutline } from "@mdi/js";
+import { DialogProvider, DialogFrame } from "@/common/components/Dialog";
 import Button from "@/common/components/Button";
+import FormField from "@/common/components/FormField";
 import { postRequest, putRequest } from "@/common/utils/RequestUtil.js";
-import Icon from "@mdi/react";
 import { ServerContext, IdentityContext, useToast } from "@/common/contexts";
+import { keyId, keysOf, parseSshConfig } from "./sshConfig.js";
 
 export const SSHConfigImportDialog = ({ open, onClose, currentFolderId }) => {
     const { t } = useTranslation();
-    const [configContent, setConfigContent] = useState("");
-    const [isImporting, setIsImporting] = useState(false);
-    const [keyFiles, setKeyFiles] = useState({});
-
     const { loadServers } = useContext(ServerContext);
     const { loadIdentities } = useContext(IdentityContext);
-    const { sendToast, showError } = useToast();
-
-    const parseKeyFiles = (content) => {
-        if (!content.trim()) return setKeyFiles({});
-
-        const keyMappings = new Map();
-        const lines = content.split('\n');
-        let currentHost = null;
-
-        lines.forEach(line => {
-            line = line.trim();
-            if (!line || line.startsWith('#')) return;
-
-            const hostMatch = line.match(/^Host\s+(.+)$/i);
-            if (hostMatch) {
-                const hostPattern = hostMatch[1].trim();
-                currentHost = (hostPattern === '*' || hostPattern.includes('*')) ? null : { name: hostPattern, user: null };
-                return;
-            }
-
-            if (!currentHost) return;
-
-            const configMatch = line.match(/^(\w+)\s+(.+)$/);
-            if (!configMatch) return;
-
-            const [, key, value] = configMatch;
-            const normalizedKey = key.toLowerCase();
-
-            if (normalizedKey === 'user') {
-                currentHost.user = value;
-            } else if (normalizedKey === 'identityfile') {
-                const keyPath = value.trim().replace(/^["']|["']$/g, '');
-                if (keyPath && !keyPath.includes('*')) {
-                    const uniqueKey = `${keyPath}|${currentHost.user || 'no-user'}`;
-                    if (!keyMappings.has(uniqueKey)) {
-                        keyMappings.set(uniqueKey, {
-                            path: keyPath,
-                            username: currentHost.user || null,
-                            name: keyPath.split('/').pop() || keyPath
-                        });
-                    }
-                }
-            }
-        });
-
-        const pathGroups = new Map();
-        keyMappings.forEach((keyInfo, uniqueKey) => {
-            const path = keyInfo.path;
-            if (!pathGroups.has(path)) pathGroups.set(path, []);
-            pathGroups.get(path).push({ uniqueKey, keyInfo });
-        });
-
-        const newKeyFiles = {};
-        keyMappings.forEach((keyInfo, uniqueKey) => {
-            const pathGroup = pathGroups.get(keyInfo.path);
-            const finalName = (pathGroup.length > 1 && keyInfo.username) 
-                ? `${keyInfo.name} (${keyInfo.username})` 
-                : keyInfo.name;
-
-            newKeyFiles[uniqueKey] = { ...keyInfo, name: finalName, identityId: null, uploaded: false };
-        });
-
-        setKeyFiles(newKeyFiles);
-    };
-
-    const handleKeyUpload = async (uniqueKey) => {
-        const fileInput = document.createElement("input");
-        fileInput.type = "file";
-        fileInput.onchange = async () => {
-            const file = fileInput.files[0];
-            if (!file) return;
-
-            const keyInfo = keyFiles[uniqueKey];
-            try {
-                const result = await putRequest('identities', {
-                    name: keyInfo.name, type: "ssh", sshKey: await file.text(), ...(keyInfo.username && { username: keyInfo.username }),
-                });
-                setKeyFiles(prev => ({ ...prev, [uniqueKey]: { ...prev[uniqueKey], identityId: result.id, uploaded: true } }));
-                await loadIdentities();
-                sendToast("Success", t('servers.sshConfigImport.messages.uploadSuccess', { name: keyInfo.name }));
-            } catch (error) {
-                showError(error, t('servers.sshConfigImport.messages.uploadFailed', { name: keyInfo.name }));
-            }
-        };
-        fileInput.click();
-    };
-
-    const importConfig = async () => {
-        if (!configContent.trim()) return sendToast("Error", t('servers.sshConfigImport.messages.noContent'));
-        if (!currentFolderId) return sendToast("Error", t('servers.sshConfigImport.messages.noFolder'));
-
-        setIsImporting(true);
-
-        try {
-            const servers = [];
-            const lines = configContent.split('\n');
-            let currentHost = null;
-
-            lines.forEach(line => {
-                line = line.trim();
-                if (!line || line.startsWith('#')) return;
-
-                const hostMatch = line.match(/^Host\s+(.+)$/i);
-                if (hostMatch) {
-                    if (currentHost) servers.push(currentHost);
-                    const hostPattern = hostMatch[1].trim();
-                    currentHost = (hostPattern === '*' || hostPattern.includes('*')) ? null : 
-                        { name: hostPattern, hostname: hostPattern, port: 22, user: null, identityFiles: [] };
-                    return;
-                }
-
-                if (!currentHost) return;
-                const configMatch = line.match(/^(\w+)\s+(.+)$/);
-                if (!configMatch) return;
-
-                const [, key, value] = configMatch;
-                const normalizedKey = key.toLowerCase();
-                if (normalizedKey === 'hostname') currentHost.hostname = value;
-                else if (normalizedKey === 'port') currentHost.port = parseInt(value) || 22;
-                else if (normalizedKey === 'user') currentHost.user = value;
-                else if (normalizedKey === 'identityfile') {
-                    const keyPath = value.trim().replace(/^["']|["']$/g, '');
-                    if (keyPath && !keyPath.includes('*')) currentHost.identityFiles.push(keyPath);
-                }
-            });
-
-            if (currentHost) servers.push(currentHost);
-
-            const serverData = servers.map(host => {
-                const identities = [];
-                host.identityFiles.forEach(keyPath => {
-                    const uniqueKey = `${keyPath}|${host.user || 'no-user'}`;
-                    if (keyFiles[uniqueKey]?.identityId) {
-                        identities.push(keyFiles[uniqueKey].identityId);
-                    }
-                });
-
-                return {
-                    name: host.name,
-                    ip: host.hostname,
-                    port: host.port,
-                    identities
-                };
-            });
-
-            const result = await postRequest("entries/import/ssh-config", { servers: serverData, folderId: currentFolderId });
-            sendToast("Success", result.message);
-            await loadServers();
-            onClose();
-            resetForm();
-        } catch (error) {
-            showError(error, t('servers.sshConfigImport.messages.importFailed'));
-        } finally {
-            setIsImporting(false);
-        }
-    };
-
-    const resetForm = () => {
-        setConfigContent("");
-        setKeyFiles({});
-    };
+    const { sendToast } = useToast();
+    const [content, setContent] = useState("");
+    // the identity created for each uploaded key
+    const [identityIds, setIdentityIds] = useState({});
+    const [error, setError] = useState("");
+    const [busy, setBusy] = useState(false);
+    const text = (key, values) => t(`servers.sshConfigImport.${key}`, values);
 
     const [wasOpen, setWasOpen] = useState(open);
     if (open !== wasOpen) {
         setWasOpen(open);
-        if (!open) resetForm();
+        setContent("");
+        setIdentityIds({});
+        setError("");
     }
 
-    return (
-        <DialogProvider open={open} onClose={onClose}>
-            <div className="ssh-config-import-dialog">
-                <h2>{t('servers.sshConfigImport.title')}</h2>
+    const hosts = useMemo(() => parseSshConfig(content), [content]);
+    const keys = useMemo(() => keysOf(hosts), [hosts]);
 
-                <div className="form-group">
-                    <label htmlFor="config-content">{t('servers.sshConfigImport.configContent.label')}</label>
-                    <textarea
-                        id="config-content"
-                        placeholder={t('servers.sshConfigImport.configContent.placeholder')}
-                        value={configContent}
-                        onChange={(e) => {
-                            setConfigContent(e.target.value);
-                            parseKeyFiles(e.target.value);
-                        }}
-                        rows={10}
-                    />
-                </div>
+    const uploadKey = ({ id, name, user }) => {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.onchange = async () => {
+            const file = input.files[0];
+            if (!file) return;
+            setError("");
+            try {
+                const identity = await putRequest("identities", { name, type: "ssh", sshKey: await file.text(), ...(user && { username: user }) });
+                setIdentityIds(prev => ({ ...prev, [id]: identity.id }));
+                loadIdentities();
+            } catch (requestError) {
+                setError(requestError.message || text("uploadFailed", { name }));
+            }
+        };
+        input.click();
+    };
 
-                {Object.keys(keyFiles).length > 0 && (
-                    <div className="form-group">
-                        <label>{t('servers.sshConfigImport.keyFiles.label', { count: Object.keys(keyFiles).length })}</label>
-                        <div className="key-files-section">
-                            {Object.entries(keyFiles).map(([uniqueKey, keyInfo]) => (
-                                <div key={uniqueKey} className="key-file-item">
-                                    <div className="key-info">
-                                        <Icon path={mdiKey} size={0.8} />
-                                        <div className="key-details">
-                                            <span className="key-name">{keyInfo.name}</span>
-                                            <span className="key-path">{keyInfo.path}</span>
-                                            {keyInfo.username && (
-                                                <span className="key-username">{t('servers.sshConfigImport.keyFiles.userLabel', { username: keyInfo.username })}</span>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <div className="key-actions">
-                                        {keyInfo.uploaded ? (
-                                            <span className="uploaded-indicator">{t('servers.sshConfigImport.keyFiles.uploaded')}</span>
-                                        ) : (
-                                            <Button
-                                                text={t('servers.sshConfigImport.keyFiles.uploadButton')}
-                                                icon={mdiFileUploadOutline}
-                                                onClick={() => handleKeyUpload(uniqueKey)}
-                                                variant="primary"
-                                                size="small"
-                                            />
-                                        )}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
+    const addServers = async () => {
+        setError("");
+        setBusy(true);
+        try {
+            const { imported, skipped, errors } = await postRequest("entries/import/ssh-config", {
+                folderId: currentFolderId,
+                servers: hosts.map(({ name, ip, port, user, keyPaths }) => ({ name, ip, port, identities: keyPaths.map(path => identityIds[keyId(path, user)]).filter(Boolean) })),
+            });
+            sendToast(skipped || errors ? "Warning" : "Success", [text("added", { count: imported }), skipped > 0 && text("skipped", { count: skipped }),
+                errors > 0 && text("failed", { count: errors })].filter(Boolean).join(" "));
+            loadServers();
+            onClose();
+        } catch (requestError) {
+            setError(requestError.message || text("addFailed"));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return <DialogProvider open={open} onClose={onClose} isDirty={Boolean(content.trim())}>
+        <DialogFrame size="wide" title={text("title")} hint={text("hint")} error={error} busy={busy} disabled={hosts.length === 0}
+            submitText={hosts.length ? text("add", { count: hosts.length }) : text("addNone")} onCancel={onClose} onSubmit={addServers}>
+            <FormField label={text("content")} htmlFor="ssh-config">
+                <textarea id="ssh-config" rows={10} value={content} onChange={event => setContent(event.target.value)} spellCheck={false}
+                    placeholder={"Host web-01\n  HostName 192.0.2.10\n  User admin\n  IdentityFile ~/.ssh/id_ed25519"} />
+            </FormField>
+            {content.trim() && hosts.length === 0 && <p>{text("noHosts")}</p>}
+            {keys.length > 0 && <>
+                <p>{text("keysHint")}</p>
+                {keys.map(key => <div className="dialog-item" key={key.id}>
+                    <div className="dialog-item-head">
+                        <div><strong>{key.name}</strong><p>{[key.path, key.user].filter(Boolean).join(" · ")}</p></div>
+                        {identityIds[key.id] ? <span role="status">{text("uploaded")}</span>
+                            : <Button type="secondary" text={text("upload")} aria-label={text("uploadName", { name: key.name })} onClick={() => uploadKey(key)} />}
                     </div>
-                )}
-
-                <div className="dialog-actions">
-                    <Button 
-                        text={t('servers.sshConfigImport.actions.cancel')} 
-                        onClick={onClose} 
-                        variant="secondary" 
-                    />
-                    <Button 
-                        text={isImporting ? t('servers.sshConfigImport.actions.importing') : t('servers.sshConfigImport.actions.import')} 
-                        onClick={importConfig} 
-                        icon={mdiFileDocumentOutline} 
-                        disabled={isImporting || !configContent.trim()}
-                    />
-                </div>
-            </div>
-        </DialogProvider>
-    );
+                </div>)}
+            </>}
+        </DialogFrame>
+    </DialogProvider>;
 };

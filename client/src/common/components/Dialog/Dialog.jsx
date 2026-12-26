@@ -5,6 +5,7 @@ import Icon from "@mdi/react";
 import { mdiClose } from "@mdi/js";
 import "./styles.sass";
 import { LAYERS } from "@/common/utils/layers.js";
+import { DialogFrame } from "./DialogFrame.jsx";
 
 const dialogStack = [];
 const focusableSelector = 'button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -84,18 +85,16 @@ export const DialogProvider = ({ disableClosing, open, children, onClose, isDirt
     return <>
         {open && createPortal(<div className="dialog-area" ref={areaRef} style={{ zIndex }}
             onPointerDown={event => { if (event.target === event.currentTarget && dialogStack.at(-1) === id) tryClose(); }}>
-            <div className="dialog" ref={dialogRef} role="dialog" aria-modal="true" aria-label={t("enterprise.dialog")} tabIndex={-1}>
-                {!disableClosing && <button type="button" className="dialog-close-btn" onClick={tryClose} aria-label={t("enterprise.closeDialog")}><Icon path={mdiClose} size={1} /></button>}
+            <div className="dialog" ref={dialogRef} role="dialog" aria-modal="true" aria-label={t("common.dialog")} tabIndex={-1}>
+                {!disableClosing && <button type="button" className="dialog-close-btn" onClick={tryClose} aria-label={t("common.closeDialog")}><Icon path={mdiClose} size={1} /></button>}
                 {children}
             </div>
             {showConfirm && <div className="dialog-confirm-overlay">
-                <div className="dialog-confirm" ref={confirmRef} role="alertdialog" aria-modal="true" aria-labelledby={`${id}-confirm`} tabIndex={-1}>
-                    <h3 id={`${id}-confirm`}>{t("common.confirmDialog.unsavedChangesTitle")}</h3>
-                    <p>{t("common.confirmDialog.unsavedChangesText")}</p>
-                    <div className="dialog-confirm-actions">
-                        <button type="button" className="btn type-secondary" onClick={() => { setShowConfirm(false); dialogRef.current?.focus(); }}>{t("common.confirmDialog.keepEditing")}</button>
-                        <button type="button" className="btn" onClick={closeInner}>{t("common.confirmDialog.closeWithoutSaving")}</button>
-                    </div>
+                <div className="dialog" ref={confirmRef} role="alertdialog" aria-modal="true" aria-label={t("common.unsaved.title")} tabIndex={-1}>
+                    <DialogFrame size="confirm" title={t("common.unsaved.title")} cancelText={t("common.unsaved.keepEditing")} submitText={t("common.unsaved.close")} danger
+                        onCancel={() => { setShowConfirm(false); dialogRef.current?.focus(); }} onSubmit={closeInner}>
+                        <p>{t("common.unsaved.text")}</p>
+                    </DialogFrame>
                 </div>
             </div>}
         </div>, document.body)}

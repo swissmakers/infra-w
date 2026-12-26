@@ -1,7 +1,8 @@
 import Icon from "@mdi/react";
-import { mdiSleep } from "@mdi/js";
+import { mdiPause } from "@mdi/js";
 import { getIconPath } from "@/common/utils/iconUtils.js";
 import "./styles.sass";
+import { useTranslation } from "react-i18next";
 import { useContext, useRef, useState } from "react";
 import { useDrag, useDrop } from "react-dnd";
 import { patchRequest } from "@/common/utils/RequestUtil.js";
@@ -9,6 +10,7 @@ import { DropIndicator } from "../DropIndicator";
 import { ServerContext } from "@/common/contexts";
 
 export const ServerObject = ({ id, name, position, folderId, organizationId, nestedLevel, icon, type, connectToServer, status, tags = [], hibernatedSessionCount = 0 }) => {
+    const { t } = useTranslation();
     const { loadServers, getServerById } = useContext(ServerContext);
     const [dropPlacement, setDropPlacement] = useState(null);
     const elementRef = useRef(null);
@@ -85,8 +87,8 @@ export const ServerObject = ({ id, name, position, folderId, organizationId, nes
             </div>
             <p className="truncate-text">{name}</p>
             {hibernatedSessionCount > 0 && (
-                <div className="hibernation-indicator" title={`${hibernatedSessionCount} hibernated session${hibernatedSessionCount > 1 ? 's' : ''}`}>
-                    <Icon path={mdiSleep} />
+                <div className="hibernation-indicator" title={t("workspace.pausedSessions", { count: hibernatedSessionCount })}>
+                    <Icon path={mdiPause} />
                     <span>{hibernatedSessionCount}</span>
                 </div>
             )}

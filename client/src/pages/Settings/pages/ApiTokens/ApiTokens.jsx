@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { mdiApi, mdiContentCopy, mdiFormTextbox, mdiPlus } from "@mdi/js";
+import { mdiContentCopy, mdiPlus } from "@mdi/js";
 import Button from "@/common/components/Button";
+import FormField from "@/common/components/FormField";
 import IconInput from "@/common/components/IconInput";
 import SelectBox from "@/common/components/SelectBox";
-import { DialogProvider } from "@/common/components/Dialog";
-import { ActionConfirmDialog } from "@/common/components/ActionConfirmDialog/ActionConfirmDialog.jsx";
+import ListEmpty from "@/common/components/ListEmpty";
+import LoadFailed from "@/common/components/LoadFailed";
+import { DialogProvider, DialogFrame } from "@/common/components/Dialog";
+import ActionConfirmDialog from "@/common/components/ActionConfirmDialog";
 import { SettingsSection } from "@/pages/Settings/components/SettingsLayout.jsx";
 import { ApiTokenListItem } from "@/pages/Settings/components/ApiTokenListItem.jsx";
 import { deleteRequest, getRequest, putRequest } from "@/common/utils/RequestUtil.js";
@@ -20,14 +23,15 @@ export const ApiTokens = () => {
     const { t } = useTranslation();
     const { sendToast, showError } = useToast();
     const copy = useCopyToClipboard();
-    const [tokens, setTokens] = useState([]);
+    const [tokens, setTokens] = useState(null);
+    const [failed, setFailed] = useState(false);
     const [dialogOpen, setDialogOpen] = useState(false);
     const [form, setForm] = useState(EMPTY_FORM);
     const [created, setCreated] = useState(null);
     const [pendingRevoke, setPendingRevoke] = useState(null);
     const text = (key, values) => t(`settings.apiTokens.${key}`, values);
 
-    const load = useCallback(() => getRequest("tokens").then(setTokens).catch(showError), [showError]);
+    const load = useCallback(() => getRequest("tokens").then(loaded => { setTokens(loaded); setFailed(false); }).catch(() => setFailed(true)), []);
     useEffect(() => { load(); }, [load]);
 
     const openDialog = () => {
@@ -36,12 +40,11 @@ export const ApiTokens = () => {
         setDialogOpen(true);
     };
 
-    const create = (event) => {
-        event.preventDefault();
-        putRequest("tokens", { name: form.name.trim(), scope: form.scope, days: Number(form.days) })
-            .then(token => { setCreated(token); return load(); })
-            .catch(showError);
-    };
+    const closeDialog = () => setDialogOpen(false);
+
+    const create = () => putRequest("tokens", { name: form.name.trim(), scope: form.scope, days: Number(form.days) })
+        .then(token => { setCreated(token); return load(); })
+        .catch(showError);
 
     const revoke = () => deleteRequest(`tokens/${pendingRevoke.id}`)
         .then(() => { sendToast("Success", text("revoked", { name: pendingRevoke.name })); return load(); })
@@ -49,46 +52,37 @@ export const ApiTokens = () => {
 
     return <>
         <SettingsSection actions={<Button text={text("create")} icon={mdiPlus} onClick={openDialog} />}>
-            {tokens.length ? tokens.map(token => <ApiTokenListItem key={token.id} token={token}
-                actions={<Button type="secondary" text={text("revoke")} onClick={() => setPendingRevoke(token)} />} />)
-                : <p className="settings-empty">{text("empty")}</p>}
+            {failed ? <LoadFailed text={text("loadFailed")} onRetry={load} />
+                : tokens?.length === 0 ? <ListEmpty title={text("empty")} text={text("emptyHint")} />
+                    : tokens?.map(token => <ApiTokenListItem key={token.id} token={token}
+                        actions={<Button type="secondary" text={text("revoke")} onClick={() => setPendingRevoke(token)} />} />)}
         </SettingsSection>
 
-        <DialogProvider open={dialogOpen} onClose={() => setDialogOpen(false)} isDirty={!created && form.name !== ""}>
-            {created ? <div className="api-token-dialog">
-                <h2>{text("createdTitle")}</h2>
+        <DialogProvider open={dialogOpen} onClose={closeDialog} isDirty={!created && form.name !== ""}>
+            {created ? <DialogFrame title={text("createdTitle")} cancelText={t("common.actions.done")} onCancel={closeDialog}>
                 <p>{text("createdHint")}</p>
                 <div className="api-token-value">
                     <code aria-label={text("tokenValue")}>{created.token}</code>
                     <Button icon={mdiContentCopy} title={text("copy")} aria-label={text("copy")} onClick={() => copy(created.token)} />
                 </div>
-                <div className="api-token-actions"><Button text={t("common.actions.done")} onClick={() => setDialogOpen(false)} /></div>
-            </div> : <form className="api-token-dialog" onSubmit={create}>
-                <h2>{text("create")}</h2>
-                <div className="form-group">
-                    <label htmlFor="api-token-name">{text("name")}</label>
-                    <IconInput id="api-token-name" icon={mdiFormTextbox} value={form.name} placeholder={text("namePlaceholder")} required
+            </DialogFrame> : <DialogFrame title={text("create")} submitText={text("create")} disabled={!form.name.trim()} onCancel={closeDialog} onSubmit={create}>
+                <p>{text("limits")}</p>
+                <FormField label={text("name")} htmlFor="api-token-name">
+                    <IconInput id="api-token-name" value={form.name} placeholder={text("namePlaceholder")}
                         setValue={name => setForm(prev => ({ ...prev, name }))} />
-                </div>
-                <div className="form-group">
-                    <label htmlFor="api-token-scope">{text("access")}</label>
+                </FormField>
+                <FormField label={text("access")} htmlFor="api-token-scope">
                     <SelectBox id="api-token-scope" selected={form.scope} setSelected={scope => setForm(prev => ({ ...prev, scope }))}
                         options={["read", "write"].map(value => ({ value, label: text(`scopes.${value}`) }))} />
-                </div>
-                <div className="form-group">
-                    <label htmlFor="api-token-days">{text("expiry")}</label>
+                </FormField>
+                <FormField label={text("expiry")} htmlFor="api-token-days">
                     <SelectBox id="api-token-days" selected={form.days} setSelected={days => setForm(prev => ({ ...prev, days }))}
                         options={EXPIRY_DAYS.map(days => ({ value: String(days), label: text("days", { count: days }) }))} />
-                </div>
-                <p className="api-token-note">{text("limits")}</p>
-                <div className="api-token-actions">
-                    <Button type="secondary" buttonType="button" text={t("common.actions.cancel")} onClick={() => setDialogOpen(false)} />
-                    <Button buttonType="submit" icon={mdiApi} text={text("createButton")} disabled={!form.name.trim()} />
-                </div>
-            </form>}
+                </FormField>
+            </DialogFrame>}
         </DialogProvider>
 
-        <ActionConfirmDialog open={pendingRevoke !== null} setOpen={open => !open && setPendingRevoke(null)} onConfirm={revoke}
-            text={pendingRevoke && text("revokeConfirm", { name: pendingRevoke.name })} />
+        <ActionConfirmDialog open={pendingRevoke !== null} setOpen={open => !open && setPendingRevoke(null)} onConfirm={revoke} danger
+            title={text("revokeTitle", { name: pendingRevoke?.name })} text={text("revokeConfirm")} action={text("revoke")} />
     </>;
 };

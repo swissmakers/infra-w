@@ -1,70 +1,38 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DialogProvider } from "@/common/components/Dialog";
+import { DialogProvider, DialogFrame } from "@/common/components/Dialog";
+import FormField from "@/common/components/FormField";
 import UserSearch from "@/common/components/UserSearch";
-import Button from "@/common/components/Button";
 import { postRequest } from "@/common/utils/RequestUtil.js";
-import "./styles.sass";
 import { useToast } from "@/common/contexts";
 
 export const InviteMemberDialog = ({ open, onClose, organization, refreshMembers }) => {
     const { t } = useTranslation();
-    const { sendToast, showError } = useToast();
+    const { sendToast } = useToast();
     const [username, setUsername] = useState("");
-
-    const handleInvite = async (e) => {
-        e.preventDefault();
-
-        if (!username.trim()) {
-            sendToast("Error", t("settings.organizations.inviteDialog.usernameRequired"));
-            return;
-        }
-
-        try {
-            await postRequest(`organizations/${organization.id}/invite`, {
-                username: username.trim(),
-            });
-
-            sendToast("Success", t("settings.organizations.inviteDialog.sent"));
-            refreshMembers();
-
-            onClose();
-        } catch (error) {
-            showError(error, t("settings.organizations.inviteDialog.failed"));
-        }
-    };
+    const [error, setError] = useState("");
+    const text = (key, values) => t(`settings.organizations.inviteDialog.${key}`, values);
 
     const [wasOpen, setWasOpen] = useState(open);
     if (open !== wasOpen) {
         setWasOpen(open);
-        if (open) setUsername("");
+        setUsername("");
+        setError("");
     }
 
-    return (
-        <DialogProvider open={open} onClose={onClose}>
-            <div className="invite-member-dialog">
-                <h2>{t("settings.organizations.inviteDialog.title")}</h2>
-                <p className="subtitle">{t("settings.organizations.inviteDialog.subtitle", { name: organization.name })}</p>
+    const invite = () => postRequest(`organizations/${organization.id}/invite`, { username: username.trim() }).then(() => {
+        sendToast("Success", text("sent"));
+        refreshMembers();
+        onClose();
+    }).catch(requestError => setError(requestError.message || text("failed")));
 
-                <form onSubmit={handleInvite}>
-                    <div className="form-group">
-                        <label htmlFor="invite-username">{t("settings.organizations.inviteDialog.username")}</label>
-                        <UserSearch 
-                            id="invite-username"
-                            value={username}
-                            onChange={setUsername}
-                            onSelect={(user) => setUsername(user.username)}
-                            placeholder={t("settings.organizations.inviteDialog.placeholder")}
-                            required
-                        />
-                    </div>
-
-                    <div className="dialog-actions">
-                        <Button text={t("common.actions.cancel")} onClick={onClose} type="secondary" />
-                        <Button text={t("settings.organizations.inviteDialog.send")} buttonType="submit" />
-                    </div>
-                </form>
-            </div>
-        </DialogProvider>
-    );
+    return <DialogProvider open={open} onClose={onClose}>
+        <DialogFrame title={text("title", { name: organization.name })} submitText={text("send")} error={error}
+            onCancel={onClose} onSubmit={invite} disabled={!username.trim()}>
+            <FormField label={text("username")} htmlFor="invite-username" hint={text("hint")}>
+                <UserSearch id="invite-username" value={username} onChange={value => { setError(""); setUsername(value); }}
+                    onSelect={user => setUsername(user.username)} />
+            </FormField>
+        </DialogFrame>
+    </DialogProvider>;
 };

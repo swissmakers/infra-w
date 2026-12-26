@@ -1,1 +1,1 @@
-export { default } from './ConnectionReasonDialog';
+export { ConnectionReasonDialog as default } from "./ConnectionReasonDialog.jsx";

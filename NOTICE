@@ -50,6 +50,20 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ================================================================================
+IBM Plex Sans and IBM Plex Mono
+================================================================================
+
+The web client bundles these fonts from the @fontsource packages.
+
+IBM Plex Sans: Copyright 2019 IBM Corp. All rights reserved.
+IBM Plex Mono: Copyright 2017 IBM Corp. All rights reserved.
+
+Licensed under the SIL Open Font License, Version 1.1. You may obtain a copy
+of the License at:
+
+    https://openfontlicense.org
+
+================================================================================
 Historical attribution (upstream Nexterm)
 ================================================================================
 

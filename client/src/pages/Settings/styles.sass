@@ -45,6 +45,9 @@
       text-transform: uppercase
       color: var(--subtext)
 
+  .settings-nav-group:first-child
+    margin-top: 0
+
   .settings-navigation-footer
     display: flex
     flex-wrap: wrap
@@ -68,93 +71,57 @@
   .settings-page
     max-width: 1080px
 
-  .administration-index > section
-    display: grid
-    grid-template-columns: minmax(170px, .8fr) minmax(280px, 1.6fr)
-    gap: 42px
-    padding: 24px 0 32px
-    border-bottom: 1px solid var(--border)
-    &:first-child
-      padding-top: 0
-    &:last-child
-      border-bottom: 0
-
-  .administration-section-title
-    h2
-      font-size: 15px
-      font-weight: 500
-      margin: 0 0 8px
-    p
-      color: var(--subtext)
-      font-size: 13px
-      line-height: 1.7
-      margin: 0
-
-  .administration-links a
+  .settings-back
     display: flex
     align-items: center
-    justify-content: space-between
-    gap: 20px
+    gap: 4px
+    margin: -14px 0 14px -6px
+    color: var(--primary)
+    font-size: 14px
+    font-weight: 500
     text-decoration: none
-    color: var(--text)
-    padding: 13px 0
-    border-bottom: 1px solid var(--border)
-    &:first-child
-      padding-top: 0
-    &:last-child
-      border-bottom: 0
-    &:hover strong
-      text-decoration: underline
-      text-underline-offset: 4px
-    strong
-      display: block
-      font-size: 14px
-      font-weight: 500
-      margin-bottom: 4px
-    span
-      font-size: 12px
-      color: var(--subtext)
-      line-height: 1.6
-      display: block
-    svg
-      color: var(--subtext)
-      flex-shrink: 0
 
   @media (max-width: 1100px)
     .settings-navigation
       width: 220px
       flex-basis: 220px
       padding-inline: 12px
-    .administration-index > section
-      grid-template-columns: 1fr
-      gap: 16px
 
   @media (max-width: 768px)
-    flex-direction: column
     .settings-navigation
       width: 100%
-      flex: 0 0 auto
-      padding: 10px 16px
+      flex: 1
+      padding: 24px 20px 32px
       border-right: 0
-      border-bottom: 1px solid var(--border)
-      nav
-        display: flex
-        overflow-x: auto
-        align-items: center
-        gap: 4px
-        > a, .settings-nav-group a
-          white-space: nowrap
-          padding: 8px 10px
-          border-left: 0
-          border-bottom: 2px solid transparent
-          &.active
-            border-bottom-color: var(--primary)
-        .settings-nav-group
-          display: contents
-          h2
-            display: none
-      .settings-navigation-footer
-        display: none
+      background: var(--surface)
+
+      h1
+        margin: 0 0 14px
+        font-size: 26px
+        font-weight: 500
+        letter-spacing: -.5px
+
+      nav a
+        padding: 12px 0
+        border-left: 0
+        border-bottom: 1px solid var(--border)
+        color: var(--text)
+        font-size: 14px
+        span
+          flex: 1
+        svg
+          color: var(--subtext)
+
+    .settings-nav-group
+      margin-top: 22px
+      h2
+        margin: 0 0 4px
+        font-size: 13px
+        letter-spacing: 0
+        text-transform: none
+
+    .settings-navigation-footer
+      padding-inline: 0
 
 .settings-section
   padding: 28px 0
@@ -225,24 +192,53 @@
     min-width: 0
     .select-box
       min-width: 200px
+
+  &.wide .settings-row-control
+    flex: 0 1 460px
+
+  &.stacked
+    display: block
+    .settings-row-control
+      margin-top: 12px
+
   @media (max-width: 768px)
-    flex-direction: column
-    align-items: stretch
-    gap: 10px
+    gap: 16px
+    .settings-row-text
+      flex: 1
+
+    // long controls get the full width below the text, switches, numbers and buttons stay on the right
+    &.wide, &:has(> .settings-row-control > :is(.select-box, .segmented, .keybind-display, .backup-includes))
+      flex-direction: column
+      align-items: stretch
+      gap: 10px
+
+      .settings-row-control
+        flex: none
+
+    .settings-row-control
+      > .select-box, > .input-container
+        flex: 1
+
+      > .segmented
+        flex: 1
+        button
+          flex: 1
+
+      .keybind-display ~ .toggle-switch
+        margin-left: auto
 
 .settings-status
   font-size: 12px
-  font-weight: 500
-  padding: 2px 8px
-  border-radius: 2px
-  border: 1px solid currentColor
+  font-weight: 400
   color: var(--subtext)
   &.positive
     color: var(--success)
   &.warning
     color: var(--warning)
+    font-weight: 500
   &.error
     color: var(--error)
+    font-weight: 500
 
 .settings-list-item
   display: flex
@@ -278,41 +274,31 @@
   .settings-list-item-actions
     display: flex
     align-items: center
-    gap: 2px
+    gap: 8px
     flex-shrink: 0
-    .toggle-switch
-      margin-left: 12px
   @media (max-width: 768px)
-    flex-wrap: wrap
-    .settings-list-item-text
-      flex-basis: calc(100% - 32px)
-    .settings-list-item-actions
-      margin-left: 28px
+    // a text button needs a line of its own, the "…" menu and a switch do not
+    &:has(.settings-list-item-actions .button-label)
+      flex-wrap: wrap
+      .settings-list-item-text
+        flex-basis: calc(100% - 32px)
+      .settings-list-item-actions
+        margin-left: 28px
 
 .settings-empty
   margin: 0
   color: var(--subtext)
   font-size: 13px
 
-.settings-number-input
-  width: 80px
-  height: 36px
-  box-sizing: border-box
-  padding: 0 10px
-  border: 1px solid var(--border-strong)
-  border-radius: 3px
-  background: var(--surface)
-  color: var(--text)
-  font: inherit
-  font-size: 14px
-  text-align: right
-  &:focus
-    outline: none
-    border-color: var(--primary)
-  &:disabled
-    opacity: .5
-    cursor: not-allowed
+.settings-search
+  width: 300px
+  max-width: 100%
 
 .settings-unit
+  min-width: 58px
   color: var(--subtext)
   font-size: 13px
+
+.check-list
+  display: grid
+  gap: 10px

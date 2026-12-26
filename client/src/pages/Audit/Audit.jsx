@@ -3,6 +3,7 @@ import { getRequest, saveDownload } from "@/common/utils/RequestUtil.js";
 import { mdiDownload } from "@mdi/js";
 import PageHeader from "@/common/components/PageHeader";
 import Button from "@/common/components/Button";
+import LoadFailed from "@/common/components/LoadFailed";
 import AuditTable from "./components/AuditTable";
 import AuditFilters from "./components/AuditFilters";
 import AuditRetention from "./components/AuditRetention";
@@ -15,7 +16,7 @@ const filterParams = (filters, { paging = true } = {}) => new URLSearchParams(Ob
 
 export const Audit = () => {
     const { t } = useTranslation();
-    const { sendToast, showError } = useToast();
+    const { showError } = useToast();
     const { user } = useContext(UserContext);
     const [auditLogs, setAuditLogs] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -33,6 +34,10 @@ export const Audit = () => {
     });
     const [total, setTotal] = useState(0);
     const [forbidden, setForbidden] = useState(false);
+    const [failures, setFailures] = useState({ filters: false, logs: false });
+    const failed = failures.filters || failures.logs;
+    const [attempt, setAttempt] = useState(0);
+    const filtered = Object.entries(filters).some(([key, value]) => !["limit", "offset"].includes(key) && value !== "" && value !== null);
 
     const pagination = useMemo(() => ({
         total,
@@ -52,16 +57,14 @@ export const Audit = () => {
                 const metadataRes = await getRequest(path);
                 setMetadata(metadataRes);
                 setForbidden(false);
+                setFailures(prev => ({ ...prev, filters: false }));
             } catch (error) {
-                if (error?.code === 403 || error?.message === "Forbidden") {
-                    setForbidden(true);
-                    return;
-                }
-                sendToast("Error", t('audit.errors.failedToLoadData'));
+                if (error?.code === 403 || error?.message === "Forbidden") setForbidden(true);
+                else setFailures(prev => ({ ...prev, filters: true }));
             }
         };
         fetchMetadata();
-    }, [filters.organizationId, sendToast, t, user?.role]);
+    }, [filters.organizationId, attempt, user?.role]);
 
     useEffect(() => {
         if (user?.role !== "admin") return;
@@ -71,20 +74,21 @@ export const Audit = () => {
                 setAuditLogs(response.logs);
                 setTotal(response.total);
                 setForbidden(false);
+                setFailures(prev => ({ ...prev, logs: false }));
             } catch (error) {
-                if (error?.code === 403 || error?.message === "Forbidden") {
-                    setForbidden(true);
-                    setAuditLogs([]);
-                    return;
-                }
-                sendToast("Error", t('audit.errors.failedToLoadLogs'));
-                setAuditLogs([]);
+                if (error?.code === 403 || error?.message === "Forbidden") setForbidden(true);
+                else setFailures(prev => ({ ...prev, logs: true }));
             } finally {
                 setLoading(false);
             }
         };
         fetchAuditLogs();
-    }, [filters, sendToast, t, user?.role]);
+    }, [filters, attempt, user?.role]);
+
+    const retry = () => {
+        setLoading(true);
+        setAttempt(value => value + 1);
+    };
 
     const handleFilterChange = useCallback((newFilters) => {
         setLoading(true);
@@ -113,17 +117,18 @@ export const Audit = () => {
 
     return (
         <div className="audit-page page-document">
-            <PageHeader title={t("audit.page.title")} subtitle={t("audit.page.subtitle")}>
+            <PageHeader title={t("audit.page.title")}>
                 {available && <>
                     <AuditRetention />
-                    <Button type="secondary" icon={mdiDownload} text={t("audit.export.button")} onClick={exportCsv} disabled={exporting || total === 0} />
+                    <Button type="secondary" icon={mdiDownload} text={t("audit.export.button")} onClick={exportCsv} disabled={exporting || failed || total === 0} />
                 </>}
             </PageHeader>
             {!available
-                ? <p role="alert">{t("enterprise.unavailablePageDescription")}</p>
+                ? <p role="alert">{t("settings.unavailablePageDescription")}</p>
                 : <>
-                    <AuditFilters filters={filters} metadata={metadata} organizations={metadata?.organizations || []} onChange={handleFilterChange} />
-                    <AuditTable logs={auditLogs} loading={loading} pagination={pagination} onPageChange={handlePageChange} />
+                    <AuditFilters filters={filters} filtered={filtered} metadata={metadata} organizations={metadata?.organizations || []} onChange={handleFilterChange} />
+                    {failed ? <LoadFailed text={t("audit.loadFailed")} onRetry={retry} />
+                        : <AuditTable logs={auditLogs} loading={loading} filtered={filtered} pagination={pagination} onPageChange={handlePageChange} />}
                 </>}
         </div>
     );

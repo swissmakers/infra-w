@@ -1,5 +1,4 @@
 @use "@/common/styles/colors"
-@use "@/common/styles/tokens"
 
 .loading-container
   position: fixed
@@ -33,7 +32,7 @@
   position: relative
   width: 140px
   height: 3px
-  border-radius: tokens.$radius-pill
+  border-radius: 999px
   background: colors.$gray
   overflow: hidden
 
@@ -43,7 +42,7 @@
   left: 0
   height: 100%
   width: 40%
-  border-radius: tokens.$radius-pill
+  border-radius: 999px
   background: colors.$primary
   animation: loadingSlide 1.1s ease-in-out infinite
 

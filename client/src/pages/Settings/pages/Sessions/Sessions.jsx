@@ -1,8 +1,9 @@
 import { useCallback, useContext, useEffect, useState } from "react";
-import { deleteRequest, getRequest } from "@/common/utils/RequestUtil.js";
-import { mdiLogoutVariant } from "@mdi/js";
 import { useTranslation } from "react-i18next";
+import { deleteRequest, getRequest } from "@/common/utils/RequestUtil.js";
+import ActionConfirmDialog from "@/common/components/ActionConfirmDialog";
 import Button from "@/common/components/Button";
+import LoadFailed from "@/common/components/LoadFailed";
 import { SettingsSection } from "@/pages/Settings/components/SettingsLayout.jsx";
 import { DeviceListItem } from "@/pages/Settings/components/DeviceListItem.jsx";
 import { UserContext, useToast } from "@/common/contexts";
@@ -10,28 +11,28 @@ import { UserContext, useToast } from "@/common/contexts";
 export const Sessions = () => {
     const { t } = useTranslation();
     const { sendToast, showError } = useToast();
-    const [sessions, setSessions] = useState([]);
+    const [sessions, setSessions] = useState(null);
+    const [failed, setFailed] = useState(false);
+    const [confirmOthers, setConfirmOthers] = useState(false);
     const { logout: logoutMyself } = useContext(UserContext);
+    const text = (key, values) => t(`settings.sessions.${key}`, values);
 
-    const loadSessions = useCallback(() => getRequest("sessions/list").then(setSessions).catch(showError), [showError]);
+    const load = useCallback(() => getRequest("sessions/list").then(loaded => { setSessions(loaded); setFailed(false); }).catch(() => setFailed(true)), []);
+    useEffect(() => { load(); }, [load]);
 
-    const revoke = sessionId => deleteRequest(`sessions/${sessionId}`).then(loadSessions).catch(showError);
-    const revokeOthers = () => deleteRequest("sessions/others").then(({ count }) => {
-        sendToast("Success", t("settings.sessions.othersSignedOut", { count }));
-        return loadSessions();
+    const signOut = sessionId => deleteRequest(`sessions/${sessionId}`).then(load).catch(showError);
+    const signOutOthers = () => deleteRequest("sessions/others").then(({ count }) => {
+        sendToast("Success", text("othersSignedOut", { count }));
+        return load();
     }).catch(showError);
 
-    useEffect(() => {
-        loadSessions();
-    }, [loadSessions]);
-
-    return (
-        <SettingsSection actions={sessions.length > 1 &&
-            <Button type="secondary" icon={mdiLogoutVariant} text={t("settings.sessions.signOutOthers")} onClick={revokeOthers} />}>
-            {sessions.map(session => <DeviceListItem key={session.id} session={session}
-                badge={session.current && <span className="settings-status positive">{t("settings.sessions.currentSession")}</span>}
-                actions={<Button type="secondary" text={t(session.current ? "settings.sessions.logout" : "settings.sessions.revoke")}
-                    onClick={() => session.current ? logoutMyself() : revoke(session.id)} />} />)}
-        </SettingsSection>
-    );
+    return <SettingsSection actions={sessions?.length > 1 && <Button type="secondary" text={text("signOutOthers")} onClick={() => setConfirmOthers(true)} />}>
+        {failed ? <LoadFailed text={text("loadFailed")} onRetry={load} />
+            : sessions === null ? <p className="settings-empty" role="status">{t("common.loading")}</p>
+                : sessions.map(session => <DeviceListItem key={session.id} session={session}
+                    badge={session.current && <span className="settings-status positive">{text("currentSession")}</span>}
+                    actions={<Button type="secondary" text={text("signOut")} onClick={() => session.current ? logoutMyself() : signOut(session.id)} />} />)}
+        <ActionConfirmDialog open={confirmOthers} setOpen={setConfirmOthers} onConfirm={signOutOthers}
+            title={text("signOutOthersTitle")} text={text("signOutOthersConfirm")} action={text("signOutOthers")} />
+    </SettingsSection>;
 };

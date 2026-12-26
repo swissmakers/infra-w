@@ -21,7 +21,9 @@ const inventory = [{ id: 'org-1', type: 'organization', name: 'Operations', entr
 ] }];
 const user = { id: 1, username: 'operator', firstName: 'Alex', lastName: 'Morgan', role: 'admin', authProviderType: 'internal', impersonator: null,
     preferences: { theme: { mode: 'dark' }, general: { language: 'en' } } };
-const identities = [{ id: 1, name: 'Operations SSH', username: 'operator', type: 'password' }];
+const identities = [{ id: 1, name: 'Operations SSH', username: 'operator', type: 'password', scope: 'organization', organizationId: 1 }];
+const keymaps = [['search', 'ctrl+shift+f'], ['quick-action', 'ctrl+shift+l'], ['snippets', 'ctrl+shift+s'], ['keyboard-shortcuts', 'ctrl+shift+k'],
+    ['broadcast', 'ctrl+shift+b'], ['copy', 'ctrl+shift+c'], ['fullscreen', 'f11']].map(([action, key], i) => ({ id: i + 1, action, key, enabled: true }));
 const snippets = [
     ['Disk usage', 'df -hT -x tmpfs -x devtmpfs', 'Mounted filesystems without pseudo filesystems'],
     ['Failed units', 'systemctl --failed --no-pager', 'List units that failed to start'],
@@ -141,7 +143,7 @@ const resolveRemotePath = path => {
 };
 
 async function installFixtures(context) {
-    const fixture = { user: structuredClone(user), inventory, recentFails: false, signedIn: true, connectionSucceeds: false,
+    const fixture = { user: structuredClone(user), inventory, recentFails: false, failing: new Set(), signedIn: true, connectionSucceeds: false,
         liveConnections: [], requests: [], terminalSockets: 0, terminalMessages: [], kellerLocked: false, userSessions: structuredClone(userSessions),
         hostKeys: structuredClone(hostKeys), members: structuredClone(members), tokens: [], passkeys: [], refuseUpload: null, vault: { enabled: false, unlocked: false, passphrase: null }, vaultKey: null, passbolt: { url: null, account: null },
         notifications: { webhookUrl: null, webhookEvents: [], hasSecret: false,
@@ -156,7 +158,8 @@ async function installFixtures(context) {
             body: request.headers()['content-type'] === 'application/octet-stream' ? undefined : request.postDataJSON?.() });
         let data = [];
         let status = 200;
-        if (url.pathname === '/api/accounts/me') {
+        if (fixture.failing.has(url.pathname)) { status = 500; data = { code: 500, message: 'Fixture failure' }; }
+        else if (url.pathname === '/api/accounts/me') {
             data = request.headers().authorization === 'Bearer impersonation-token'
                 ? { ...fixture.user, id: 2, username: 'j.keller', firstName: 'Jana', lastName: 'Keller', role: 'user', impersonator: { id: 1, name: 'Alex Morgan' } }
                 : fixture.user;
@@ -259,7 +262,8 @@ async function installFixtures(context) {
         else if (url.pathname === '/api/users/2/login') data = { token: 'impersonation-token' };
         else if (url.pathname === '/api/service/is-fts') data = false;
         else if (url.pathname === '/api/service/version') data = { version: require('../../package.json').version };
-        else if (url.pathname === '/api/auth/providers/admin') data = { oidc: [{ id: 1, name: 'Internal authentication', isInternal: true, enabled: true }], ldap: [] };
+        else if (url.pathname === '/api/auth/providers/admin') data = { oidc: [{ id: 1, name: 'Internal authentication', isInternal: true, enabled: true }],
+            ldap: [{ id: 3, name: 'FreeIPA', host: 'ipa.corp.example.com', port: 636, useTLS: true, enabled: false, organizationIds: [1], adminGroupDNs: [] }] };
         else if (url.pathname === '/api/auth/providers/admin/ldap/test') data = { success: true, message: 'Fixture directory verified', diagnostics: { host: request.postDataJSON().host, port: 636, useTLS: true, searchProbe: { attempted: true, success: true } } };
         else if (url.pathname === '/api/auth/providers') data = [{ id: 1, isInternal: true, enabled: true }];
         else if (url.pathname === '/api/settings') data = { sessionIdleHours: 12, sessionMaxDays: 30, auditRetentionDays: null, ...request.postDataJSON?.() };
@@ -282,6 +286,9 @@ async function installFixtures(context) {
         else if (url.pathname === '/api/identities' || url.pathname === '/api/identities/list') data = identities;
         else if (url.pathname === '/api/snippets/all') data = snippets;
         else if (url.pathname === '/api/scripts/all') data = scripts;
+        else if (url.pathname === '/api/keymaps') data = keymaps;
+        else if (url.pathname === '/api/tags/list') data = [{ id: 1, name: 'production', color: '#ef4444' }];
+        else if (url.pathname === '/api/status-checker/settings/global') data = { statusCheckerEnabled: true, statusInterval: 60, ...request.postDataJSON?.() };
         else if (url.pathname === '/api/connections' && request.method() === 'POST') {
             if (fixture.connectionSucceeds) {
                 data = { sessionId: 'fixture-live' };

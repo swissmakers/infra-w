@@ -34,19 +34,19 @@ Administrators find the **Audit settings** tab when they open an organization th
 
 | Group | Setting | Default |
 |---|---|---|
-| Session recording | Record sessions (SSH, Telnet, RDP and VNC) | off |
-| Session recording | Recording retention (days, 1-365) | 90 |
-| Connection requirements | Require connection reason | off |
-| Connection requirements | Members may paste shared passwords | off |
-| Activity logging | File operations, server connections, identity management, password paste, server management, folder management, script execution | on |
-| Session sharing | Allow share links | on |
-| Session sharing | Allow typing through share links | on |
-| Session sharing | Maximum link lifetime (hours, 1-168) | 24 |
+| Recording | Record sessions (SSH, Telnet, RDP and VNC) | off |
+| Recording | Keep recordings for (1-365 days) | 90 |
+| Connecting | Ask for a reason | off |
+| Connecting | Members may paste shared passwords | off |
+| Audit log | Files, connections, identities, pasted passwords, servers, folders, scripts | on |
+| Sharing sessions | Allow share links | on |
+| Sharing sessions | Allow typing | on |
+| Sharing sessions | Links work for at most (1-168 hours) | 24 |
 
 - **Recordings** are only made for hosts that belong to an organization with recording turned on; personal hosts are never recorded. File-manager (SFTP) sessions are not recorded.
 - **Connection reason:** before connecting to a host of the organization, users enter a reason (up to 500 characters). It is stored with the connection in the audit log.
-- **Activity logging** switches apply to the organization's audit entries; entries for personal hosts are always written.
-- **Session sharing** applies to [share links](./workspace.md#sharing) of the organization's hosts. Without typing, links are always read-only; a link stops working after its chosen lifetime and never outlives the maximum. Personal hosts use the defaults.
+- The **Audit log** switches apply to the organization's audit entries; entries for personal hosts are always written.
+- **Sharing sessions** applies to [share links](./workspace.md#sharing) of the organization's hosts. Without typing, links are always read-only; a link stops working after its chosen lifetime and never outlives the maximum. Personal hosts use the defaults.
 
 ## Audit log
 
@@ -62,10 +62,10 @@ The **Audit** page is available to administrators and covers the whole instance:
 | File operations | upload, download, create, delete, rename, change permissions; folder create, delete and download |
 | Server management | host created, changed, deleted; VM power actions; Wake-on-LAN sent |
 | Identity management | identity created, changed, deleted |
-| Password paste | password pasted into a session |
+| Pasted passwords | password pasted into a session |
 | Folder management | inventory folder created, changed, deleted |
 | Script execution | script run |
-| Sign-in | signed in (with the method), sign-in failed (wrong password, wrong code, locked account), signed out, "Login as", API token created or revoked |
+| Sign-in | signed in (with the method), sign-in failed (wrong password, wrong code, locked account), signed out, "Sign in as this user", API token created or revoked |
 | Administration | users created, deleted, locked, unlocked; role changes; password changes and resets; two-factor resets; devices signed out by an administrator; organization changes, memberships, role changes, ownership transfers and deletions; sign-in providers; system settings; SSH host keys trusted, changed, accepted and forgotten; held integration removals applied; backups, restores and database downloads; audit exports |
 
 Sign-in and Administration entries are always written; the organization switches do not apply to them. Changes made with an [API token](./administration.md#api-tokens) name the token in their details.
@@ -84,6 +84,6 @@ The owner of an organization, administrator or not, exports all of its entries f
 
 ## Recordings
 
-Entries with a recording have a **Replay session recording** button. Terminal sessions (SSH, Telnet, Proxmox containers and shells) and desktop sessions (RDP, VNC, Proxmox VMs) replay in the browser with play/pause, 10-second skips, a seek bar and fullscreen. Keyboard: Space plays or pauses, ←/→ skip 5 seconds, F toggles fullscreen.
+Entries with a recording have a **Open recording** button. Terminal sessions (SSH, Telnet, Proxmox containers and shells) and desktop sessions (RDP, VNC, Proxmox VMs) replay in the browser with play/pause, 10-second skips, a seek bar and fullscreen. Keyboard: Space plays or pauses, ←/→ skip 5 seconds, F toggles fullscreen.
 
-Recordings are stored compressed in `data/recordings/` of the data directory. An hourly cleanup deletes recordings older than the organization's retention; the audit entry itself stays. Administrators can also browse and delete recording files under **Settings → Backup → Storage → Browse files**, and include recordings in [backups](./backup.md).
+Recordings are stored compressed in `data/recordings/` of the data directory. An hourly cleanup deletes recordings older than the organization's retention; the audit entry itself stays. Administrators can also browse and delete recording files under **Settings → Backup → Storage**, and include recordings in [backups](./backup.md).

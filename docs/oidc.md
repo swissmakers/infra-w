@@ -47,13 +47,13 @@ Adjust `usernameAttribute`, `firstNameAttribute`, and `lastNameAttribute` if you
 
 ## Group Mapping
 
-The **Group mapping** section of the provider reads the user's groups from a token claim at every sign-in:
+The **Groups** page of the provider reads the user's groups from a token claim at every sign-in:
 
 | Field | Effect |
 |---|---|
-| Groups claim | The claim with the groups, default `groups`. A list or a comma-separated string; names compare case-insensitively. |
-| Administrator groups | One per line. When set, members of one of them become administrators and everybody else a normal user, at every sign-in. Left empty, INFRA-W does not change roles. |
-| Organizations by group | Pairs of group and organization. Members of the group are added to the organization as members at sign-in; existing roles stay, and nobody is removed when they leave the group. |
+| Field with the groups | The claim with the groups, default `groups`. A list or a comma-separated string; names compare case-insensitively. |
+| Administrators | One per line. When set, members of one of them become administrators and everybody else a normal user, at every sign-in. Left empty, INFRA-W does not change roles. |
+| Organizations | Pairs of group and organization. Members of the group are added to the organization as members at sign-in; existing roles stay, and nobody is removed when they leave the group. |
 
 Add the scope that provides the claim (often `groups`) and check in your IdP that the claim reaches the ID token or the userinfo endpoint. The last active administrator is never demoted by the mapping, so a wrong claim name cannot lock everybody out; keep a local or second administrator anyway.
 
@@ -71,9 +71,9 @@ Always verify the issuer and endpoints through:
 ## Validation Workflow
 
 1. Save provider configuration.
-2. Enable provider.
-3. Confirm login page displays provider button.
-4. Complete login flow and return to INFRA-W.
+2. Turn the provider on.
+3. Check that the sign-in page shows its button.
+4. Sign in with it and return to INFRA-W.
 5. Verify mapped user profile fields after first login.
 
 ## Security Guidance

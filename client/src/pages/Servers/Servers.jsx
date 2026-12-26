@@ -214,10 +214,7 @@ export const Servers = ({ hidden }) => {
 
     const runScript = async (serverId, identityId, scriptId) => {
         const server = getServerById(serverId);
-        if (!server) {
-            console.error("Server not found");
-            return;
-        }
+        if (!server) return sendToast("Error", t("servers.messages.serverUnavailable"));
 
         requestConnection(server, { id: identityId }, { scriptId });
     };
@@ -230,7 +227,7 @@ export const Servers = ({ hidden }) => {
             });
             setActiveSessionId(sessionId);
         } catch (error) {
-            sendToast("Error", error.message || "Failed to resume session");
+            showError(error, t("servers.messages.resumeFailed"));
         }
     };
 
@@ -266,7 +263,7 @@ export const Servers = ({ hidden }) => {
             disconnectFromServer(sessionId);
         } catch (error) {
             closingSessionsRef.current.delete(sessionId);
-            sendToast("Error", error.message || "Failed to close session. Try again.");
+            showError(error, t("servers.messages.disconnectFailed"));
         }
     };
 
@@ -279,7 +276,7 @@ export const Servers = ({ hidden }) => {
                 setActiveSessionId(otherSessions.at(-1)?.id || null);
             }
         } catch (error) {
-            sendToast("Error", error.message || "Failed to suspend session");
+            showError(error, t("servers.messages.pauseFailed"));
         }
     };
 
@@ -304,7 +301,7 @@ export const Servers = ({ hidden }) => {
                 }
             }
         } catch (error) {
-            sendToast("Error", error.message || "Failed to duplicate session");
+            showError(error, t("servers.messages.duplicateFailed"));
         }
     };
 
@@ -322,7 +319,7 @@ export const Servers = ({ hidden }) => {
         setEditServerId(null);
     };
 
-    const closePVEDialog = () => {
+    const closeIntegrationDialog = () => {
         setIntegrationDialogOpen(false);
         setIntegrationDialogType("proxmox");
         setCurrentFolderId(null);
@@ -394,10 +391,10 @@ export const Servers = ({ hidden }) => {
             <ServerDialog open={serverDialogOpen} onClose={closeDialog} currentFolderId={currentFolderId}
                           currentOrganizationId={currentOrganizationId} editServerId={editServerId}
                           initialProtocol={serverDialogProtocol} />
-            <IntegrationDialog open={integrationDialogOpen} onClose={closePVEDialog}
+            <IntegrationDialog open={integrationDialogOpen} onClose={closeIntegrationDialog}
                            currentFolderId={currentFolderId}
                            currentOrganizationId={currentOrganizationId}
-                           initialType={integrationDialogType}
+                           type={integrationDialogType}
                            editServerId={editServerId} />
             <SSHConfigImportDialog open={sshConfigImportDialogOpen} onClose={closeSSHConfigImportDialog}
                                    currentFolderId={currentFolderId} />
@@ -408,7 +405,7 @@ export const Servers = ({ hidden }) => {
                 onConnect={handleDirectConnect}
             />
             <ConnectionReasonDialog
-                isOpen={connectionReasonDialogOpen}
+                open={connectionReasonDialogOpen}
                 onClose={handleConnectionReasonCanceled}
                 onConnect={handleConnectionReasonProvided}
                 serverName={pendingConnection?.server?.name}

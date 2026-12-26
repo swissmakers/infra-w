@@ -84,7 +84,7 @@ const ScriptOverlay = ({
     const stepsListRef = useRef(null);
 
     const currentStepIndex = currentStep - 1;
-    const currentStepText = steps[currentStepIndex] || steps[steps.length - 1] || "Running...";
+    const currentStepText = steps[currentStepIndex] || steps[steps.length - 1];
 
     const getStatus = () => {
         if (failedStep) return { type: "error", icon: mdiAlertCircle, text: t("scripts.execution.status.error") };
@@ -147,7 +147,7 @@ const ScriptOverlay = ({
                         <button 
                             className="overlay-btn cancel-btn" 
                             onClick={(e) => { e.stopPropagation(); onCancel(); }}
-                            title={t("common.actions.cancel")}
+                            title={t("servers.scriptDialogs.stopScript")} aria-label={t("servers.scriptDialogs.stopScript")}
                         >
                             <Icon path={mdiStop} />
                         </button>

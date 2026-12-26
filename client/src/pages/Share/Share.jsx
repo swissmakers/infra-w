@@ -26,7 +26,7 @@ export const Share = () => {
                 setSession({ ...data, shareId });
                 if (data.server?.name) document.title = t("share.windowTitle", { name: data.server.name });
             })
-            .catch(err => setError(err.message || t("share.errors.failedToJoin")))
+            .catch(requestError => setError(requestError.status === 404 ? t("share.errors.failedToJoin") : requestError.message))
             .finally(() => setLoading(false));
     }, [shareId, t]);
 

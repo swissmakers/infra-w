@@ -1,10 +1,12 @@
 import { useContext, useEffect, useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { deleteRequest } from "@/common/utils/RequestUtil.js";
-import { mdiPlus, mdiTrashCan, mdiPencil, mdiKeyVariant, mdiLockOutline, mdiAccount, mdiDomain } from "@mdi/js";
+import { mdiPlus, mdiDeleteOutline, mdiKeyVariant, mdiLockOutline, mdiAccountOutline, mdiDomain } from "@mdi/js";
+import ActionConfirmDialog from "@/common/components/ActionConfirmDialog";
 import Button from "@/common/components/Button";
+import ListEmpty from "@/common/components/ListEmpty";
+import RowMenu from "@/common/components/RowMenu";
 import SelectBox from "@/common/components/SelectBox";
-import { ActionConfirmDialog } from "@/common/components/ActionConfirmDialog/ActionConfirmDialog.jsx";
+import { deleteRequest } from "@/common/utils/RequestUtil.js";
 import { SettingsSection, SettingsListItem } from "@/pages/Settings/components/SettingsLayout.jsx";
 import IdentityDialog from "./components/IdentityDialog";
 import { IdentityContext, useToast, useOrganizations } from "@/common/contexts";
@@ -13,80 +15,59 @@ export const IdentitiesPage = () => {
     const { t } = useTranslation();
     const { identities, loadIdentities } = useContext(IdentityContext);
     const { sendToast, showError } = useToast();
-
-    const [dialogOpen, setDialogOpen] = useState(false);
-    const [editingIdentity, setEditingIdentity] = useState(null);
-    const [deleteConfirmDialog, setDeleteConfirmDialog] = useState({ open: false, identity: null });
     const { organizations } = useOrganizations();
+    const [dialog, setDialog] = useState({ open: false, identity: null });
+    const [pendingDelete, setPendingDelete] = useState(null);
     const [selectedScope, setSelectedScope] = useState(null);
+    const text = (key, values) => t(`settings.identities.${key}`, values);
 
     useEffect(() => {
         loadIdentities();
     }, [loadIdentities]);
 
     const scopeOptions = useMemo(() => [
-        { value: null, label: t("settings.identities.personal"), icon: mdiAccount },
+        { value: null, label: t("settings.identities.personal"), icon: mdiAccountOutline },
         ...organizations.map(org => ({ value: org.id, label: org.name, icon: mdiDomain })),
     ], [organizations, t]);
 
-    const filteredIdentities = useMemo(() => {
-        if (!identities) return [];
-        if (selectedScope === null) {
-            return identities.filter(i => i.scope === 'personal');
-        }
-        return identities.filter(i => i.scope === 'organization' && i.organizationId === selectedScope);
-    }, [identities, selectedScope]);
+    const shown = (identities || []).filter(identity => selectedScope === null
+        ? identity.scope === "personal" : identity.scope === "organization" && identity.organizationId === selectedScope);
 
     // shared identities are changed by the owner and managers; members see what they can use
     const canManage = selectedScope === null || organizations.find(org => org.id === selectedScope)?.role !== "member";
 
-    const openDialog = (identity = null) => {
-        setEditingIdentity(identity);
-        setDialogOpen(true);
-    };
-
-    const handleDialogClose = () => {
-        setDialogOpen(false);
-        setEditingIdentity(null);
+    const closeDialog = () => {
+        setDialog({ open: false, identity: null });
         loadIdentities();
     };
 
-    const handleDeleteConfirm = async () => {
-        const identity = deleteConfirmDialog.identity;
+    const deleteIdentity = () => deleteRequest(`identities/${pendingDelete.id}`).then(() => {
+        sendToast("Success", text("deleteSuccess"));
+        loadIdentities();
+    }).catch(error => showError(error, text("deleteFailed")));
 
-        try {
-            await deleteRequest(`identities/${identity.id}`);
-            sendToast("Success", t("settings.identities.deleteSuccess"));
-            loadIdentities();
-        } catch (error) {
-            showError(error, t("settings.identities.deleteError"));
-        }
+    const kind = identity => text(identity.source === "passbolt" ? "passbolt" : identity.type === "ssh" ? "sshKey" : "password");
 
-        setDeleteConfirmDialog({ open: false, identity: null });
-    };
+    return <>
+        <SettingsSection actions={<>
+            {scopeOptions.length > 1 && <SelectBox options={scopeOptions} selected={selectedScope} setSelected={setSelectedScope} />}
+            {canManage && <Button text={text("createIdentity")} icon={mdiPlus} onClick={() => setDialog({ open: true, identity: null })} />}
+        </>}>
+            {identities === null ? <p className="settings-empty" role="status">{t("common.loading")}</p>
+                : shown.length === 0 ? <ListEmpty title={text("empty")} text={text(canManage ? "emptyHint" : "emptyMemberHint")} />
+                    : shown.map(identity => <SettingsListItem key={identity.id} icon={identity.type === "ssh" ? mdiKeyVariant : mdiLockOutline} title={identity.name}
+                        meta={`${identity.username || text("noUsername")} · ${kind(identity)}`}
+                        actions={canManage && <>
+                            <Button type="secondary" text={t("common.actions.edit")} onClick={() => setDialog({ open: true, identity })} />
+                            <RowMenu name={identity.name} items={[
+                                { label: t("common.actions.delete"), icon: mdiDeleteOutline, danger: true, onClick: () => setPendingDelete(identity) },
+                            ]} />
+                        </>} />)}
+        </SettingsSection>
 
-    return (
-        <>
-            <SettingsSection actions={<>
-                {scopeOptions.length > 1 && <SelectBox options={scopeOptions} selected={selectedScope} setSelected={setSelectedScope} />}
-                {canManage && <Button text={t("settings.identities.createIdentity")} icon={mdiPlus} onClick={() => openDialog()} />}
-            </>}>
-                {filteredIdentities.length > 0 ? filteredIdentities.map(identity => <SettingsListItem key={identity.id}
-                    icon={identity.type === "ssh" ? mdiKeyVariant : mdiLockOutline} title={identity.name}
-                    meta={`${identity.username || t("settings.identities.noUsername")} · ${t(identity.source === "passbolt" ? "settings.identities.passbolt"
-                        : identity.type === "ssh" ? "settings.identities.sshKey" : "settings.identities.password")}`}
-                    actions={canManage && <>
-                        <Button icon={mdiPencil} title={t("settings.identities.editIdentity")} aria-label={t("settings.identities.editIdentity")}
-                            onClick={() => openDialog(identity)} />
-                        <Button icon={mdiTrashCan} title={t("settings.identities.deleteIdentity")} aria-label={t("settings.identities.deleteIdentity")}
-                            onClick={() => setDeleteConfirmDialog({ open: true, identity })} />
-                    </>} />) : <p className="settings-empty">{t(canManage ? "settings.identities.noIdentitiesDescription" : "settings.identities.noSharedIdentities")}</p>}
-            </SettingsSection>
+        <IdentityDialog open={dialog.open} onClose={closeDialog} identity={dialog.identity} organizationId={selectedScope} />
 
-            <IdentityDialog open={dialogOpen} onClose={handleDialogClose} identity={editingIdentity} organizationId={selectedScope} />
-
-            <ActionConfirmDialog open={deleteConfirmDialog.open} setOpen={open => setDeleteConfirmDialog(prev => ({ ...prev, open }))}
-                onConfirm={handleDeleteConfirm} text={t("settings.identities.deleteConfirm", { name: deleteConfirmDialog.identity?.name })} />
-        </>
-    );
+        <ActionConfirmDialog open={pendingDelete !== null} setOpen={open => !open && setPendingDelete(null)} onConfirm={deleteIdentity} danger
+            title={t("common.deleteName", { name: pendingDelete?.name })} text={text("deleteConfirm")} action={text("deleteIdentity")} />
+    </>;
 };

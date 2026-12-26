@@ -1,35 +1,14 @@
-@use "@/common/styles/colors"
-
-.two-factor-dialog
+.two-factor-setup
   display: flex
   align-items: center
-  gap: 2rem
-  user-select: none
-  padding: 0.5rem 1rem
+  gap: 20px
 
-  .info-area
-    display: flex
-    flex-direction: column
-    gap: 1rem
-    width: 25rem
-    padding: 1rem 0
-    overflow-wrap: break-word
+  // scanners need the white margin in the dark theme too
+  canvas
+    flex-shrink: 0
+    border: 8px solid #fff
+    outline: 1px solid var(--border)
 
-    h1, p
-      margin: 0
-
-    .totp-code
-      user-select: text
-      color: colors.$primary
-
-  .setup-error
-    border: 1px solid colors.$gray
-
-  .action-row
-    display: flex
-    gap: 1rem
-
-  .qr-code
-    padding: 0.5rem
-    border-radius: 0.75rem
-    background-color: #fff
+  code
+    font: 14px/1.7 var(--font-code)
+    overflow-wrap: anywhere

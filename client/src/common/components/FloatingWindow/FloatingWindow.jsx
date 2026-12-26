@@ -24,7 +24,7 @@ export const FloatingWindow = ({ className, icon, title, status, actions, initia
                     <Button icon={isMaximized ? mdiWindowRestore : mdiWindowMaximize} onClick={toggleMaximize}
                         title={isMaximized ? t("common.restore") : t("common.maximize")}
                         aria-label={isMaximized ? t("common.restore") : t("common.maximize")} />
-                    <Button icon={mdiClose} onClick={onClose} title={t("common.close")} aria-label={t("common.close")} />
+                    <Button icon={mdiClose} onClick={onClose} title={t("common.actions.close")} aria-label={t("common.actions.close")} />
                 </div>
             </header>
             <div className="floating-window-body">{children}</div>

@@ -38,9 +38,16 @@ export const IconChooser = ({ selected, setSelected }) => {
     const [searchTerm, setSearchTerm] = useState("");
     const [position, setPosition] = useState({ top: 0, left: 0, width: 0 });
     const [isPositioned, setIsPositioned] = useState(false);
+    const [portalTarget, setPortalTarget] = useState(null);
     const chooserRef = useRef(null);
     const dropdownRef = useRef(null);
     const searchInputRef = useRef(null);
+
+    // inside the dialog, so the keyboard stays in it and Escape closes only the chooser
+    const openChooser = (event) => {
+        setPortalTarget(event.currentTarget.closest(".dialog") || document.body);
+        setIsOpen(!isOpen);
+    };
 
     const selectedIcon = useMemo(() => {
         if (!selected) return null;
@@ -121,14 +128,15 @@ export const IconChooser = ({ selected, setSelected }) => {
 
     return (
         <div className="icon-chooser" ref={chooserRef}>
-            <div className="icon-chooser__trigger" onClick={() => setIsOpen(!isOpen)}>
-                <Icon path={selectedIcon?.path || mdi.mdiServerOutline} size={1} />
-                <Icon path={mdiChevronDown} size={0.8} className="icon-chooser__chevron" />
-            </div>
+            <button type="button" className="icon-chooser__trigger" title={t("common.iconChooser.title")} aria-label={t("common.iconChooser.title")}
+                aria-expanded={isOpen} onClick={openChooser}>
+                <Icon path={selectedIcon?.path || mdi.mdiServerOutline} size={0.9} />
+                <Icon path={mdiChevronDown} size={0.7} className="icon-chooser__chevron" />
+            </button>
 
             {isOpen && createPortal(
                 <div
-                    ref={dropdownRef}
+                    ref={dropdownRef} data-select-open="true"
                     className={`icon-chooser__dropdown ${isPositioned ? "open" : ""}`}
                     style={{ top: position.top, left: position.left, minWidth: position.width }}
                     onClick={(e) => e.stopPropagation()}
@@ -143,7 +151,7 @@ export const IconChooser = ({ selected, setSelected }) => {
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                         {searchTerm && (
-                            <button className="icon-chooser__clear" onClick={() => setSearchTerm("")}>
+                            <button type="button" className="icon-chooser__clear" aria-label={t("common.actions.close")} onClick={() => setSearchTerm("")}>
                                 <Icon path={mdiClose} size={0.7} />
                             </button>
                         )}
@@ -159,14 +167,14 @@ export const IconChooser = ({ selected, setSelected }) => {
                     <div className="icon-chooser__grid">
                         {filteredIcons.length > 0 ? (
                             filteredIcons.map((icon) => (
-                                <div
+                                <button type="button"
                                     key={icon.name}
                                     className={`icon-chooser__item ${selectedIcon?.name === icon.name ? "selected" : ""}`}
                                     onClick={() => handleIconSelect(icon)}
-                                    title={icon.displayName}
+                                    title={icon.displayName} aria-label={icon.displayName}
                                 >
                                     <Icon path={icon.path} size={1} />
-                                </div>
+                                </button>
                             ))
                         ) : (
                             <div className="icon-chooser__empty">
@@ -175,7 +183,7 @@ export const IconChooser = ({ selected, setSelected }) => {
                         )}
                     </div>
                 </div>,
-                document.body
+                portalTarget
             )}
         </div>
     );

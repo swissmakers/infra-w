@@ -4,10 +4,12 @@ import Button from "@/common/components/Button";
 import ToggleSwitch from "@/common/components/ToggleSwitch";
 import { mdiRestore } from "@mdi/js";
 import { useTranslation } from "react-i18next";
+import ActionConfirmDialog from "@/common/components/ActionConfirmDialog";
+import LoadFailed from "@/common/components/LoadFailed";
 import { SettingsSection, SettingsRow } from "@/pages/Settings/components/SettingsLayout.jsx";
 import { useKeymaps, useToast } from "@/common/contexts";
 
-const KeybindRecorder = ({ action, currentKey, onUpdate, onReset }) => {
+const KeybindRecorder = ({ action, title, currentKey, onUpdate, onReset }) => {
     const [recording, setRecording] = useState(false);
     const [recordedKey, setRecordedKey] = useState("");
     const { formatKey } = useKeymaps();
@@ -68,13 +70,14 @@ const KeybindRecorder = ({ action, currentKey, onUpdate, onReset }) => {
 
     return (
         <>
-            <button type="button" className={`keybind-display${recording ? " recording" : ""}`} onClick={recording ? undefined : startRecording}>
+            <button type="button" className={`keybind-display${recording ? " recording" : ""}`} onClick={recording ? undefined : startRecording}
+                title={t("settings.keymaps.recorder.change", { name: title })}>
                 {recording && !recordedKey ? <span>{t("settings.keymaps.recorder.pressKeys")}</span> : formatKey(recording ? recordedKey : currentKey)}
             </button>
             {recording ? <>
-                <Button text={t("settings.keymaps.recorder.save")} onClick={saveRecording} disabled={!recordedKey} />
-                <Button type="secondary" text={t("settings.keymaps.recorder.cancel")} onClick={cancelRecording} />
-            </> : <Button icon={mdiRestore} title={t("settings.keymaps.recorder.reset")} aria-label={t("settings.keymaps.recorder.reset")}
+                <Button type="secondary" text={t("common.actions.cancel")} onClick={cancelRecording} />
+                <Button text={t("common.actions.save")} onClick={saveRecording} disabled={!recordedKey} />
+            </> : <Button icon={mdiRestore} title={t("settings.keymaps.recorder.reset", { name: title })} aria-label={t("settings.keymaps.recorder.reset", { name: title })}
                 onClick={() => onReset(action)} />}
         </>
     );
@@ -82,8 +85,9 @@ const KeybindRecorder = ({ action, currentKey, onUpdate, onReset }) => {
 
 export const Keymaps = () => {
     const { t } = useTranslation();
-    const { keymaps, loading, updateKeymap, resetKeymap, resetAllKeymaps } = useKeymaps();
+    const { keymaps, loading, failed, loadKeymaps, updateKeymap, resetKeymap, resetAllKeymaps } = useKeymaps();
     const { sendToast, showError } = useToast();
+    const [confirmReset, setConfirmReset] = useState(false);
 
     const handleUpdate = async (action, key) => {
         try {
@@ -120,20 +124,20 @@ export const Keymaps = () => {
         }
     };
 
+    if (failed) return <LoadFailed text={t("settings.keymaps.messages.loadFailed")} onRetry={loadKeymaps} />;
     if (loading) return <p className="settings-empty" role="status">{t("common.loading")}</p>;
 
-    return (
-        <SettingsSection actions={<Button type="secondary" text={t("settings.keymaps.resetAll")} icon={mdiRestore} onClick={handleResetAll} />}>
-            {keymaps.map(keymap => {
-                const actionKey = keymap.action.replace(/-/g, "");
-                const title = t(`settings.keymaps.actions.${actionKey}.title`);
-                return <SettingsRow key={keymap.action} title={title}
-                    description={t(`settings.keymaps.actions.${actionKey}.description`)}>
-                    <KeybindRecorder action={keymap.action} currentKey={keymap.key} onUpdate={handleUpdate} onReset={handleReset} />
-                    <ToggleSwitch id={`keymap-${keymap.action}`} checked={Boolean(keymap.enabled)}
-                        aria-label={t("settings.keymaps.enable", { name: title })} onChange={enabled => handleToggle(keymap.action, enabled)} />
-                </SettingsRow>;
-            })}
-        </SettingsSection>
-    );
+    return <SettingsSection actions={<Button type="secondary" text={t("settings.keymaps.resetAll")} icon={mdiRestore} onClick={() => setConfirmReset(true)} />}>
+        {keymaps.map(keymap => {
+            const actionKey = keymap.action.replace(/-/g, "");
+            const title = t(`settings.keymaps.actions.${actionKey}.title`);
+            return <SettingsRow key={keymap.action} title={title} description={t(`settings.keymaps.actions.${actionKey}.description`)}>
+                <KeybindRecorder action={keymap.action} title={title} currentKey={keymap.key} onUpdate={handleUpdate} onReset={handleReset} />
+                <ToggleSwitch id={`keymap-${keymap.action}`} checked={Boolean(keymap.enabled)}
+                    aria-label={t("common.turnOnName", { name: title })} onChange={enabled => handleToggle(keymap.action, enabled)} />
+            </SettingsRow>;
+        })}
+        <ActionConfirmDialog open={confirmReset} setOpen={setConfirmReset} onConfirm={handleResetAll}
+            title={t("settings.keymaps.resetAllTitle")} text={t("settings.keymaps.resetAllConfirm")} action={t("settings.keymaps.resetAll")} />
+    </SettingsSection>;
 };

@@ -1,5 +1,6 @@
 import "./styles.sass";
 import SelectBox from "@/common/components/SelectBox";
+import ToggleSwitch from "@/common/components/ToggleSwitch";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SettingsSection, SettingsRow } from "@/pages/Settings/components/SettingsLayout.jsx";
@@ -23,11 +24,6 @@ export const Terminal = () => {
         .concat([24, 26, 28, 30, 32])
         .map(size => ({ label: `${size}px`, value: size }));
     const cursorStyleOptions = cursorStyles.map(value => ({ label: t(`settings.terminal.cursor.styles.${value}`), value }));
-
-    const cursorBlinkOptions = [
-        { label: t("settings.terminal.cursor.enabled"), value: "true" }, 
-        { label: t("settings.terminal.cursor.disabled"), value: "false" }
-    ];
 
     const fontStyle = { fontFamily: selectedFont, fontSize: `${fontSize}px` };
 
@@ -57,12 +53,6 @@ export const Terminal = () => {
         );
     };
 
-    const renderSection = (key, children) => (
-        <SettingsSection title={t(`settings.terminal.${key}.title`)} description={t(`settings.terminal.${key}.description`)}>
-            {children}
-        </SettingsSection>
-    );
-
     const renderOption = (label, options, selected, setter) => (
         <SettingsRow title={label}>
             <SelectBox options={options} selected={selected} setSelected={setter} />
@@ -71,17 +61,16 @@ export const Terminal = () => {
 
     return (
         <>
-            {renderSection("font", <>
+            <SettingsSection>
                 {renderOption(t("settings.terminal.font.fontFamily"), fontOptions, selectedFont, setSelectedFont)}
                 {renderOption(t("settings.terminal.font.fontSize"), fontSizeOptions, fontSize, setFontSize)}
-            </>)}
-
-            {renderSection("cursor", <>
                 {renderOption(t("settings.terminal.cursor.cursorStyle"), cursorStyleOptions, cursorStyle, setCursorStyle)}
-                {renderOption(t("settings.terminal.cursor.cursorBlinking"), cursorBlinkOptions, cursorBlink.toString(), (value) => setCursorBlink(value === "true"))}
-            </>)}
+                <SettingsRow title={t("settings.terminal.cursor.cursorBlinking")} htmlFor="cursor-blink">
+                    <ToggleSwitch id="cursor-blink" checked={cursorBlink} onChange={setCursorBlink} />
+                </SettingsRow>
+            </SettingsSection>
 
-            {renderSection("theme", (
+            <SettingsSection title={t("settings.terminal.theme.title")}>
                 <div className="theme-cards">
                     {themes.map((theme) => (
                         <button type="button" key={theme.key} aria-pressed={selectedTheme === theme.key}
@@ -95,7 +84,7 @@ export const Terminal = () => {
                         </button>
                     ))}
                 </div>
-            ))}
+            </SettingsSection>
         </>
     );
 };

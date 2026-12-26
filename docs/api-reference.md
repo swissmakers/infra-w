@@ -19,7 +19,7 @@ For scripts and tools, create an **API token** under **Settings → API tokens**
 curl -H "Authorization: Bearer infw_…" https://infra-w.example.com/api/entries/list
 ```
 
-Sign-in sessions of the browser use the same header with the session token that the sign-in endpoints return. Endpoints for passwords, second factors, passkeys, sign-in devices, API tokens and "Login as" only accept a browser session and answer `403` to an API token; terminal, desktop and file-manager connections need a browser session too.
+Sign-in sessions of the browser use the same header with the session token that the sign-in endpoints return. Endpoints for passwords, second factors, passkeys, signed-in devices, API tokens and "Sign in as this user" only accept a browser session and answer `403` to an API token; terminal, desktop and file-manager connections need a browser session too.
 
 ## Public vs Protected Endpoints
 

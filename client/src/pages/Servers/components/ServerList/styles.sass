@@ -4,12 +4,9 @@ $mobile: 768px
 
 .server-list-overlay
   display: none
-  position: fixed
-  top: 0
-  left: 0
-  right: 0
-  bottom: var(--mobile-nav-height, 0)
-  background-color: rgba(0, 0, 0, 0.5)
+  position: absolute
+  inset: 0 0 var(--mobile-nav-height)
+  background-color: var(--dialog-background)
   z-index: 99
 
   @media (max-width: $mobile)
@@ -32,10 +29,9 @@ $mobile: 768px
     cursor: e-resize
 
   &.mobile
-    position: fixed
-    top: 0
-    left: 0
-    height: calc(var(--content-height, 100%) - var(--mobile-nav-height, 0px))
+    position: absolute
+    inset: 0 auto var(--mobile-nav-height) 0
+    height: auto
     width: 85vw !important
     max-width: 320px
     transform: translateX(-100%)
@@ -136,7 +132,7 @@ $mobile: 768px
 
       &::-webkit-scrollbar-thumb
         background: colors.$gray
-        border-radius: 10px
+        border-radius: 999px
 
       &::-webkit-scrollbar-thumb:hover
         background: colors.$subtext
@@ -152,31 +148,19 @@ $mobile: 768px
 
     .no-matches
       margin: 1rem 0.25rem
-      font-size: 0.8125rem
+      font-size: 13px
       color: colors.$subtext
 
+    // fills the panel, so a right click works anywhere in it
     .no-servers
-      display: flex
-      user-select: none
       height: 100%
-      flex-direction: column
-      justify-content: center
-      align-items: center
-      color: colors.$subtext
+      padding: 16px 4px
+      font-size: 13px
+      color: var(--subtext)
+      user-select: none
 
-      svg
-        width: 5rem
-        height: 5rem
-
-      @media (max-width: $mobile)
-        svg
-          width: 4rem
-          height: 4rem
-
-        p
-          font-size: 0.9rem
-          text-align: center
-          padding: 0 1rem
+      p
+        margin: 0
 
   .resizer
     position: absolute
@@ -201,7 +185,7 @@ $mobile: 768px
     align-items: center
     justify-content: space-between
     padding: 1.1rem 0 0.25rem
-    font-size: 0.875rem
+    font-size: 14px
     font-weight: 500
     color: colors.$subtext
     button

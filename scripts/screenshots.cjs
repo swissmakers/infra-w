@@ -23,14 +23,13 @@ const settledScreenshot = async page => {
 
 const openWorkspace = async page => {
     await page.goto(baseURL + '/servers');
-    await page.getByRole('heading', { name: 'Infrastructure access' }).waitFor();
+    await page.getByRole('heading', { name: 'Recent connections' }).waitFor();
     await page.locator('.host-row').first().waitFor();
 };
 
 const connectTerminal = async (page, fixture) => {
     fixture.connectionSucceeds = true;
     await openWorkspace(page);
-    await page.evaluate(() => document.fonts.load("16px 'JetBrains Mono'"));
     await page.locator('.host-row', { hasText: 'edge-zrh-01' }).click();
     await page.locator('.xterm').getByText('node-exporter').waitFor();
 };
@@ -84,9 +83,7 @@ const shots = [
     } },
     { name: 'audit-replay-dark', run: async page => {
         await page.goto(baseURL + '/audit');
-        // the player sizes its terminal once, so the font must be loaded before it opens
-        await page.evaluate(() => document.fonts.load("16px 'Fira Code'"));
-        await page.getByRole('button', { name: 'Replay session recording' }).first().click();
+        await page.getByRole('button', { name: 'Open recording' }).first().click();
         await page.getByRole('button', { name: 'Play recording', exact: true }).click();
         await page.getByRole('button', { name: 'Forward 10 seconds', exact: true }).click();
         await page.locator('.recording-display-area').getByText('test is successful', { exact: false }).waitFor();
@@ -94,15 +91,15 @@ const shots = [
     } },
     { name: 'settings-account-light', scheme: 'light', run: async page => {
         await page.goto(baseURL + '/settings/account');
-        await page.locator('.account-page').waitFor();
+        await page.getByRole('heading', { name: 'Account', exact: true }).waitFor();
     } },
     { name: 'settings-ldap-dark', run: async page => {
         await page.goto(baseURL + '/settings/authentication');
         await page.getByRole('button', { name: 'Add LDAP', exact: true }).click();
-        await page.getByLabel('Directory domain', { exact: true }).fill('corp.example.com');
-        await page.getByRole('button', { name: 'Apply defaults', exact: true }).click();
-        if (await page.getByLabel('Host', { exact: true }).inputValue() !== 'ipa.corp.example.com') throw new Error('LDAP preset was not applied');
-        await page.locator('.dialog').evaluate(dialog => { dialog.scrollTop = 0; document.activeElement?.blur(); });
+        await page.getByLabel('Domain', { exact: true }).fill('corp.example.com');
+        await page.getByRole('button', { name: 'Fill in', exact: true }).click();
+        if (await page.getByLabel('Server', { exact: true }).inputValue() !== 'ipa.corp.example.com') throw new Error('LDAP template was not applied');
+        await page.evaluate(() => document.activeElement?.blur());
     } },
     { name: 'settings-integrations-dark', run: async page => {
         await page.goto(baseURL + '/settings/integrations');
@@ -112,7 +109,7 @@ const shots = [
         fixture.signedIn = false;
         await page.addInitScript(() => localStorage.removeItem('sessionToken'));
         await page.goto(baseURL + '/');
-        await page.getByText('Sign in to your infrastructure workspace.').waitFor();
+        await page.locator('.login-dialog').waitFor();
     } },
     { name: 'mobile-workspace-dark', options: MOBILE, run: openWorkspace },
 ];
@@ -131,7 +128,7 @@ const shots = [
             await context.clock.setFixedTime(FIXTURE_NOW);
             const fixture = await installFixtures(context);
             fixture.user.preferences = { ...fixture.user.preferences, theme: { mode: 'auto' },
-                terminal: { cursorBlink: false, fontFamily: "'JetBrains Mono', monospace" } };
+                terminal: { cursorBlink: false, fontFamily: "'IBM Plex Mono', monospace" } };
             const page = await context.newPage();
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));

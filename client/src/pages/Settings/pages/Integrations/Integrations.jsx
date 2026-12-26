@@ -1,147 +1,90 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { deleteRequest, getRequest, postRequest } from "@/common/utils/RequestUtil.js";
-import Button from "@/common/components/Button";
+import { mdiCloudSyncOutline, mdiConnection, mdiDeleteOutline, mdiLanConnect, mdiPencilOutline, mdiPlus } from "@mdi/js";
 import ActionConfirmDialog from "@/common/components/ActionConfirmDialog";
+import Button from "@/common/components/Button";
+import ListEmpty from "@/common/components/ListEmpty";
+import LoadFailed from "@/common/components/LoadFailed";
+import RowMenu from "@/common/components/RowMenu";
 import IntegrationDialog from "@/pages/Servers/components/IntegrationDialog";
 import { SettingsSection, SettingsListItem } from "@/pages/Settings/components/SettingsLayout.jsx";
-import { mdiCloudSyncOutline, mdiDeleteOutline, mdiLanConnect, mdiPencilOutline, mdiPlus, mdiSync, mdiTestTube } from "@mdi/js";
-import { useToast } from "@/common/contexts";
+import { deleteRequest, getRequest, postRequest } from "@/common/utils/RequestUtil.js";
 import { formatDate } from "@/common/utils/formatUtils.js";
+import { useToast } from "@/common/contexts";
 
 const STATUS_CLASSES = { online: "positive", offline: "error" };
-
+const TYPE_NAMES = { netbox: "NetBox", proxmox: "Proxmox" };
 export const Integrations = () => {
     const { t } = useTranslation();
     const { sendToast, showError } = useToast();
-    const [integrations, setIntegrations] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [actionState, setActionState] = useState({});
-    const [dialogOpen, setDialogOpen] = useState(false);
-    const [editIntegrationId, setEditIntegrationId] = useState(null);
-    const [dialogType, setDialogType] = useState("proxmox");
-    const [deleteState, setDeleteState] = useState({ open: false, integration: null });
+    const [integrations, setIntegrations] = useState(null);
+    const [failed, setFailed] = useState(false);
+    // id of the integration that is being tested, synced or deleted
+    const [busy, setBusy] = useState(null);
+    const [dialog, setDialog] = useState({ open: false, type: "proxmox", id: null });
+    const [pendingDelete, setPendingDelete] = useState(null);
+    const text = (key, values) => t(`settings.integrations.${key}`, values);
 
-    const fetchIntegrations = useCallback(() => getRequest("integrations/list").then((data) => {
-        setIntegrations(Array.isArray(data) ? data : []);
-    }).catch((error) => {
-        showError(error, t("settings.integrations.errors.loadFailed"));
-    }).finally(() => setLoading(false)), [showError, t]);
+    const load = useCallback(() => getRequest("integrations/list").then((loaded) => {
+        setIntegrations(Array.isArray(loaded) ? loaded : []);
+        setFailed(false);
+    }).catch(() => setFailed(true)), []);
 
-    useEffect(() => {
-        fetchIntegrations();
-    }, [fetchIntegrations]);
-
-    const loadIntegrations = () => {
-        setLoading(true);
-        return fetchIntegrations();
-    };
+    useEffect(() => { load(); }, [load]);
 
     const closeDialog = () => {
-        setDialogOpen(false);
-        setEditIntegrationId(null);
-        setDialogType("proxmox");
-        loadIntegrations();
+        setDialog(prev => ({ ...prev, open: false, id: null }));
+        load();
     };
 
-    const openCreateDialog = (type = "proxmox") => {
-        setEditIntegrationId(null);
-        setDialogType(type);
-        setDialogOpen(true);
+    const run = (integration, action) => {
+        setBusy(integration.id);
+        postRequest(`integrations/${integration.id}/${action}`, {}).then((response) => {
+            sendToast("Success", response?.message || text(`${action}Done`, { name: integration.name }));
+            return load();
+        }).catch(error => showError(error, text(`${action}Failed`, { name: integration.name }))).finally(() => setBusy(null));
     };
 
-    const openEditDialog = (integration) => {
-        setEditIntegrationId(integration.id);
-        setDialogType(integration.type || "proxmox");
-        setDialogOpen(true);
-    };
-
-    const withAction = async (id, key, fn) => {
-        setActionState((prev) => ({ ...prev, [`${key}-${id}`]: true }));
-        try {
-            await fn();
-        } finally {
-            setActionState((prev) => ({ ...prev, [`${key}-${id}`]: false }));
-        }
-    };
-
-    const runAction = async (integration, action) => {
-        await withAction(integration.id, action, async () => {
-            try {
-                const endpoint = action === "test"
-                    ? `integrations/${integration.id}/test`
-                    : `integrations/${integration.id}/sync`;
-                const response = await postRequest(endpoint, {});
-                sendToast("Success", response?.message || t("settings.integrations.messages.actionSuccess"));
-                loadIntegrations();
-            } catch (error) {
-                showError(error, t("settings.integrations.errors.actionFailed"));
-            }
-        });
-    };
-
-    const handleDelete = async () => {
-        const integration = deleteState.integration;
-        if (!integration) return;
-
-        await withAction(integration.id, "delete", async () => {
-            try {
-                await deleteRequest(`integrations/${integration.id}`);
-                sendToast("Success", t("settings.integrations.messages.deleted"));
-                setDeleteState({ open: false, integration: null });
-                loadIntegrations();
-            } catch (error) {
-                showError(error, t("settings.integrations.errors.deleteFailed"));
-            }
-        });
+    const deleteIntegration = () => {
+        const { id, name } = pendingDelete;
+        setBusy(id);
+        deleteRequest(`integrations/${id}`).then(() => {
+            sendToast("Success", text("deleted", { name }));
+            return load();
+        }).catch(error => showError(error, text("deleteFailed", { name }))).finally(() => setBusy(null));
     };
 
     const renderIntegration = (integration) => {
-        const busy = ["test", "sync", "delete"].some(key => actionState[`${key}-${integration.id}`]);
         const status = integration.status || "unknown";
-        const actions = [
-            ["test", mdiTestTube, () => runAction(integration, "test"), busy],
-            ["sync", mdiSync, () => runAction(integration, "sync"), busy],
-            ["edit", mdiPencilOutline, () => openEditDialog(integration)],
-            ["delete", mdiDeleteOutline, () => setDeleteState({ open: true, integration }), busy],
-        ];
-        return (
-            <SettingsListItem key={integration.id} icon={integration.type === "netbox" ? mdiLanConnect : mdiCloudSyncOutline} title={integration.name}
-                badge={<span className={`settings-status ${STATUS_CLASSES[status] || ""}`}>{t(`workspace.${status}`, { defaultValue: status })}</span>}
-                meta={[`${integration.type === "netbox" ? "NetBox" : "Proxmox"} · ${t("settings.integrations.lastSync")}: ${integration.lastSyncAt ? formatDate(integration.lastSyncAt) : "-"}`,
-                    integration.lastSyncMessage && `${t("settings.integrations.lastMessage")}: ${integration.lastSyncMessage}`]}
-                actions={actions.map(([key, icon, onClick, disabled]) => {
-                    const label = t(`settings.integrations.actions.${key}`);
-                    return <Button key={key} icon={icon} title={label} aria-label={label} onClick={onClick} disabled={disabled} />;
-                })} />
-        );
+        return <SettingsListItem key={integration.id} icon={integration.type === "netbox" ? mdiLanConnect : mdiCloudSyncOutline} title={integration.name}
+            badge={<span className={`settings-status ${STATUS_CLASSES[status] || ""}`}>{t(`workspace.status.${status}`, { defaultValue: status })}</span>}
+            meta={[
+                `${TYPE_NAMES[integration.type] || TYPE_NAMES.proxmox} · ${integration.lastSyncAt ? text("lastSync", { date: formatDate(integration.lastSyncAt) }) : text("neverSynced")}`,
+                integration.lastSyncMessage,
+            ]}
+            actions={<>
+                <Button type="secondary" text={text("syncNow")} onClick={() => run(integration, "sync")} disabled={busy === integration.id} />
+                <RowMenu name={integration.name} items={[
+                    { label: t("common.actions.testConnection"), icon: mdiConnection, disabled: busy === integration.id, onClick: () => run(integration, "test") },
+                    { label: t("common.actions.edit"), icon: mdiPencilOutline, onClick: () => setDialog({ open: true, type: integration.type || "proxmox", id: integration.id }) },
+                    { label: t("common.actions.delete"), icon: mdiDeleteOutline, danger: true, disabled: busy === integration.id, onClick: () => setPendingDelete(integration) },
+                ]} />
+            </>} />;
     };
 
-    return (
-        <>
-            <SettingsSection actions={<>
-                <Button type="secondary" text={t("settings.integrations.actions.addProxmox")} icon={mdiPlus} onClick={() => openCreateDialog("proxmox")} />
-                <Button type="secondary" text={t("settings.integrations.actions.addNetbox")} icon={mdiPlus} onClick={() => openCreateDialog("netbox")} />
-            </>}>
-                {integrations.length > 0 ? <div>{integrations.map(renderIntegration)}</div>
-                    : <p className="settings-empty" role="status">{t(loading ? "common.loading" : "settings.integrations.empty")}</p>}
-            </SettingsSection>
+    return <>
+        <SettingsSection actions={["proxmox", "netbox"].map(type => <Button key={type} type="secondary" icon={mdiPlus}
+            text={t("common.addName", { name: TYPE_NAMES[type] })} onClick={() => setDialog({ open: true, type, id: null })} />)}>
+            {failed ? <LoadFailed text={text("loadFailed")} onRetry={load} />
+                : integrations === null ? <p className="settings-empty" role="status">{t("common.loading")}</p>
+                    : integrations.length === 0 ? <ListEmpty title={text("empty")} text={text("emptyHint")} />
+                        : integrations.map(renderIntegration)}
+        </SettingsSection>
 
-            <IntegrationDialog
-                open={dialogOpen}
-                onClose={closeDialog}
-                currentFolderId={null}
-                currentOrganizationId={null}
-                editServerId={editIntegrationId}
-                initialType={dialogType}
-            />
+        <IntegrationDialog open={dialog.open} onClose={closeDialog} currentFolderId={null} currentOrganizationId={null} editServerId={dialog.id} type={dialog.type} />
 
-            <ActionConfirmDialog
-                open={deleteState.open}
-                setOpen={(open) => setDeleteState((prev) => ({ ...prev, open }))}
-                onConfirm={handleDelete}
-                text={t("settings.integrations.confirmDelete", { name: deleteState.integration?.name || "" })}
-            />
-        </>
-    );
+        <ActionConfirmDialog open={pendingDelete !== null} setOpen={open => !open && setPendingDelete(null)} onConfirm={deleteIntegration} danger
+            title={t("common.deleteName", { name: pendingDelete?.name })} action={text("delete")}
+            text={text(pendingDelete?.type === "netbox" ? "deleteNetboxConfirm" : "deleteProxmoxConfirm")} />
+    </>;
 };
