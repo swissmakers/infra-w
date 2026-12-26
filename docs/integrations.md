@@ -31,7 +31,7 @@ Personal integrations are visible only to the account that created them; organiz
 
 **Filters:** role filters apply to devices and VMs separately. With include tags a host needs at least one of them; any exclude tag removes it.
 
-**Protocol rules** choose the protocol and port per host. They are checked from top to bottom and the first match wins; if none matches, the default protocol applies. A rule targets devices, VMs or both and has one condition: label/tag, device role, VM role, platform, name contains, or a custom field key with an exact value. Example: condition *Label/Tag* = `rdp` → protocol RDP.
+**Exceptions** on the **Protocols** page are rules that choose the protocol and port per host. They are checked from top to bottom and the first match wins; if none matches, the default protocol applies. A rule targets devices, VMs or both and has one condition: tag, device role, VM role, platform, name contains, or a custom field key with an exact value. Example: condition *Tag* = `rdp` → protocol RDP.
 
 **Synchronization:** NetBox integrations sync on their interval (checked every minute and at server start) and on **Sync now**. The result appears as the last message, for example *Synced: 3 added, 40 updated, 1 removed.* A failed sync marks the integration offline with the error message and, for scheduled syncs, sends a [notification](./administration.md#notifications).
 
@@ -58,14 +58,14 @@ This protects the inventory from an empty or truncated NetBox answer, an expired
 | Field | Notes |
 |---|---|
 | Name | Also used for the node folders |
-| Server-IP, Port | Port 8006 by default |
+| Address, Port | Port 8006 by default |
 | Username, Password | A Proxmox user such as `root@pam` or a dedicated user with the required privileges |
 
 For each node, INFRA-W creates a folder *`<name> - <node>`* with the node's virtual machines, containers and a node shell:
 
 - **Virtual machines (QEMU)** open the Proxmox console as a VNC session in the browser.
 - **Containers (LXC)** and the **node shell** open in the terminal.
-- Right-click a VM or container to **Start**, **Shutdown** (graceful) or **Stop** (forced).
+- Right-click a VM or container to **Start**, **Shut down** (graceful) or **Force stop**.
 
 The certificate of the Proxmox API is verified according to `STRICT_TLS`. With a self-signed certificate, add its CA through `NODE_EXTRA_CA_CERTS` (see [Installation](./installation.md#configuration)).
 

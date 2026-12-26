@@ -26,8 +26,9 @@ NetBox and Proxmox integration, and a complete audit trail.
 - **Snippets and scripts:** reusable commands and interactive scripts, filtered by the [detected operating system](docs/os-detection.md) of each host.
 - **Integrations:** keep hosts in sync with NetBox; import and control Proxmox VE VMs and containers.
 - **Sign-in:** local accounts with TOTP and passkeys, LDAP with FreeIPA and Active Directory presets, OIDC single sign-on.
+- **Credential vault:** personal passwords and SSH keys that only their owner can unlock, with a passphrase or a passkey; passwords can also come from [Passbolt](docs/administration.md#passwords-from-passbolt).
 - **Organizations and audit:** shared hosts and credentials per team, an audit log of connections and changes, optional session recording with replay, and required connection reasons.
-- **Operations:** scheduled backups to local storage, SMB or WebDAV with restore; light, dark and OLED themes; five interface languages.
+- **Operations:** scheduled backups to local storage, SMB or WebDAV with restore; light, dark and black themes; five interface languages.
 
 <table>
   <tr>

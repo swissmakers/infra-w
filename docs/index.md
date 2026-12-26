@@ -27,7 +27,7 @@ features:
     details: Browse, upload and edit files over SFTP. Previews open in movable windows, so files can be compared side by side.
     link: /workspace#file-manager
   - title: Sign-in and identity
-    details: Local accounts with two-factor authentication and passkeys, LDAP with FreeIPA and Active Directory presets, and OIDC single sign-on.
+    details: Local accounts with two-factor authentication and passkeys, LDAP with FreeIPA and Active Directory presets, and OIDC single sign-on. A credential vault keeps personal passwords readable for their owner only.
     link: /ldap
   - title: Snippets and scripts
     details: Reusable commands and interactive scripts, limited to the operating systems they are written for.

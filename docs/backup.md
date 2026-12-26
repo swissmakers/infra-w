@@ -4,7 +4,7 @@ INFRA-W backs up its own data to a local folder, an SMB share or a WebDAV server
 
 ## What a backup contains
 
-A backup is a gzip-compressed tar archive named `backup-<timestamp>.tar.gz`. Under **Include in backups** you choose what goes into it:
+A backup is a gzip-compressed tar archive named `backup-<timestamp>.tar.gz`. Under **Included** you choose what goes into it:
 
 | Item | Content | Default |
 |---|---|---|

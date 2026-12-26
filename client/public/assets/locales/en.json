@@ -1194,7 +1194,7 @@
     "monitoring": {
       "seconds": "seconds",
       "enabled": "Check servers",
-      "enabledDescription": "When this is off, every server counts as online.",
+      "enabledDescription": "When this is off, every server shows “Not checked”.",
       "interval": "Every",
       "intervalDescription": "10 to 300 seconds",
       "saved": "Saved.",

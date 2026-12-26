@@ -11,14 +11,16 @@ Use OpenID Connect (OIDC) to authenticate users with a centralized identity prov
 
 ## Required Provider Fields
 
-Configure in **Settings -> Authentication -> Add OIDC Provider**:
+Configure in **Settings → Authentication → Add OpenID**:
 
-- `name`
-- `issuer` (must match IdP metadata exactly)
-- `clientId`
-- `clientSecret` (if confidential client)
-- `redirectUri`
-- `scope` (default: `openid profile`)
+| Field | Notes |
+|---|---|
+| Name | Shown on the button of the sign-in page |
+| Address (issuer) | Must match the IdP metadata exactly |
+| Client ID | From your IdP |
+| Client secret | For confidential clients |
+| Redirect address | See [Redirect URI](#redirect-uri) |
+| Scope | Default `openid profile` |
 
 Recommended baseline scope:
 
@@ -43,7 +45,7 @@ Default mappings:
 | First Name | `given_name` |
 | Last Name | `family_name` |
 
-Adjust `usernameAttribute`, `firstNameAttribute`, and `lastNameAttribute` if your IdP uses non-standard claim names.
+Change them on the **Users** page of the provider if your IdP uses other claim names.
 
 ## Group Mapping
 

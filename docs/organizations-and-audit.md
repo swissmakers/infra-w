@@ -65,7 +65,7 @@ The **Audit** page is available to administrators and covers the whole instance:
 | Pasted passwords | password pasted into a session |
 | Folder management | inventory folder created, changed, deleted |
 | Script execution | script run |
-| Sign-in | signed in (with the method), sign-in failed (wrong password, wrong code, locked account), signed out, "Sign in as this user", API token created or revoked |
+| Sign-in | signed in (with the method), sign-in failed (wrong password, wrong code, locked account), signed out, "Sign in as this user", API token created or revoked, [credential vault](./administration.md#credential-vault) unlocked, unlock failed or changed |
 | Administration | users created, deleted, locked, unlocked; role changes; password changes and resets; two-factor resets; devices signed out by an administrator; organization changes, memberships, role changes, ownership transfers and deletions; sign-in providers; system settings; SSH host keys trusted, changed, accepted and forgotten; held integration removals applied; backups, restores and database downloads; audit exports |
 
 Sign-in and Administration entries are always written; the organization switches do not apply to them. Changes made with an [API token](./administration.md#api-tokens) name the token in their details.

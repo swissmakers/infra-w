@@ -1194,7 +1194,7 @@
     "monitoring": {
       "seconds": "segundos",
       "enabled": "Comprobar los servidores",
-      "enabledDescription": "Si está desactivado, todos los servidores figuran como en línea.",
+      "enabledDescription": "Si está desactivado, todos los servidores muestran «No comprobado».",
       "interval": "Cada",
       "intervalDescription": "De 10 a 300 segundos",
       "saved": "Guardado.",

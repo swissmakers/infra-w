@@ -1194,7 +1194,7 @@
     "monitoring": {
       "seconds": "secondi",
       "enabled": "Controlla i server",
-      "enabledDescription": "Se è disattivato, tutti i server risultano online.",
+      "enabledDescription": "Se è disattivato, tutti i server mostrano «Non verificato».",
       "interval": "Ogni",
       "intervalDescription": "Da 10 a 300 secondi",
       "saved": "Salvato.",

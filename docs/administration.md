@@ -124,8 +124,8 @@ The token is shown once, right after creating it; INFRA-W only keeps a hash. It 
 **Settings → Status checks** controls the online/offline dots in the inventory:
 
 - Servers are checked by opening a TCP connection to their address and port; Proxmox entries are asked through the Proxmox API.
-- **Interval**: 10-300 seconds (default 30).
-- Turned off, no host is contacted and every status shows as unknown.
+- **Every**: 10-300 seconds (default 30).
+- With **Check servers** turned off, no host is contacted and every server shows *Not checked*.
 - A host that stops answering or comes back can send a [notification](#notifications).
 
 ## Host keys

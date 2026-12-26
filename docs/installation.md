@@ -7,9 +7,9 @@ INFRA-W runs as a single container. This guide sets it up with Podman or Docker,
 - Linux host with Podman or Docker
 - `openssl` to generate the encryption key
 - A directory or volume for persistent data (mounted at `/app/data`)
+- For production: a reverse proxy with TLS, see [Reverse Proxy](./reverse-proxy.md)
 
 The container starts as root only to prepare the data directory, then runs the server and guacd as the **owner of the data directory**: a bind-mounted directory keeps its owner, a new volume (owned by root) is given to the built-in `infra-w` user (UID 10001). Files in the data directory with a different owner are taken over at start. To choose the account yourself, create the directory with that owner, for example `chown 10001:10001 /opt/infra-w`. The container listens on 6989 (HTTP) and, with certificates, 5878 (HTTPS).
-- For production: a reverse proxy with TLS, see [Reverse Proxy](./reverse-proxy.md)
 
 ## Encryption key
 
@@ -156,7 +156,7 @@ Sign-in session lifetime, audit retention and status checks are not environment 
 
 ## Upgrades
 
-1. Create a backup (**Settings → Backup → Create backup now**, see [Backup and Restore](./backup.md)).
+1. Create a backup (**Settings → Backup → Back up now**, see [Backup and Restore](./backup.md)).
 2. Pull the new image and recreate the container:
 
 ```sh

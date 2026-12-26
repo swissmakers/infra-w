@@ -1194,7 +1194,7 @@
     "monitoring": {
       "seconds": "Sekunden",
       "enabled": "Server prüfen",
-      "enabledDescription": "Ist die Prüfung aus, gelten alle Server als online.",
+      "enabledDescription": "Ist die Prüfung aus, steht bei allen Servern «Nicht geprüft».",
       "interval": "Abstand",
       "intervalDescription": "10 bis 300 Sekunden",
       "saved": "Gespeichert.",

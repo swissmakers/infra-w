@@ -5,10 +5,10 @@ Sign in with accounts from FreeIPA, Microsoft Active Directory or another LDAP d
 ## How sign-in works
 
 1. INFRA-W binds with the configured service account (**Read with account**).
-2. It searches the user below **Base DN** with the **User search filter**.
+2. It searches the user below the base DN (**Search users in**) with the **Filter**.
 3. It verifies the password by binding as the user found. Empty passwords and ambiguous matches are rejected.
 4. Name and email are updated from the directory attributes.
-5. Membership in an **Admin group DN** makes the user an administrator; without it the user becomes a normal user at every sign-in. The last active administrator is never demoted this way, so a renamed group cannot lock everybody out.
+5. Membership in a group listed under **Administrators** makes the user an administrator; without it the user becomes a normal user at every sign-in. The last active administrator is never demoted this way, so a renamed group cannot lock everybody out.
 6. The user is added to the **Organizations** selected for the provider.
 
 Accounts that already exist locally or through OIDC are not taken over by LDAP. Two-factor authentication set up on an account also applies to LDAP sign-ins.

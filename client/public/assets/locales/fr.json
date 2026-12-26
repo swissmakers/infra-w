@@ -1194,7 +1194,7 @@
     "monitoring": {
       "seconds": "secondes",
       "enabled": "Vérifier les serveurs",
-      "enabledDescription": "Si c’est désactivé, tous les serveurs passent pour en ligne.",
+      "enabledDescription": "Si c’est désactivé, tous les serveurs affichent « Non vérifié ».",
       "interval": "Toutes les",
       "intervalDescription": "De 10 à 300 secondes",
       "saved": "Enregistré.",
