@@ -10,6 +10,7 @@ import IntegrationDialog from "@/pages/Servers/components/IntegrationDialog";
 import { SettingsSection, SettingsListItem } from "@/pages/Settings/components/SettingsLayout.jsx";
 import { deleteRequest, getRequest, postRequest } from "@/common/utils/RequestUtil.js";
 import { formatDate } from "@/common/utils/formatUtils.js";
+import { serverText } from "@/common/utils/serverMessages.js";
 import { useToast } from "@/common/contexts";
 
 const STATUS_CLASSES = { online: "positive", offline: "error" };
@@ -40,7 +41,7 @@ export const Integrations = () => {
     const run = (integration, action) => {
         setBusy(integration.id);
         postRequest(`integrations/${integration.id}/${action}`, {}).then((response) => {
-            sendToast("Success", response?.message || text(`${action}Done`, { name: integration.name }));
+            sendToast("Success", serverText(t, response?.message) || text(`${action}Done`, { name: integration.name }));
             return load();
         }).catch(error => showError(error, text(`${action}Failed`, { name: integration.name }))).finally(() => setBusy(null));
     };
@@ -60,7 +61,7 @@ export const Integrations = () => {
             badge={<span className={`settings-status ${STATUS_CLASSES[status] || ""}`}>{t(`workspace.status.${status}`, { defaultValue: status })}</span>}
             meta={[
                 `${TYPE_NAMES[integration.type] || TYPE_NAMES.proxmox} · ${integration.lastSyncAt ? text("lastSync", { date: formatDate(integration.lastSyncAt) }) : text("neverSynced")}`,
-                integration.lastSyncMessage,
+                serverText(t, integration.lastSyncMessage),
             ]}
             actions={<>
                 <Button type="secondary" text={text("syncNow")} onClick={() => run(integration, "sync")} disabled={busy === integration.id} />

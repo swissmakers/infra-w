@@ -1,9 +1,11 @@
 import { memo, useRef, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import Icon from "@mdi/react";
 import { mdiLaptop, mdiServer } from "@mdi/js";
 import "./styles.sass";
 
-export const ConnectionLoader = memo(({ onReady }) => {
+export const ConnectionLoader = memo(({ name, onReady }) => {
+    const { t } = useTranslation();
     const containerRef = useRef(null);
     const progressBarRef = useRef(null);
     const isHiddenRef = useRef(false);
@@ -68,6 +70,7 @@ export const ConnectionLoader = memo(({ onReady }) => {
                     <Icon path={mdiServer} className="connection-loader__device-icon" />
                 </div>
             </div>
+            <p className="connection-loader__text">{t("servers.connectingTo", { name })}</p>
         </div>
     );
 });

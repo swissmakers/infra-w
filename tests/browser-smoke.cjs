@@ -173,7 +173,7 @@ const workspace = async (browser, errors) => {
         await page.keyboard.press('Enter');
     };
     await typePath('/srv/www/missing.txt');
-    await page.getByText('No such file').waitFor();
+    await page.getByText('This file or folder does not exist.').waitFor();
     await typePath('/srv/www/nginx.conf');
     const typedEditor = page.locator('[data-floating-windows] .file-editor-window');
     await typedEditor.locator('.monaco-editor').waitFor();
@@ -261,7 +261,7 @@ const workspace = async (browser, errors) => {
     assert.equal(await fileManager.locator('.upload-status-bar').count(), 0);
     fixture.refuseUpload = 'app.css';
     await uploadFolder();
-    await page.getByText('2 uploaded, 1 not. site/assets/app.css: Permission denied').waitFor();
+    await page.getByText('2 uploaded, 1 not. site/assets/app.css: Your user may not do this on the server.').waitFor();
     fixture.refuseUpload = null;
     await rm(uploadSource, { recursive: true });
     await closeToasts(page);
@@ -712,6 +712,30 @@ const dialogsAndErrors = async (browser, errors) => {
     await page.keyboard.press('Escape');
 };
 
+// the server answers in English, the interface shows its answers in the language of the user
+const serverMessages = async (browser, errors) => {
+    const { fixture, page } = await openPage(browser, errors);
+    fixture.user.preferences.general.language = 'de';
+    fixture.connectionSucceeds = true;
+    await page.routeWebSocket(/\/api\/ws\/term/, () => {});
+    await page.goto(baseURL + '/servers');
+    await page.locator('.host-row', { hasText: 'edge-zrh-01' }).click();
+    await page.getByText('Verbindung zu edge-zrh-01 wird aufgebaut').waitFor();
+    fixture.emit('CONNECTION_FAILED', { sessionId: 'other', serverName: 'core-db-01', message: 'connect ECONNREFUSED 10.24.2.21:22' });
+    await page.getByText('core-db-01: Der Server hat die Verbindung abgelehnt. Prüfe die Adresse und den Port.').waitFor();
+
+    await page.route('**/api/users', route => route.request().method() === 'PUT'
+        ? route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ code: 409, message: 'This account already exists' }) }) : route.fallback());
+    await page.goto(baseURL + '/settings/users');
+    await page.getByRole('button', { name: 'Benutzer hinzufügen' }).click();
+    const dialog = page.locator('.dialog');
+    for (const [label, value] of [['Vorname', 'Jana'], ['Nachname', 'Keller'], ['Benutzername', 'j.keller'], ['Passwort', 'correct horse battery']]) {
+        await dialog.getByLabel(label, { exact: true }).fill(value);
+    }
+    await dialog.getByRole('button', { name: 'Benutzer hinzufügen' }).click();
+    await dialog.getByText('Dieser Benutzername ist schon vergeben.').waitFor();
+};
+
 const SETTINGS_PAGES = ['account', 'sessions', 'identities', 'vault', 'apiTokens', 'preferences', 'terminal', 'fileManager', 'keymaps', 'users', 'organizations',
     'authentication', 'integrations', 'monitoring', 'notifications', 'hostKeys', 'backup'];
 
@@ -740,7 +764,7 @@ const only = process.argv[2];
     const errors = [];
     try {
         // every part has a browser context of its own, so they run side by side
-        await Promise.all([workspace, auditAndSettings, phoneAndStates, passkeysAndVault, dialogsAndErrors, textsInEveryLanguage].filter(part => !only || part.name === only).map(async part => {
+        await Promise.all([workspace, auditAndSettings, phoneAndStates, passkeysAndVault, dialogsAndErrors, serverMessages, textsInEveryLanguage].filter(part => !only || part.name === only).map(async part => {
             const start = Date.now();
             await part(browser, errors);
             console.log(`${part.name} passed in ${Math.round((Date.now() - start) / 1000)} s`);

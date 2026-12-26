@@ -239,7 +239,7 @@ const GuacamoleRenderer = ({
                  backgroundColor: "#000",
                  cursor: "none",
              }}>
-            <ConnectionLoader onReady={(loader) => {
+            <ConnectionLoader name={session.server.name} onReady={(loader) => {
                 connectionLoaderRef.current = loader;
             }} />
         </div>

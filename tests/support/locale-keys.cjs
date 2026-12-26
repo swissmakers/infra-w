@@ -52,7 +52,7 @@ const firstArgument = (source, start) => {
 };
 
 // text that is compared or searched for is not a key
-const LITERAL = /(===? |!==? |includes\()?(["'`])((?:\\.|\$\{(?:[^{}]|\{[^}]*\})*\}|(?!\2)[^\\])*)\2/g;
+const LITERAL = /(===? |!==? |includes\()?(["'`])((?:\\.|\$\{(?:[^{}]|\{[^}]*\})*\}|(?!\2)[^\\\n])*)\2/g;
 const literalsIn = expression => [...expression.matchAll(LITERAL)].filter(([, compared]) => !compared).map(match => match[3]);
 const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

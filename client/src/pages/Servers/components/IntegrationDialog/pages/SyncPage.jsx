@@ -4,6 +4,7 @@ import ActionConfirmDialog from "@/common/components/ActionConfirmDialog";
 import Button from "@/common/components/Button";
 import { getRequest, postRequest } from "@/common/utils/RequestUtil.js";
 import { formatDate } from "@/common/utils/formatUtils.js";
+import { serverText } from "@/common/utils/serverMessages.js";
 import { ServerContext, useToast } from "@/common/contexts";
 
 const PREVIEW_NAMES = 30;
@@ -38,7 +39,7 @@ export const SyncPage = ({ integrationId, canPreview, isDirty, text }) => {
     const sync = (allowRemovals = false) => run("sync", async () => {
         const response = await postRequest(`integrations/${integrationId}/sync`, allowRemovals ? { allowRemovals } : {});
         setPreview(null);
-        sendToast(response?.held ? "Warning" : "Success", response?.message || text("syncDone"));
+        sendToast(response?.held ? "Warning" : "Success", serverText(t, response?.message) || text("syncDone"));
         loadServers();
     });
 
@@ -49,7 +50,7 @@ export const SyncPage = ({ integrationId, canPreview, isDirty, text }) => {
     return <div className="integration-sync">
         {status && <div className={`integration-sync-status${kind}`} role="status">
             <strong>{status.lastSyncAt ? text("lastSync", { date: formatDate(status.lastSyncAt) }) : text("neverSynced")}</strong>
-            {status.lastSyncMessage && <span>{status.lastSyncMessage}</span>}
+            {status.lastSyncMessage && <span>{serverText(t, status.lastSyncMessage)}</span>}
         </div>}
         <div className="integration-sync-actions">
             {canPreview && <Button type="secondary" text={text("preview")} busy={busy === "preview"} onClick={showPreview} {...buttonProps} />}

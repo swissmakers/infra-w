@@ -59,7 +59,7 @@ export const Audit = () => {
                 setForbidden(false);
                 setFailures(prev => ({ ...prev, filters: false }));
             } catch (error) {
-                if (error?.code === 403 || error?.message === "Forbidden") setForbidden(true);
+                if (error?.code === 403) setForbidden(true);
                 else setFailures(prev => ({ ...prev, filters: true }));
             }
         };
@@ -76,7 +76,7 @@ export const Audit = () => {
                 setForbidden(false);
                 setFailures(prev => ({ ...prev, logs: false }));
             } catch (error) {
-                if (error?.code === 403 || error?.message === "Forbidden") setForbidden(true);
+                if (error?.code === 403) setForbidden(true);
                 else setFailures(prev => ({ ...prev, logs: true }));
             } finally {
                 setLoading(false);

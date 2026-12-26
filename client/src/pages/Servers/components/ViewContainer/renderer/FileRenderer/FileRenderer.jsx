@@ -10,6 +10,7 @@ import { getWebSocketUrl } from "@/common/utils/ConnectionUtil.js";
 import UploadStatusBar from "@/pages/Servers/components/ViewContainer/renderer/FileRenderer/components/UploadStatusBar";
 import { useUploadQueue } from "@/pages/Servers/components/ViewContainer/renderer/FileRenderer/hooks/useUploadQueue.js";
 import { postDownload, sftpUrl, triggerDownload } from "@/common/utils/RequestUtil.js";
+import { serverText } from "@/common/utils/serverMessages.js";
 import { UserContext, usePreferences, useToast } from "@/common/contexts";
 import { OPERATIONS, MAX_EDIT_SIZE, isPreviewable } from "./components/FileList/utils/fileUtils";
 
@@ -157,8 +158,9 @@ export const FileRenderer = ({ session, disconnectFromServer, setOpenFileEditors
                 case OPERATIONS.CHMOD:
                     listFiles();
                     break;
-                case OPERATIONS.ERROR:
-                    showError(payload, t("servers.fileManager.toast.error"));
+                case OPERATIONS.ERROR: {
+                    const message = serverText(t, payload?.message) || t("servers.fileManager.toast.error");
+                    sendToast("Error", message);
                     propertiesHandlerRef.current?.({ operation });
                     if (payload?.operation === OPERATIONS.RESOLVE_PATH) pathCallbacks.current.shift();
                     if (pendingNavigationRef.current?.to === directory) {
@@ -168,10 +170,11 @@ export const FileRenderer = ({ session, disconnectFromServer, setOpenFileEditors
                         setHistoryIndex(pending.historyIndex);
                         pendingNavigationRef.current = null;
                     } else if (payload?.operation === OPERATIONS.LIST_FILES) {
-                        setError(payload.message);
+                        setError(message);
                     }
                     setLoading(false);
                     break;
+                }
                 case OPERATIONS.SEARCH_DIRECTORIES:
                     if (payload?.directories) setDirectorySuggestions(payload.directories);
                     break;

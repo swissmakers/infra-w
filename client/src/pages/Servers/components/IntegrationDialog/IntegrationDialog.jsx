@@ -98,7 +98,7 @@ export const IntegrationDialog = ({ open, onClose, currentFolderId, currentOrgan
     const testConnection = () => {
         setBusy("test");
         setError("");
-        postRequest(`integrations/${editServerId}/test`, {}).then(response => sendToast("Success", response?.message || text("connectionWorks")))
+        postRequest(`integrations/${editServerId}/test`, {}).then(() => sendToast("Success", text("connectionWorks")))
             .catch(requestError => setError(requestError.message || text("connectionFailed"))).finally(() => setBusy(null));
     };
 

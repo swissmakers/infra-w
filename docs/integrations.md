@@ -33,7 +33,7 @@ Personal integrations are visible only to the account that created them; organiz
 
 **Protocol rules** choose the protocol and port per host. They are checked from top to bottom and the first match wins; if none matches, the default protocol applies. A rule targets devices, VMs or both and has one condition: label/tag, device role, VM role, platform, name contains, or a custom field key with an exact value. Example: condition *Label/Tag* = `rdp` → protocol RDP.
 
-**Synchronization:** NetBox integrations sync on their interval (checked every minute and at server start) and on **Sync now**. The result appears as the last message, for example *NetBox sync complete: created 3, updated 40, deleted 1.* A failed sync marks the integration offline with the error message and, for scheduled syncs, sends a [notification](./administration.md#notifications).
+**Synchronization:** NetBox integrations sync on their interval (checked every minute and at server start) and on **Sync now**. The result appears as the last message, for example *Synced: 3 added, 40 updated, 1 removed.* A failed sync marks the integration offline with the error message and, for scheduled syncs, sends a [notification](./administration.md#notifications).
 
 ::: warning NetBox is the source of truth
 Each sync overwrites name, address, port, protocol, folder and icon of imported hosts; edit these in NetBox. Tags and identities you assign in INFRA-W are kept. Hosts that disappear from NetBox or no longer match the filters are removed at the next sync, within the limits of the safeguard below.
@@ -47,7 +47,7 @@ Each sync overwrites name, address, port, protocol, folder and icon of imported 
 
 A sync that would remove **more than 5 hosts and more than 10 %** of the integration's hosts, or **all** of them, creates and updates as usual but holds the removals back:
 
-- The last message reads *NetBox sync held back 20 of 40 removals for review; …*, and **Preview** on the **Sync** page of the edit dialog shows the hosts in question.
+- The last message reads *… 20 of 40 servers are only removed after your review.*, and **Preview** on the **Sync** page of the edit dialog shows the hosts in question.
 - **Remove N servers** removes them after a confirmation; it is recorded in the audit log.
 - Until then, every sync holds them again, and a [notification](./administration.md#notifications) is sent when removals are first held.
 

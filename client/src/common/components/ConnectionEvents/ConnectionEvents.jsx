@@ -7,6 +7,7 @@ import IconInput from "@/common/components/IconInput";
 import { StateStreamContext, useToast } from "@/common/contexts";
 import { EVENT_TYPES } from "@/common/hooks/useStateStream.js";
 import { postRequest } from "@/common/utils/RequestUtil.js";
+import { serverText } from "@/common/utils/serverMessages.js";
 import { markConnectionFailure } from "@/common/utils/connectionFailures.js";
 import "./styles.sass";
 
@@ -24,7 +25,7 @@ export const ConnectionEvents = () => {
         const unregister = [
             registerHandler(EVENT_TYPES.CONNECTION_FAILED, ({ sessionId, serverName, message }) => {
                 markConnectionFailure(sessionId);
-                sendToast("Error", t("servers.messages.connectionFailedReason", { name: serverName, message }));
+                sendToast("Error", t("servers.messages.connectionFailedReason", { name: serverName, message: serverText(t, message) }));
             }),
             registerHandler(EVENT_TYPES.CONNECTION_PROMPT, prompt => setPrompts(prev => [...prev, prompt])),
             registerHandler(EVENT_TYPES.CONNECTION_PROMPT_DONE, ({ id }) => setPrompts(prev => prev.filter(prompt => prompt.id !== id))),

@@ -332,7 +332,7 @@ const XtermRenderer = ({ session, disconnectFromServer, registerTerminalRef, bro
 
     return (
         <div className="xterm-container" onContextMenu={!isShared ? handleContextMenu : undefined}>
-            <ConnectionLoader onReady={(loader) => { connectionLoaderRef.current = loader; }} />
+            <ConnectionLoader name={session.server.name} onReady={(loader) => { connectionLoaderRef.current = loader; }} />
             <div ref={ref} className="xterm-wrapper" style={{ backgroundColor: getCurrentTheme().background }} />
             {!isShared && (
                 <ContextMenu

@@ -100,8 +100,7 @@ export const LoginDialog = ({ open }) => {
             updateSessionToken(token);
         } catch (error) {
             if (error.code === 202) return setTotpRequired(true);
-            const messages = { 201: "common.errors.invalidCredentials", 203: "common.errors.invalidTwoFactor", 205: "common.errors.accountLocked", 403: "common.errors.internalAuthDisabled" };
-            sendToast("Error", messages[error.code] ? t(messages[error.code]) : error.message || t('common.errors.generalError'));
+            showError(error);
         }
     };
 
@@ -113,7 +112,6 @@ export const LoginDialog = ({ open }) => {
         } catch (error) {
             const key = passkeyErrorKey(error, "signIn");
             if (key) sendToast("Error", t(`common.passkeyErrors.${key}`));
-            else if (error.code === 205) sendToast("Error", t('common.errors.accountLocked'));
             else showError(error, t('common.errors.passkeyLoginFailed'));
         } finally {
             setPasskeyLoading(false);

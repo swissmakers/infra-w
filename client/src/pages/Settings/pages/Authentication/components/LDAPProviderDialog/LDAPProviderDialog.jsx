@@ -7,6 +7,7 @@ import IconInput from "@/common/components/IconInput";
 import SelectBox from "@/common/components/SelectBox";
 import ToggleSwitch from "@/common/components/ToggleSwitch";
 import { patchRequest, postRequest, putRequest } from "@/common/utils/RequestUtil.js";
+import { serverText } from "@/common/utils/serverMessages.js";
 import { createLdapPreset } from "@/common/utils/ldapPresets.js";
 import { useOrganizations } from "@/common/contexts";
 import "./styles.sass";
@@ -74,8 +75,8 @@ const TestResult = ({ result }) => {
     </section>;
 
     return <div className="ldap-test-results">
-        <p className={result.success ? "success" : "failed"} role="status">{result.success ? resultText(users ? "usersRead" : "connectionWorks") : result.message || resultText("connectionFailed")}</p>
-        {probe?.error && <p className="failed">{probe.error}</p>}
+        <p className={result.success ? "success" : "failed"} role="status">{result.success ? resultText(users ? "usersRead" : "connectionWorks") : serverText(t, result.message) || resultText("connectionFailed")}</p>
+        {probe?.error && <p className="failed">{serverText(t, probe.error)}</p>}
         {rows.length > 0 && <dl className="value-list">{rows.map(([key, value]) => <div key={key}><dt>{resultText(key)}</dt><dd>{value}</dd></div>)}</dl>}
         {users && <>
             {userList("users", users, "noUsers", user => `${[user.firstName, user.lastName].filter(Boolean).join(" ")} · ${user.dn}`)}
