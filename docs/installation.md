@@ -43,6 +43,24 @@ podman run -d \
 
 Store a copy of the key in your secrets store before you rely on it: `podman secret inspect --showsecret infra_w_encryption_key` prints it.
 
+### Move an existing key into a secret
+
+If the key still stands in a systemd unit or a start script as `-e ENCRYPTION_KEY=...`, move it like this. The key itself stays the same, so all stored credentials keep working. Run the commands as the user who runs the container, for a system service as root.
+
+1. Store a copy of the key in your secrets store.
+2. Create the secret. Paste the key when the prompt waits, it is not shown and does not end up in the shell history:
+
+   ```bash
+   read -rs KEY; printf %s "$KEY" | podman secret create infra_w_encryption_key -; unset KEY
+   ```
+
+3. In the unit or script, replace `-e ENCRYPTION_KEY=...` with `--secret infra_w_encryption_key,target=encryption_key`.
+4. Create the container again, for a systemd unit with `systemctl daemon-reload` and `systemctl restart <unit>`.
+5. Sign in and open a connection that uses a stored identity. If it works, the key is right.
+6. Remove the old copies of the key: backups of the unit, old units and the shell history.
+
+Podman keeps the secret outside the data directory, and INFRA-W backups do not contain it. On a new host, repeat step 2 with the key from your secrets store before you restore a backup.
+
 ## Docker
 
 ::: code-group
