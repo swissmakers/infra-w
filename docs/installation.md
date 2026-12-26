@@ -128,7 +128,7 @@ docker compose up -d
 | `ENCRYPTION_KEY` | required | 64-character hex key for stored credentials; also read from `/run/secrets/encryption_key`, see [Encryption key](#encryption-key) |
 | `SERVER_PORT` | `6989` | HTTP port |
 | `HTTPS_PORT` | `5878` | HTTPS port, only used when certificates are present, see [SSL/HTTPS](./ssl.md) |
-| `TRUST_PROXY` | `false` | Which proxies to trust for client addresses: `true`, `false`, a hop count, or IP/CIDR list |
+| `TRUST_PROXY` | `false` | Which proxies to trust for client addresses: the number of proxies (usually `1`), an IP/CIDR list, `false`, or `true` for every address (only for tests) |
 | `STRICT_TLS` | `true` | Verify certificates of LDAP, OIDC, NetBox, Proxmox and other outbound TLS connections |
 | `LOG_LEVEL` | `system` | `error`, `warn`, `system`, `info`, `verbose` or `debug` |
 

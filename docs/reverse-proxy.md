@@ -27,9 +27,10 @@ Set `TRUST_PROXY` according to your topology:
 - `TRUST_PROXY=<n>` for multiple trusted hops
 - `TRUST_PROXY=<cidr-or-ip-list>` for explicit trust boundaries
 - `TRUST_PROXY=false` when no reverse proxy is used
+- `TRUST_PROXY=true` believes every address a client sends, use it only for tests
 
 > [!WARNING]
-> Incorrect `TRUST_PROXY` values can produce wrong client IP attribution in audit and session records.
+> With a wrong `TRUST_PROXY` value, audit and session records show wrong addresses, and clients can get around the sign-in rate limit with a forged `X-Forwarded-For` header. The same happens when the proxy itself accepts that header from clients, for example with `set_real_ip_from` for the network your users are in.
 
 ## NGINX (TLS Termination)
 

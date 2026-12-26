@@ -25,7 +25,7 @@ const normalizeIp = (ip) => {
     return cleaned;
 };
 
-const TRUE_VALUES = new Set(["1", "true", "yes", "on"]);
+const TRUE_VALUES = new Set(["true", "yes", "on"]);
 const FALSE_VALUES = new Set(["0", "false", "no", "off"]);
 
 const parseTrustProxy = (rawValue) => {
