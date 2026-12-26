@@ -142,15 +142,18 @@ const resolveRemotePath = path => {
     return entry ? { path, isDirectory: entry.type === 'folder', size: entry.size } : null;
 };
 
-async function installFixtures(context) {
-    const fixture = { user: structuredClone(user), inventory, recentFails: false, failing: new Set(), signedIn: true, connectionSucceeds: false,
+// what the server answers without a session
+const PUBLIC_API = /^\/api\/(auth|service|share)\//;
+
+async function installFixtures(context, { signedIn = true } = {}) {
+    const fixture = { user: structuredClone(user), inventory, recentFails: false, failing: new Set(), signedIn, connectionSucceeds: false,
         liveConnections: [], requests: [], terminalSockets: 0, terminalMessages: [], kellerLocked: false, userSessions: structuredClone(userSessions),
         hostKeys: structuredClone(hostKeys), members: structuredClone(members), tokens: [], passkeys: [], refuseUpload: null, vault: { enabled: false, unlocked: false, passphrase: null }, vaultKey: null, passbolt: { url: null, account: null },
         notifications: { webhookUrl: null, webhookEvents: [], hasSecret: false,
             events: ['backup.failed', 'integration.sync_failed', 'integration.removals_held', 'hosts.offline', 'hosts.online'] } };
     fixture.emit = (type, data) => stateSocket?.send(JSON.stringify({ type, data }));
     let stateSocket;
-    await context.addInitScript(() => localStorage.setItem('sessionToken', 'fixture-token'));
+    if (signedIn) await context.addInitScript(() => localStorage.setItem('sessionToken', 'fixture-token'));
     await context.route('**/api/**', async route => {
         const request = route.request();
         const url = new URL(request.url());
@@ -159,11 +162,15 @@ async function installFixtures(context) {
         let data = [];
         let status = 200;
         if (fixture.failing.has(url.pathname)) { status = 500; data = { code: 500, message: 'Fixture failure' }; }
+        else if (!fixture.signedIn && !PUBLIC_API.test(url.pathname)) { status = 401; data = { message: 'Unauthorized' }; }
+        else if (url.pathname === '/api/auth/login') {
+            fixture.signedIn = true;
+            data = { token: 'fixture-token' };
+        }
         else if (url.pathname === '/api/accounts/me') {
             data = request.headers().authorization === 'Bearer impersonation-token'
                 ? { ...fixture.user, id: 2, username: 'j.keller', firstName: 'Jana', lastName: 'Keller', role: 'user', impersonator: { id: 1, name: 'Alex Morgan' } }
                 : fixture.user;
-            if (!fixture.signedIn) { status = 401; data = { message: 'Unauthorized' }; }
         }
         else if (url.pathname === '/api/accounts/me/preferences') {
             for (const [section, values] of Object.entries(request.postDataJSON())) fixture.user.preferences[section] = { ...fixture.user.preferences[section], ...values };

@@ -34,15 +34,18 @@ export const WelcomePanel = ({ connectToServer, hibernatedSessions = [], resumeS
     const statusCounts = inventory.reduce((counts, entry) => ({ ...counts, [statusOf(entry)]: (counts[statusOf(entry)] || 0) + 1 }), {});
     const contextServer = contextItem ? getServerById(contextItem) : null;
     const isAdmin = user?.role === "admin";
+    const userId = user?.id;
 
+    // this page is already there behind the sign-in dialog
     useEffect(() => {
+        if (!userId) return;
         let cancelled = false;
         getRequest("/entries/recent?limit=8").then(data => {
             if (!cancelled) { setRecentConnections(Array.isArray(data) ? data : []); setRecentError(false); }
         }).catch(() => { if (!cancelled) setRecentError(true); })
             .finally(() => { if (!cancelled) setLoading(false); });
         return () => { cancelled = true; };
-    }, [reload]);
+    }, [userId, reload]);
 
     useEffect(() => {
         const timer = setInterval(() => setNow(Date.now()), 60000);

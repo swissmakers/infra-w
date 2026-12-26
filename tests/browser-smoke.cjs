@@ -6,12 +6,12 @@ const { join } = require('node:path');
 const { baseURL, chromium, contextOptions, installFixtures, FIXTURE_NOW } = require('./support/ui-fixtures.cjs');
 const { version } = require('../package.json');
 
-const openPage = async (browser, errors, { fixedTime = false } = {}) => {
+const openPage = async (browser, errors, { fixedTime = false, signedIn = true } = {}) => {
     const context = await browser.newContext(contextOptions);
     context.setDefaultTimeout(10000);
     // the demo data has dates, such as the end of an API token
     if (fixedTime) await context.clock.setFixedTime(FIXTURE_NOW);
-    const fixture = await installFixtures(context);
+    const fixture = await installFixtures(context, { signedIn });
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
     return { fixture, page };
@@ -463,8 +463,10 @@ const auditAndSettings = async (browser, errors) => {
     await page.getByRole('button', { name: 'More actions for Jana Keller' }).click();
     await page.getByRole('menuitem', { name: 'Sign in as this user' }).click();
     await page.getByRole('heading', { name: 'Sign in as Jana Keller?' }).waitFor();
+    const theirConnections = page.waitForRequest(r => r.url().includes('/api/entries/recent') && r.headers().authorization === 'Bearer impersonation-token');
     await page.locator('.dialog').getByRole('button', { name: 'Sign in as this user' }).click();
     await page.getByText('You are working as Jana Keller, signed in by Alex Morgan.').waitFor();
+    await theirConnections;
     const loggedOut = page.waitForRequest(r => r.url().endsWith('/api/auth/logout'));
     await page.getByRole('button', { name: 'Return to my account' }).click();
     assert.equal((await loggedOut).postDataJSON().token, 'impersonation-token');
@@ -606,6 +608,11 @@ const passkeysAndVault = async (browser, errors) => {
     assert.deepEqual(lastUnlock(), { credentialId: passkeyFixture.passkeys[0].credentialId, kek: vaultKey }, 'signing in with the passkey unlocks the vault too');
     assert.deepEqual(passkeyFixture.requests.filter(r => r.path === '/api/auth/passkey/verify').at(-1).body.response.clientExtensionResults, {},
         'the secret of the passkey stays in the browser');
+    await passkeyPage.goto(passkeyURL + '/servers');
+    await signOut();
+    await passkeyPage.getByRole('button', { name: 'Sign in with passkey' }).click();
+    await passkeyPage.locator('.host-row', { hasText: 'edge-zrh-01' }).waitFor();
+    assert.equal(await passkeyPage.getByText('The recent connections could not be loaded.').count(), 0);
     passkeyFixture.passkeys = [];
     await signOut();
     await passkeyPage.getByRole('button', { name: 'Sign in with passkey' }).click();
@@ -678,7 +685,7 @@ const dialogsAndErrors = async (browser, errors) => {
         fixture.failing.clear();
         await page.getByRole('button', { name: 'Try again' }).click();
         await page.getByText(loaded, { exact: false }).first().waitFor();
-        assert.equal(await page.getByText(message).count(), 0);
+        await page.getByText(message).waitFor({ state: 'detached' });
     }
 
     await page.goto(baseURL + '/settings/monitoring');
@@ -736,6 +743,25 @@ const serverMessages = async (browser, errors) => {
     await dialog.getByText('Dieser Benutzername ist schon vergeben.').waitFor();
 };
 
+// a page behind the sign-in dialog must not ask for data and keep the refusal
+const signIn = (browser, errors) => Promise.all([
+    { path: '/servers', loaded: 'edge-zrh-01' },
+    { path: '/servers', loaded: 'edge-zrh-01', expired: true },
+    { path: '/settings/users', loaded: 'Jana Keller' },
+    { path: '/audit', loaded: 'j.keller' },
+].map(async ({ path, loaded, expired = false }) => {
+    const { fixture, page } = await openPage(browser, errors, { signedIn: expired });
+    fixture.signedIn = false;
+    await page.goto(baseURL + path);
+    await page.getByLabel('Username').fill('a.morgan');
+    await page.getByLabel('Password', { exact: true }).fill('correct horse battery');
+    await page.waitForLoadState('networkidle');
+    const early = fixture.requests.map(r => r.path).filter(api => !/^\/api\/(auth|service)\//.test(api));
+    assert.deepEqual([...new Set(early)], expired ? ['/api/accounts/me'] : [], path);
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await page.locator('.main-content').getByText(loaded, { exact: false }).first().waitFor();
+}));
+
 const SETTINGS_PAGES = ['account', 'sessions', 'identities', 'vault', 'apiTokens', 'preferences', 'terminal', 'fileManager', 'keymaps', 'users', 'organizations',
     'authentication', 'integrations', 'monitoring', 'notifications', 'hostKeys', 'backup'];
 
@@ -764,10 +790,14 @@ const only = process.argv[2];
     const errors = [];
     try {
         // every part has a browser context of its own, so they run side by side
-        await Promise.all([workspace, auditAndSettings, phoneAndStates, passkeysAndVault, dialogsAndErrors, serverMessages, textsInEveryLanguage].filter(part => !only || part.name === only).map(async part => {
+        await Promise.all([workspace, auditAndSettings, phoneAndStates, passkeysAndVault, dialogsAndErrors, serverMessages, signIn, textsInEveryLanguage].filter(part => !only || part.name === only).map(async part => {
             const start = Date.now();
-            await part(browser, errors);
-            console.log(`${part.name} passed in ${Math.round((Date.now() - start) / 1000)} s`);
+            const seconds = () => Math.round((Date.now() - start) / 1000);
+            // the other parts go on, closing the browser under them would hide this error
+            await part(browser, errors).then(() => console.log(`${part.name} passed in ${seconds()} s`), error => {
+                console.error(`${part.name} failed after ${seconds()} s`, error);
+                process.exitCode = 1;
+            });
         }));
         assert.deepEqual(errors, []);
     } finally { await browser.close(); }
