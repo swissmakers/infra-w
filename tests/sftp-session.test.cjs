@@ -2,6 +2,7 @@ const { startSftpHarness } = require('./support/sftp-harness.cjs');
 const { test, before, after, mock } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
+const { startHeartbeat } = require('../server/utils/wsHeartbeat');
 
 let harness, remote, SessionManager;
 before(async () => {
@@ -57,6 +58,24 @@ test('a file manager that reconnects finds its session and connection again', as
     assert.equal(remote.stats.authentications, signIns, 'the reconnect reuses the SSH connection');
     assert.equal(await download('/data/file-3.txt'), 'file 3');
     await closed(second);
+});
+
+test('an open window keeps its session, however long it is open', async () => {
+    const { sessionId } = harness;
+    const longAgo = () => { SessionManager.get(sessionId).lastActivity = new Date(Date.now() - 7 * 3600 * 1000); };
+    const recent = () => Date.now() - SessionManager.get(sessionId).lastActivity < 60000;
+    const fileManager = await harness.openFileManager();
+    const heartbeat = startHeartbeat(harness.windows, 40);
+    longAgo();
+    await eventually(recent, 'the answered ping did not count as activity');
+    assert.equal(SessionManager.cleanupOldSessions(), 0);
+
+    await closed(fileManager);
+    longAgo();
+    await pause(120);
+    clearInterval(heartbeat);
+    assert.equal(recent(), false, 'without a window nothing keeps it');
+    SessionManager.updateActivity(sessionId);
 });
 
 test('a session is kept while a transfer runs and removed once the file manager stays away', async () => {

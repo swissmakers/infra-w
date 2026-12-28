@@ -762,6 +762,57 @@ const signIn = (browser, errors) => Promise.all([
     await page.locator('.main-content').getByText(loaded, { exact: false }).first().waitFor();
 }));
 
+// a window of its own closes with its session, but not when only the network fails
+const popout = async (browser, errors) => {
+    const { fixture, page } = await openPage(browser, errors);
+    fixture.connectionSucceeds = true;
+    const context = page.context();
+    await context.addInitScript(() => {
+        const Native = window.WebSocket;
+        window.WebSocket = class extends Native {
+            constructor(url) { super(url); if (String(url).includes('/ws/term')) window.terminalSocket = this; }
+        };
+    });
+    let gone = false;
+    await context.route(/\/api\/connections\/[^/]+$/, route => route.request().method() !== 'GET' ? route.fallback()
+        : route.fulfill({ status: gone ? 404 : 200, contentType: 'application/json', body: JSON.stringify(gone ? { code: 404, message: 'Session not found' }
+            : { id: 'popout', server: { id: 1, name: 'edge-zrh-01', renderer: 'terminal', protocol: 'ssh' } }) }));
+    await page.goto(baseURL + '/servers');
+    await page.locator('.host-row', { hasText: 'edge-zrh-01' }).click();
+    const openWindow = async () => {
+        await page.locator('.xterm').getByText('node-exporter').waitFor();
+        await page.locator('.server-tab').first().click({ button: 'right' });
+        const opened = context.waitForEvent('page');
+        await page.getByRole('menuitem', { name: 'Open in a window' }).click();
+        const popup = await opened;
+        await popup.locator('.xterm').getByText('node-exporter').waitFor();
+        return popup;
+    };
+    const drop = (popup, wasClean) => popup.evaluate(clean => { window.terminalSocket.onclose(new CloseEvent('close', { code: clean ? 1000 : 1006, wasClean: clean })); }, wasClean);
+
+    const popup = await openWindow();
+    const notice = popup.getByText('Connection lost, reconnecting…');
+    const before = fixture.terminalSockets;
+    await drop(popup, false);
+    await notice.waitFor();
+    await notice.waitFor({ state: 'detached' });
+    await popup.locator('.xterm').getByText('node-exporter').waitFor();
+    assert.equal(fixture.terminalSockets, before + 1, 'the window connected again');
+
+    gone = true;
+    await drop(popup, false);
+    await popup.getByText('This session is no longer open.', { exact: false }).waitFor();
+    const closedByUser = popup.waitForEvent('close');
+    await popup.getByRole('button', { name: 'Close' }).click();
+    await closedByUser;
+
+    gone = false;
+    const second = await openWindow();
+    const closedWithSession = second.waitForEvent('close');
+    await drop(second, true).catch(() => {});
+    await closedWithSession;
+};
+
 const SETTINGS_PAGES = ['account', 'sessions', 'identities', 'vault', 'apiTokens', 'preferences', 'terminal', 'fileManager', 'keymaps', 'users', 'organizations',
     'authentication', 'integrations', 'monitoring', 'notifications', 'hostKeys', 'backup'];
 
@@ -790,7 +841,7 @@ const only = process.argv[2];
     const errors = [];
     try {
         // every part has a browser context of its own, so they run side by side
-        await Promise.all([workspace, auditAndSettings, phoneAndStates, passkeysAndVault, dialogsAndErrors, serverMessages, signIn, textsInEveryLanguage].filter(part => !only || part.name === only).map(async part => {
+        await Promise.all([workspace, auditAndSettings, phoneAndStates, passkeysAndVault, dialogsAndErrors, serverMessages, signIn, popout, textsInEveryLanguage].filter(part => !only || part.name === only).map(async part => {
             const start = Date.now();
             const seconds = () => Math.round((Date.now() - start) / 1000);
             // the other parts go on, closing the browser under them would hide this error

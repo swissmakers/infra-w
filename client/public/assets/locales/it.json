@@ -1597,7 +1597,8 @@
       "pauseFailed": "Non è stato possibile mettere in pausa la sessione.",
       "disconnectFailed": "Non è stato possibile chiudere la sessione.",
       "duplicateFailed": "Non è stato possibile duplicare la sessione.",
-      "sessionGone": "Questa sessione non è più aperta. Puoi avviarne una nuova nell’area di lavoro."
+      "sessionGone": "Questa sessione non è più aperta. Puoi avviarne una nuova nell’area di lavoro.",
+      "connectionInterrupted": "Connessione persa, riconnessione…"
     },
     "dialog": {
       "fields": {

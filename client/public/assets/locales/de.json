@@ -1597,7 +1597,8 @@
       "pauseFailed": "Die Sitzung konnte nicht pausiert werden.",
       "disconnectFailed": "Die Sitzung konnte nicht geschlossen werden.",
       "duplicateFailed": "Die Sitzung konnte nicht dupliziert werden.",
-      "sessionGone": "Diese Sitzung ist nicht mehr offen. Im Arbeitsbereich kannst du eine neue starten."
+      "sessionGone": "Diese Sitzung ist nicht mehr offen. Im Arbeitsbereich kannst du eine neue starten.",
+      "connectionInterrupted": "Verbindung unterbrochen, verbinde neu …"
     },
     "dialog": {
       "fields": {

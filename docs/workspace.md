@@ -58,7 +58,7 @@ Right-click a tab for:
 
 | Action | Effect |
 |---|---|
-| Open in a window | Opens the session in its own window; it returns to the tab bar when the window closes |
+| Open in a window | Opens the session in its own window; it returns to the tab bar when the window closes. After a short network problem the window connects again by itself. |
 | Share to watch / Share to type | Copies a link for others to watch or to type along, valid for 1, 8 or 24 hours; see [Sharing](#sharing) |
 | Duplicate | Opens another session to the same host with the same identity |
 | File manager | Opens the file manager for this SSH session |
@@ -82,7 +82,7 @@ The toolbar above the tabs has:
 
 Right-click inside a terminal to copy, paste, select all, insert a snippet, paste the identity's password, send Ctrl+C or clear the screen.
 
-**Open sessions** (Settings → General) decides where open sessions appear: on every device you sign in to, in all tabs of this browser (default), or only in the current browser tab. Sessions that are not paused are closed after 6 hours without activity.
+**Open sessions** (Settings → General) decides where open sessions appear: on every device you sign in to, in all tabs of this browser (default), or only in the current browser tab. A session keeps running as long as it is open in a tab or window; after the last one is closed, it ends after 6 hours at the latest unless you paused it.
 
 ## File manager
 

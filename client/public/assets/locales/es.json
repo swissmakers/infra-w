@@ -1597,7 +1597,8 @@
       "pauseFailed": "No se ha podido pausar la sesión.",
       "disconnectFailed": "No se ha podido cerrar la sesión.",
       "duplicateFailed": "No se ha podido duplicar la sesión.",
-      "sessionGone": "Esta sesión ya no está abierta. Puedes iniciar otra en el espacio de trabajo."
+      "sessionGone": "Esta sesión ya no está abierta. Puedes iniciar otra en el espacio de trabajo.",
+      "connectionInterrupted": "Conexión perdida, reconectando…"
     },
     "dialog": {
       "fields": {

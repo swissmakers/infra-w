@@ -18,7 +18,8 @@ const startSftpHarness = async () => {
 
     const remote = createSftpServer();
     const port = await remote.listen();
-    const app = require('express-ws')(express()).app;
+    const webSockets = require('express-ws')(express());
+    const app = webSockets.app;
     app.use('/sftp', require('../../server/routes/sftp'));
     app.ws('/ws/sftp', require('../../server/routes/sftpWS'));
     await db.sync();
@@ -41,7 +42,7 @@ const startSftpHarness = async () => {
         socket.once('message', () => resolve(socket)).once('close', code => reject(new Error(`File manager closed with ${code}`))).once('error', reject);
     });
 
-    return { remote, owner, stranger, sessionId, url, openFileManager, SessionManager,
+    return { remote, owner, stranger, sessionId, url, openFileManager, SessionManager, windows: webSockets.getWss(),
         close: () => { http.close(); http.closeAllConnections(); remote.close(); SessionManager.remove(sessionId); } };
 };
 

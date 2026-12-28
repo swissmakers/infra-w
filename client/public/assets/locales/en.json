@@ -1597,7 +1597,8 @@
       "pauseFailed": "The session could not be paused.",
       "disconnectFailed": "The session could not be closed.",
       "duplicateFailed": "The session could not be duplicated.",
-      "sessionGone": "This session is no longer open. You can start a new one in the workspace."
+      "sessionGone": "This session is no longer open. You can start a new one in the workspace.",
+      "connectionInterrupted": "Connection lost, reconnecting…"
     },
     "dialog": {
       "fields": {

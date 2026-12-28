@@ -10,6 +10,7 @@ import { UserContext } from "@/common/contexts";
 import { createPopoutChannel } from "@/common/utils/popoutChannel.js";
 
 const channel = createPopoutChannel();
+const RETRY_DELAY = 2000;
 
 export const Popout = () => {
     const { sessionId } = useParams();
@@ -17,6 +18,8 @@ export const Popout = () => {
     const [session, setSession] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [interrupted, setInterrupted] = useState(false);
+    const [connection, setConnection] = useState(0);
     const { t } = useTranslation();
 
     useEffect(() => {
@@ -40,6 +43,25 @@ export const Popout = () => {
         return () => channel.removeEventListener("message", handler);
     }, []);
 
+    useEffect(() => {
+        if (!interrupted) return;
+        let timer;
+        const retryLater = () => {
+            timer = setTimeout(() => getRequest(`/connections/${sessionId}`).then(() => {
+                setConnection(count => count + 1);
+                setInterrupted(false);
+            }).catch(requestError => {
+                if (requestError.status !== 404) return retryLater();
+                setError(requestError);
+                setSession(null);
+            }), RETRY_DELAY);
+        };
+        retryLater();
+        return () => clearTimeout(timer);
+    }, [interrupted, sessionId]);
+
+    const handleDisconnect = (id, { interrupted: networkFailed } = {}) => networkFailed ? setInterrupted(true) : window.close();
+
     if (loading) return <Loading />;
     if (!session) return (
         <StandaloneMessage icon={mdiAlertCircle} title={t(error?.status === 404 ? "share.sessionEnded.title" : "common.errorPage.errorTitle")}
@@ -48,5 +70,5 @@ export const Popout = () => {
         </StandaloneMessage>
     );
 
-    return <StandaloneSession session={session} onDisconnect={() => window.close()} />;
+    return <StandaloneSession key={connection} session={session} onDisconnect={handleDisconnect} notice={interrupted && t("servers.messages.connectionInterrupted")} />;
 };

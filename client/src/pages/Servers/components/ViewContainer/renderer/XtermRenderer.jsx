@@ -205,16 +205,13 @@ const XtermRenderer = ({ session, disconnectFromServer, registerTerminalRef, bro
             if (!isCleaningUp) {
                 // the state stream has usually reported the failure already
                 if (CONNECTION_FAILED_CODES.includes(event.code) && !isConnectionFailureReported(session.id)) sendToast("Error", t("servers.messages.connectionFailed"));
-                disconnectFromServer(session.id);
+                // without a closing handshake the network failed, the session may still run on the server
+                disconnectFromServer(session.id, { interrupted: !event.wasClean });
             }
         };
 
-        ws.onerror = (error) => {
-            console.error('WebSocket error:', error);
-            if (!isCleaningUp) {
-                disconnectFromServer(session.id);
-            }
-        };
+        // a close event always follows
+        ws.onerror = (error) => console.error('WebSocket error:', error);
 
         ws.onmessage = (event) => {
             const data = event.data;

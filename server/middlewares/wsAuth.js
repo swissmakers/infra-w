@@ -69,6 +69,8 @@ const authenticateWebSocket = async (ws, query) => {
         }
         targetEntryId = serverSession.entryId;
         SessionManager.updateActivity(sessionId);
+        // the heartbeat pings every open window, so a session with a window never counts as abandoned
+        ws.on("pong", () => SessionManager.updateActivity(sessionId));
     }
 
     if (!targetEntryId) {

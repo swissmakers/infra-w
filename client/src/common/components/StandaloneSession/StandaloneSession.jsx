@@ -7,11 +7,12 @@ import "./styles.sass";
 const noop = () => {};
 const toggleFullscreen = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 
-export const StandaloneSession = ({ session, onDisconnect, isShared = false }) => {
+export const StandaloneSession = ({ session, onDisconnect, notice, isShared = false }) => {
     const terminalRefs = useRef({});
     const renderer = session.type || session.server?.renderer;
     return (
         <div className="standalone-session">
+            {notice && <div className="standalone-session__notice" role="status"><i />{notice}</div>}
             {renderer === "guac" && <GuacamoleRenderer session={session} disconnectFromServer={onDisconnect} registerGuacamoleRef={noop}
                 onFullscreenToggle={toggleFullscreen} isShared={isShared} />}
             {renderer === "terminal" && <XtermRenderer session={session} disconnectFromServer={onDisconnect} registerTerminalRef={noop}
